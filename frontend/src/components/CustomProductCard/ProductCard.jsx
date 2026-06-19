@@ -1,0 +1,150 @@
+// components/ProductCard/ProductCard.jsx
+// Main product card component. Receives product data, wishlist state,
+// and onWishlist handler via props. Pixel-identical to original UI.
+
+import React from "react";
+import { Heart, ShoppingBag } from "lucide-react";
+import ProductImage from "./ProductImage";
+import StarRating from "./StarRating";
+import BadgePill from "./BadgePill";
+
+export default function ProductCard({ product, wishlist, onWishlist }) {
+  const discount = Math.round(
+    ((product.originalPrice - product.price) / product.originalPrice) * 100
+  );
+
+  const isWishlisted = wishlist.includes(product.id);
+
+  return (
+    <div
+      style={{
+        background: "#1A1910",
+        border: "1px solid #2A2820",
+        borderRadius: 6,
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        cursor: "pointer",
+        transition: "border-color 0.2s",
+      }}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = "#C9A84C55")}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = "#2A2820")}
+    >
+      {/* Image */}
+      <div style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
+        <ProductImage type={product.image} />
+
+        {/* Top-left: badge + exclusive */}
+        <div style={{ position: "absolute", top: 8, left: 8, display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {product.badge && <BadgePill text={product.badge} />}
+          <span
+            style={{
+              fontSize: 9, fontWeight: 700, letterSpacing: "0.08em",
+              padding: "2px 6px", borderRadius: 3,
+              background: "#181410", border: "1px solid #3A3528",
+              color: "#C9A84C", fontFamily: "monospace",
+            }}
+          >
+            EXCLUSIVE
+          </span>
+        </div>
+
+        {/* Top-right: discount */}
+        <div
+          style={{
+            position: "absolute", top: 8, right: 8,
+            background: "#C0202A", color: "#fff",
+            fontSize: 10, fontWeight: 700,
+            padding: "2px 6px", borderRadius: 3, fontFamily: "monospace",
+          }}
+        >
+          -{discount}%
+        </div>
+
+        {/* Bottom-right: wishlist button */}
+        <button
+          onClick={() => onWishlist(product.id)}
+          style={{
+            position: "absolute", bottom: 8, right: 8,
+            background: "#0F0E0A", border: "1px solid #2A2820",
+            borderRadius: "50%", width: 30, height: 30,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          <Heart
+            size={14}
+            fill={isWishlisted ? "#C0202A" : "none"}
+            stroke={isWishlisted ? "#C0202A" : "#6B6550"}
+          />
+        </button>
+
+        {/* Bottom-left: color swatches */}
+        <div style={{ position: "absolute", bottom: 8, left: 8, display: "flex", gap: 3 }}>
+          {product.colors.map((c, i) => (
+            <div
+              key={i}
+              style={{
+                width: 11, height: 11, borderRadius: "50%",
+                background: c, border: "1.5px solid #2A2820",
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Info */}
+      <div style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
+        <div>
+          <p style={{ fontSize: 10, color: "#6B6550", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "monospace", margin: 0 }}>
+            {product.category}
+          </p>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0", margin: "2px 0 0", lineHeight: 1.3 }}>
+            {product.name}
+          </p>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+          <StarRating rating={product.rating} />
+          <span style={{ fontSize: 10, color: "#6B6550" }}>({product.reviews})</span>
+        </div>
+
+        <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
+          {product.sizes.map(s => (
+            <span
+              key={s}
+              style={{
+                fontSize: 10, padding: "1px 5px",
+                border: "1px solid #2A2820", borderRadius: 3,
+                color: "#9A9070", fontFamily: "monospace",
+              }}
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: 4 }}>
+          <div>
+            <span style={{ fontSize: 15, fontWeight: 700, color: "#F0EBE0" }}>
+              ₹{product.price.toLocaleString()}
+            </span>
+            <span style={{ fontSize: 11, color: "#4A4535", textDecoration: "line-through", marginLeft: 5 }}>
+              ₹{product.originalPrice.toLocaleString()}
+            </span>
+          </div>
+          <button
+            style={{
+              display: "flex", alignItems: "center", gap: 4,
+              background: "#C0202A", color: "#fff",
+              border: "none", borderRadius: 4,
+              padding: "6px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
+            }}
+          >
+            <ShoppingBag size={12} /> Add
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

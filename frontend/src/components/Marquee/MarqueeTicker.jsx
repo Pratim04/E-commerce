@@ -1,0 +1,36 @@
+import React from "react";
+
+const items = [
+  "✦ Authentic Fashion Sense",
+  "✦ Free Shipping on Orders Above ₹999",
+  "✦ Customized Unique Clothing",
+  "✦ 100% Original Designs",
+  "✦ Easy Returns & Exchange",
+  "✦ COD Available",
+  "✦ Handcrafted with Love",
+  "✦ Express Delivery Available",
+];
+
+// Duplicate for seamless loop
+const ticker = [...items, ...items];
+
+export default function MarqueeTicker() {
+  return (
+    <div
+      className="relative overflow-hidden border-t border-b border-brand-border"
+      style={{ background: "#C9A84C", marginTop: "64px" }}
+      aria-label="Promotional announcements"
+    >
+      <div className="flex animate-marquee whitespace-nowrap py-2.5">
+        {ticker.map((text, i) => (
+          <span
+            key={i}
+            className="inline-block mx-6 text-brand-dark font-mono text-xs sm:text-sm font-bold tracking-widest uppercase select-none"
+          >
+            {text}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
