@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 const menuItems = [
   { label: "Home", href: "/" },
-  { label: "All Products", href: "/all-products" },
+  { label: "All Products", href: "/shopAll" },
   { label: "Customized Clothing", href: "/customized", badge: "New" },
   { label: "Non-Customized Clothing", href: "/nonCustomized" },
   // { label: "Best Sellers", href: "#best-sellers", badge: "Hot" },
