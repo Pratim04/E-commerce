@@ -3,13 +3,15 @@ import { X, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const menuItems = [
+  { label: "Home", href: "/" },
+  { label: "All Products", href: "/all-products" },
   { label: "Customized Clothing", href: "/customized", badge: "New" },
   { label: "Non-Customized Clothing", href: "/nonCustomized" },
   // { label: "Best Sellers", href: "#best-sellers", badge: "Hot" },
   { label: "My Orders", href: "/orders" },
   { label: "My Account", href: "/account" },
   // { label: "Log In", href: "/login" },
-  { label: "Help", href: "/help" },
+  { label: "Help", href: "/help" }
 ];
 
 export default function BurgerMenu({ isOpen, onClose }) {

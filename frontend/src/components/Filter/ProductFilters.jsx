@@ -5,9 +5,10 @@
 
 import React from "react";
 import { SlidersHorizontal, X, ChevronUp, ChevronDown } from "lucide-react";
-import { categories, colorOptions, sizeOptions } from "../../data/customizedProducts";
+import { categories as defaultCategories, colorOptions, sizeOptions } from "../../data/customizedProducts";
 
 export default function ProductFilters({
+  categories = defaultCategories, // optional override — defaults to customized categories for backward compatibility
   selectedCategory,
   onCategoryChange,
   selectedSizes,
@@ -22,12 +23,17 @@ export default function ProductFilters({
   onToggleFilter,
   onClearAll,
   resultCount,
+  // Optional extra filter row rendered above the category pills (e.g. type toggle)
+  extraFilters = null,
 }) {
   const activeFilterCount =
     selectedSizes.length + selectedColors.length + (priceRange[1] < 8000 ? 1 : 0);
 
   return (
     <>
+      {/* ── Extra Filters (e.g. type toggle) — only renders if provided ── */}
+      {extraFilters}
+
       {/* ── Category Pills ───────────────────────────────────────────── */}
       <div
         style={{
@@ -145,6 +151,29 @@ export default function ProductFilters({
                 >
                   {s}
                 </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Color filter */}
+          <div>
+            <p style={{ fontSize: 11, color: "#C9A84C", letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 10px" }}>
+              Color
+            </p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {colorOptions.map(c => (
+                <button
+                  key={c.value}
+                  onClick={() => onToggleColor(c.value)}
+                  title={c.label}
+                  style={{
+                    width: 26, height: 26, borderRadius: "50%", background: c.hex,
+                    border: "2px solid",
+                    borderColor: selectedColors.includes(c.value) ? "#F0EBE0" : "transparent",
+                    cursor: "pointer", outline: "none",
+                    boxShadow: selectedColors.includes(c.value) ? `0 0 0 1px ${c.hex}` : "none",
+                  }}
+                />
               ))}
             </div>
           </div>

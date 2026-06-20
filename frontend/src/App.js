@@ -11,7 +11,11 @@ import NonCustomized from "./pages/NonCustomize.jsx";
 import Wishlist from "./pages/WishlistPage.jsx"; 
 import Account from "./pages/Account.jsx";
 import Help from "./pages/Help.jsx";
-import MyOrders from "./pages/MyOrders.jsx";
+import MyOrders from "./pages/MyOrdersPage.jsx";
+import AllProducts from "./pages/AllProducts.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+
+
 
 export default function App() {
   const cartCount = 0;
@@ -24,11 +28,13 @@ export default function App() {
         <Navbar
           cartCount={cartCount}
           wishlistCount={wishlistCount}
-          cart={cart}  
+          cart={cart}
         />
 
         <Routes>
           <Route path="/" element={ <HomePage />} />
+          <Route path="/ShopAll" element={<AllProducts />} />
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/Customized" element={ <Customized />}/>
           <Route path="/nonCustomized" element={ <NonCustomized />}/>
           <Route path="/wishlist" element={ <Wishlist /> } />

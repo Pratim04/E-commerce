@@ -1,11 +1,8 @@
-import React from 'react'
+import React from "react";
+import { Account } from "../components/Account";
 
-const Account = () => {
-    return (
-        <div>
-            Account
-        </div>
-    )
-}
+const AccountPage = () => {
+  return <Account />;
+};
 
-export default Account
+export default AccountPage;

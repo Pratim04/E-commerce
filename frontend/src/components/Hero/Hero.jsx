@@ -9,23 +9,23 @@ const slides = [
     tagline: "Wear Your Story",
     sub: "Custom clothing crafted for the fearless.",
     cta: "Shop Customized",
-    href: "#customized",
+    href: "/customized",
   },
   {
     id: 2,
     bg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
     tagline: "Define the Streets",
     sub: "Curated drops. Limited runs. Always original.",
-    cta: "Shop Collection",
-    href: "#non-customized",
+    cta: "Shop Non Customized",
+    href: "/nonCustomized",
   },
   {
     id: 3,
     bg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
     tagline: "Bold. Raw. Retroriwaaz.",
     sub: "Fashion rooted in culture, made for today.",
-    cta: "See Best Sellers",
-    href: "#best-sellers",
+    cta: "Shop All",
+    href: "/ShopAll",
   },
 ];
 

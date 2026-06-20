@@ -3,16 +3,18 @@ import { Menu, Search, Heart, ShoppingBag, X } from "lucide-react";
 import BurgerMenu from "./BurgerMenu";
 import { useMenu } from "../../hooks/useMenu";
 import BrandLogo from "../../assets/retroriwaaz_logo-1.svg";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Cart from "../Cart/CartMenu";
+import LoginButton from "../Auth/LoginButton";
 
 // Navbar.jsx — responsive fix
-export default function Navbar({ cartCount = 0, wishlistCount = 0 , cart}) {
+export default function Navbar({ cartCount = 0, wishlistCount = 0, cart, isLoggedIn = false }) {
   const { isOpen, setIsOpen } = useMenu();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [CartOpen, SetCartOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -72,6 +74,11 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0 , cart}) {
               >
                 {searchOpen ? <X size={22} /> : <Search size={22} />}
               </button>
+
+              {/* Login — only shows for logged-out users. Navigates to /login page */}
+              {!isLoggedIn && (
+                <LoginButton onClick={() => navigate("/login")} />
+              )}
 
               {/* Wishlist */}
               <Link
