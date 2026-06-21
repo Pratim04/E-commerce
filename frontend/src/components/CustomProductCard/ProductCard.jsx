@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Heart, ShoppingBag } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
@@ -14,9 +15,17 @@ export default function ProductCard({ product, wishlist, onWishlist }) {
   );
 
   const isWishlisted = wishlist.includes(product.id);
+  const navigate = useNavigate();
+
+  const goToDetails = () => navigate(`/product/${product.id}`);
+
+  // Stops a click on an inner button (wishlist/add) from also triggering
+  // the card's navigate-to-details click.
+  const stopPropagation = (e) => e.stopPropagation();
 
   return (
     <div
+      onClick={goToDetails}
       style={{
         background: "#1A1910",
         border: "1px solid #2A2820",
@@ -63,7 +72,7 @@ export default function ProductCard({ product, wishlist, onWishlist }) {
 
         {/* Bottom-right: wishlist button */}
         <button
-          onClick={() => onWishlist(product.id)}
+          onClick={(e) => { stopPropagation(e); onWishlist(product.id); }}
           style={{
             position: "absolute", bottom: 8, right: 8,
             background: "#0F0E0A", border: "1px solid #2A2820",
@@ -134,6 +143,7 @@ export default function ProductCard({ product, wishlist, onWishlist }) {
             </span>
           </div>
           <button
+            onClick={stopPropagation}
             style={{
               display: "flex", alignItems: "center", gap: 4,
               background: "#C0202A", color: "#fff",

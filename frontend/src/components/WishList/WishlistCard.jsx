@@ -3,9 +3,12 @@ import { X, ShoppingBag, Heart } from "lucide-react";
 import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
+import { useNavigate } from "react-router-dom";
 
 export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedToCart }) {
   const [selectedSize, setSelectedSize] = useState("");
+  
+  const navigate = useNavigate();
 
   const discount = Math.round(
     ((product.originalPrice - product.price) / product.originalPrice) * 100
@@ -41,7 +44,9 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
       </button>
 
       {/* Image */}
-      <div style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
+      <div
+        onClick={() => navigate(`/product/${product.id}`)}
+        style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
         <ProductImage type={product.image} />
 
         {/* Badge */}
@@ -73,7 +78,9 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
           <p style={{ fontSize: 10, color: "#6B6550", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "monospace", margin: 0 }}>
             {product.category}
           </p>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0", margin: "3px 0 0", lineHeight: 1.3 }}>
+          <p
+            onClick={() => navigate(`/product/${product.id}`)}
+            style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0", margin: "3px 0 0", lineHeight: 1.3 }}>
             {product.name}
           </p>
         </div>

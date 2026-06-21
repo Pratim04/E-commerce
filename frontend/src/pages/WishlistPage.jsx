@@ -3,8 +3,9 @@ import { Heart, Trash2, ArrowLeft } from "lucide-react";
 import WishlistCard from "../components/WishList/WishlistCard";
 import UndoSnackbar from "../components/WishList/UndoSnackbar";
 import { useWishlistPage } from "../hooks/useWishlist";
-
+import { useNavigate } from "react-router-dom";
 export default function WishlistPage() {
+  const navigate = useNavigate();
   const {
     items,
     removed,
@@ -24,12 +25,12 @@ export default function WishlistPage() {
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
 
           {/* Back link */}
-          <a
-            href="/shop"
+          <button
+            onClick={() => navigate(-1)}
             style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, textDecoration: "none", marginBottom: 16, fontFamily: "monospace", letterSpacing: "0.05em" }}
           >
             <ArrowLeft size={14} /> Back to Shop
-          </a>
+          </button>
 
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
             <div>
@@ -71,7 +72,7 @@ export default function WishlistPage() {
               Tap the heart on any product to save it here
             </p>
             <a
-              href="/shop"
+              href="/ShopAll"
               style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 24px", borderRadius: 4, background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 600, textDecoration: "none", letterSpacing: "0.05em" }}
             >
               Browse Collection
