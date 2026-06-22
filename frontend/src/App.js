@@ -1,6 +1,6 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useCart } from "./hooks/useCart.js";
+import { CartWishlistProvider, useCartWishlist } from "./context/CartWishlistContext";
 
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
@@ -16,35 +16,64 @@ import AllProducts from "./pages/AllProducts.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
 
-export default function App() {
-  const cartCount = 0;
-  const cart = useCart();
-  const wishlistCount = 0;
+// Inner component so it can consume context after the Provider is mounted
+function AppInner() {
+  const { totalCartItems, totalWishlistItems, cartItems, couponCode, setCouponCode,
+    couponApplied, removeFromCart, increaseQty, decreaseQty, clearCart,
+    applyCoupon, removeCoupon, subtotal, deliveryCharge, discount, total } = useCartWishlist();
+
+  // Build a cart object shaped like the old useCart() return value
+  // so CartMenu / CartItem / CartSummary keep working without changes.
+  const cart = {
+    items: cartItems,
+    couponCode,
+    setCouponCode,
+    couponApplied,
+    removeItem: removeFromCart,
+    increaseQty,
+    decreaseQty,
+    clearCart,
+    applyCoupon,
+    removeCoupon,
+    subtotal,
+    deliveryCharge,
+    discount,
+    total,
+    totalItems: totalCartItems,
+  };
 
   return (
+    <div className="min-h-screen bg-brand-dark text-brand-cream">
+      <Navbar
+        cartCount={totalCartItems}
+        wishlistCount={totalWishlistItems}
+        cart={cart}
+      />
+
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/ShopAll" element={<AllProducts />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/Customized" element={<Customized />} />
+        <Route path="/nonCustomized" element={<NonCustomized />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/orders" element={<MyOrders />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/help" element={<Help />} />
+        <Route path="/product/:id" element={<ProductDetailsPage />} />
+      </Routes>
+
+      <Footer />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
     <BrowserRouter>
-      <div className="min-h-screen bg-brand-dark text-brand-cream">
-        <Navbar
-          cartCount={cartCount}
-          wishlistCount={wishlistCount}
-          cart={cart}
-        />
-
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/ShopAll" element={<AllProducts />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/Customized" element={<Customized />} />
-          <Route path="/nonCustomized" element={<NonCustomized />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/orders" element={<MyOrders />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/help" element={<Help />} />
-          <Route path="/product/:id" element={<ProductDetailsPage />} />
-        </Routes>
-
-        <Footer />
-      </div>
+      <CartWishlistProvider>
+        <AppInner />
+      </CartWishlistProvider>
     </BrowserRouter>
   );
 }

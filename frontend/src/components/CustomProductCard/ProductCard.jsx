@@ -1,27 +1,39 @@
 // components/ProductCard/ProductCard.jsx
-// Main product card component. Receives product data, wishlist state,
-// and onWishlist handler via props. Pixel-identical to original UI.
+// Uses global CartWishlistContext — no wishlist/cart props needed.
+// Clicking heart toggles wishlist; clicking Add puts item in cart (uses first size by default).
 
 import React from "react";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useCartWishlist } from "../../context/CartWishlistContext";
 import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
 
-export default function ProductCard({ product, wishlist, onWishlist }) {
+export default function ProductCard({ product }) {
+  const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
+  const navigate = useNavigate();
+
   const discount = Math.round(
     ((product.originalPrice - product.price) / product.originalPrice) * 100
   );
 
-  const isWishlisted = wishlist.includes(product.id);
-  const navigate = useNavigate();
+  const wishlisted = isWishlisted(product.id);
 
   const goToDetails = () => navigate(`/product/${product.id}`);
-
-  // Stops a click on an inner button (wishlist/add) from also triggering
-  // the card's navigate-to-details click.
   const stopPropagation = (e) => e.stopPropagation();
+
+  const handleAddToCart = (e) => {
+    stopPropagation(e);
+    // Use the first available size as default from product listing page
+    const defaultSize = product.sizes?.[0] || "M";
+    addToCart(product, defaultSize);
+  };
+
+  const handleWishlist = (e) => {
+    stopPropagation(e);
+    toggleWishlist(product);
+  };
 
   return (
     <div
@@ -72,7 +84,8 @@ export default function ProductCard({ product, wishlist, onWishlist }) {
 
         {/* Bottom-right: wishlist button */}
         <button
-          onClick={(e) => { stopPropagation(e); onWishlist(product.id); }}
+          onClick={handleWishlist}
+          title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           style={{
             position: "absolute", bottom: 8, right: 8,
             background: "#0F0E0A", border: "1px solid #2A2820",
@@ -83,8 +96,8 @@ export default function ProductCard({ product, wishlist, onWishlist }) {
         >
           <Heart
             size={14}
-            fill={isWishlisted ? "#C0202A" : "none"}
-            stroke={isWishlisted ? "#C0202A" : "#6B6550"}
+            fill={wishlisted ? "#C0202A" : "none"}
+            stroke={wishlisted ? "#C0202A" : "#6B6550"}
           />
         </button>
 
@@ -143,7 +156,7 @@ export default function ProductCard({ product, wishlist, onWishlist }) {
             </span>
           </div>
           <button
-            onClick={stopPropagation}
+            onClick={handleAddToCart}
             style={{
               display: "flex", alignItems: "center", gap: 4,
               background: "#C0202A", color: "#fff",

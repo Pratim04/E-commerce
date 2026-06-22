@@ -1,10 +1,6 @@
 // pages/ProductDetailsPage.jsx
-// Full product details page. Reads :id from the URL, finds the matching
-// product from allProducts.js, and renders image, info, size selector,
-// stock status / availability actions, wishlist, share, and reviews below.
-
 import React, { useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingBag, Star, ChevronLeft } from "lucide-react";
 
 import ProductImage from "../components/CustomProductCard/ProductImage";
@@ -16,29 +12,32 @@ import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import { allProducts } from "../data/allProducts";
 import { getStockStatus } from "../data/stockStatus";
 import { getReviewsForProduct } from "../data/productReviews";
-import { useNavigate } from "react-router-dom";
+import { useCartWishlist } from "../context/CartWishlistContext";
 
 export default function ProductDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const product = allProducts.find(p => String(p.id) === String(id));
 
+  const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
+
   const [selectedSize, setSelectedSize] = useState(null);
-  const [wishlisted, setWishlisted] = useState(false);
-  const [sizeError, setSizeError] = useState("");
+  const [sizeError,    setSizeError]    = useState("");
+  const [cartFlash,    setCartFlash]    = useState(false);
 
   if (!product) {
     return (
       <div style={{ minHeight: "100vh", paddingTop: "120px", textAlign: "center", background: "#181713", color: "#F0EBE0" }}>
         <p style={{ fontSize: 16, marginBottom: 16 }}>Product not found.</p>
-        <Link to="/all-products" style={{ color: "#C9A84C", fontSize: 13 }}>← Back to all products</Link>
+        <Link to="/ShopAll" style={{ color: "#C9A84C", fontSize: 13 }}>← Back to all products</Link>
       </div>
     );
   }
 
-  const stockStatus = getStockStatus(product);
-  const reviews = getReviewsForProduct(product.id);
-  const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+  const wishlisted   = isWishlisted(product.id);
+  const stockStatus  = getStockStatus(product);
+  const reviews      = getReviewsForProduct(product.id);
+  const discount     = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 
   const handleAddToCart = () => {
     if (!selectedSize) {
@@ -46,8 +45,9 @@ export default function ProductDetailsPage() {
       return;
     }
     setSizeError("");
-    // Placeholder — wire up to useCart() hook later
-    console.log("Add to cart:", product.id, selectedSize);
+    addToCart(product, selectedSize);
+    setCartFlash(true);
+    setTimeout(() => setCartFlash(false), 1500);
   };
 
   const handlePreOrder = () => {
@@ -56,7 +56,9 @@ export default function ProductDetailsPage() {
       return;
     }
     setSizeError("");
-    console.log("Pre-order:", product.id, selectedSize);
+    addToCart(product, selectedSize);
+    setCartFlash(true);
+    setTimeout(() => setCartFlash(false), 1500);
   };
 
   const handleNotifyMe = (email) => {
@@ -70,13 +72,13 @@ export default function ProductDetailsPage() {
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 16px 0" }}>
         <button
           onClick={() => navigate(-1)}
-          style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#6B6550", fontSize: 12, fontFamily: "monospace" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer" }}
         >
           <ChevronLeft size={14} /> Back to products
         </button>
       </div>
 
-      {/* Main content: image + info */}
+      {/* Main content */}
       <div
         className="product-details-grid"
         style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 16px 0", display: "grid", gridTemplateColumns: "1fr", gap: 32 }}
@@ -103,7 +105,7 @@ export default function ProductDetailsPage() {
             {product.name}
           </h1>
 
-          {/* Rating summary */}
+          {/* Rating */}
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
             <div style={{ display: "flex", gap: 2 }}>
               {[1, 2, 3, 4, 5].map(i => (
@@ -127,9 +129,7 @@ export default function ProductDetailsPage() {
 
           {/* Colors */}
           <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>
-              Color
-            </p>
+            <p style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>Color</p>
             <div style={{ display: "flex", gap: 8 }}>
               {product.colors.map((c, i) => (
                 <div key={i} style={{ width: 24, height: 24, borderRadius: "50%", background: c, border: "2px solid #2A2820" }} />
@@ -137,7 +137,7 @@ export default function ProductDetailsPage() {
             </div>
           </div>
 
-          {/* Size selector + chart */}
+          {/* Size selector */}
           <SizeSelector
             sizes={product.sizes}
             selectedSize={selectedSize}
@@ -145,53 +145,47 @@ export default function ProductDetailsPage() {
           />
           {sizeError && <p style={{ fontSize: 12, color: "#C0202A", marginTop: -14, marginBottom: 18 }}>{sizeError}</p>}
 
-          {/* Stock status + notify/pre-order */}
+          {/* Stock status */}
           <StockStatus status={stockStatus} onNotifyMe={handleNotifyMe} />
+
+          {/* Cart flash confirmation */}
+          {cartFlash && (
+            <div style={{ marginBottom: 12, padding: "8px 14px", background: "#1A3A1A", border: "1px solid #2A5A2A", borderRadius: 4, fontSize: 12, color: "#5B8C5A", fontFamily: "monospace" }}>
+              ✓ Added to cart!
+            </div>
+          )}
 
           {/* Action buttons */}
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
             {stockStatus === "out-of-stock" ? (
               <button
                 disabled
-                style={{
-                  flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none",
-                  background: "#2A2820", color: "#6B6550", fontSize: 13, fontWeight: 700,
-                  fontFamily: "monospace", cursor: "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                }}
+                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#2A2820", color: "#6B6550", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
               >
                 <ShoppingBag size={16} /> Out of Stock
               </button>
             ) : stockStatus === "pre-order" ? (
               <button
                 onClick={handlePreOrder}
-                style={{
-                  flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none",
-                  background: "#1A6B8B", color: "#fff", fontSize: 13, fontWeight: 700,
-                  fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                }}
+                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#1A6B8B", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
               >
                 <ShoppingBag size={16} /> Pre-Order Now
               </button>
             ) : (
               <button
                 onClick={handleAddToCart}
-                style={{
-                  flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none",
-                  background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700,
-                  fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                }}
+                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
               >
                 <ShoppingBag size={16} /> Add to Cart
               </button>
             )}
 
+            {/* Wishlist button */}
             <button
-              onClick={() => setWishlisted(w => !w)}
-              style={{
-                width: 48, height: 48, borderRadius: 4, border: "1px solid #2A2820",
-                background: "#1A1910", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-              }}
-              aria-label="Add to wishlist"
+              onClick={() => toggleWishlist(product)}
+              style={{ width: 48, height: 48, borderRadius: 4, border: "1px solid #2A2820", background: "#1A1910", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+              title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
             >
               <Heart size={18} fill={wishlisted ? "#C0202A" : "none"} stroke={wishlisted ? "#C0202A" : "#6B6550"} />
             </button>
@@ -201,12 +195,11 @@ export default function ProductDetailsPage() {
         </div>
       </div>
 
-      {/* Reviews — scroll down section */}
+      {/* Reviews */}
       <div style={{ borderTop: "1px solid #2A2820", marginTop: 48 }}>
         <ReviewsSection initialReviews={reviews} />
       </div>
 
-      {/* Responsive: stack image+info on mobile, side by side on desktop */}
       <style>{`
         @media (min-width: 768px) {
           .product-details-grid { grid-template-columns: 1fr 1fr !important; }
