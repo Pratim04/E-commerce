@@ -1,0 +1,477 @@
+// pages/CheckoutPage.jsx
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChevronLeft, MapPin, Phone, Mail, FileText, CreditCard, Truck, ShieldCheck } from "lucide-react";
+import { useCartWishlist } from "../context/CartWishlistContext";
+import api from "../services/api";
+
+const EMPTY_ADDRESS = {
+    fullName: "",
+    phone: "",
+    email: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    pincode: "",
+    notes: "",
+};
+
+export default function CheckoutPage() {
+    const navigate = useNavigate();
+    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart } = useCartWishlist();
+
+    const [address, setAddress] = useState(EMPTY_ADDRESS);
+    const [paymentMethod, setPaymentMethod] = useState("razorpay");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    const updateAddress = (key, value) =>
+        setAddress(prev => ({ ...prev, [key]: value }));
+
+    // ── Razorpay ──────────────────────────────────────────────────────
+    const loadRazorpayScript = () =>
+        new Promise(resolve => {
+            if (document.getElementById("razorpay-script")) return resolve(true);
+            const script = document.createElement("script");
+            script.id = "razorpay-script";
+            script.src = "https://checkout.razorpay.com/v1/checkout.js";
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+        });
+
+    const handleRazorpayPayment = async (orderId, amount) => {
+        const loaded = await loadRazorpayScript();
+        if (!loaded) {
+            setError("Failed to load payment gateway. Please try again.");
+            setLoading(false);
+            return;
+        }
+
+        const options = {
+            key: process.env.REACT_APP_RAZORPAY_KEY_ID,
+            amount: amount * 100, // paise
+            currency: "INR",
+            name: "RetroRiwaaz",
+            description: "Heritage Clothing Order",
+            order_id: orderId,
+            handler: async (response) => {
+                try {
+                    // Verify payment on backend
+                    await api.post("/orders/verify-payment", {
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature,
+                    });
+                    clearCart();
+                    navigate("/orders");
+                } catch {
+                    setError("Payment verification failed. Contact support.");
+                } finally {
+                    setLoading(false);
+                }
+            },
+            prefill: {
+                name: address.fullName,
+                email: address.email,
+                contact: address.phone,
+            },
+            theme: { color: "#C0202A" },
+            modal: {
+                ondismiss: () => setLoading(false),
+            },
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+    };
+
+    // ── Submit ─────────────────────────────────────────────────────────
+    const handlePlaceOrder = async () => {
+        setError("");
+
+        // Validate
+        if (!address.fullName.trim()) return setError("Full name is required.");
+        if (!address.phone.trim()) return setError("Phone number is required.");
+        if (!/^\d{10}$/.test(address.phone)) return setError("Enter a valid 10-digit phone number.");
+        if (!address.email.trim()) return setError("Email is required.");
+        if (!address.addressLine1.trim()) return setError("Address is required.");
+        if (!address.city.trim()) return setError("City is required.");
+        if (!address.state.trim()) return setError("State is required.");
+        if (!/^\d{6}$/.test(address.pincode)) return setError("Enter a valid 6-digit pincode.");
+        if (cartItems.length === 0) return setError("Your cart is empty.");
+
+        const orderPayload = {
+            items: cartItems.map(item => ({
+                product: item._id || item.id,
+                name: item.name,
+                image: item.images?.[0] || "",
+                price: item.price,
+                quantity: item.quantity,
+                size: item.size,
+                color: item.color,
+            })),
+            shippingAddress: address,
+            paymentMethod,
+            subtotal,
+            deliveryCharge,
+            discount,
+            total,
+        };
+
+        setLoading(true);
+        try {
+            const res = await api.post("/orders", orderPayload);
+
+            if (paymentMethod === "razorpay") {
+                // Backend returns a Razorpay order id
+                await handleRazorpayPayment(res.data.razorpayOrderId, total);
+            } else {
+                // COD — order placed directly
+                clearCart();
+                navigate("/orders");
+            }
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to place order. Please try again.");
+            setLoading(false);
+        }
+    };
+
+    if (cartItems.length === 0) {
+        return (
+            <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#6B6550", fontFamily: "monospace", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
+                <p style={{ fontSize: 14 }}>Your cart is empty.</p>
+                <button onClick={() => navigate("/ShopAll")} style={{ background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 24px", fontFamily: "monospace", fontSize: 12, cursor: "pointer" }}>
+                    Shop Now
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+
+            {/* Header */}
+            <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+                <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+                    <button
+                        onClick={() => navigate(-1)}
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
+                    >
+                        <ChevronLeft size={14} /> Back
+                    </button>
+                    <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+                        Secure Checkout
+                    </p>
+                    <h1 style={{ fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
+                        Complete Your Order
+                    </h1>
+                </div>
+            </div>
+
+            {/* Body */}
+            <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 16px" }}>
+
+                {/* Error */}
+                {error && (
+                    <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#C0202A", fontFamily: "monospace" }}>
+                        {error}
+                    </div>
+                )}
+
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 24, alignItems: "start" }}>
+
+                    {/* ── LEFT COLUMN ─────────────────────────────────────── */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+
+                        {/* Delivery Address */}
+                        <CheckSection icon={<MapPin size={14} />} title="Delivery Address">
+                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                                <Field label="Full Name" span={2}>
+                                    <input
+                                        type="text"
+                                        value={address.fullName}
+                                        onChange={e => updateAddress("fullName", e.target.value)}
+                                        placeholder="Arjun Mehta"
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="Phone Number">
+                                    <input
+                                        type="tel"
+                                        value={address.phone}
+                                        onChange={e => updateAddress("phone", e.target.value)}
+                                        placeholder="10-digit number"
+                                        maxLength={10}
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="Email">
+                                    <input
+                                        type="email"
+                                        value={address.email}
+                                        onChange={e => updateAddress("email", e.target.value)}
+                                        placeholder="you@email.com"
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="Address Line 1" span={2}>
+                                    <input
+                                        type="text"
+                                        value={address.addressLine1}
+                                        onChange={e => updateAddress("addressLine1", e.target.value)}
+                                        placeholder="House / Flat No., Street"
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="Address Line 2 (optional)" span={2}>
+                                    <input
+                                        type="text"
+                                        value={address.addressLine2}
+                                        onChange={e => updateAddress("addressLine2", e.target.value)}
+                                        placeholder="Landmark, Area"
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="City">
+                                    <input
+                                        type="text"
+                                        value={address.city}
+                                        onChange={e => updateAddress("city", e.target.value)}
+                                        placeholder="Mumbai"
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="State">
+                                    <input
+                                        type="text"
+                                        value={address.state}
+                                        onChange={e => updateAddress("state", e.target.value)}
+                                        placeholder="Maharashtra"
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                                <Field label="Pincode">
+                                    <input
+                                        type="text"
+                                        value={address.pincode}
+                                        onChange={e => updateAddress("pincode", e.target.value)}
+                                        placeholder="400001"
+                                        maxLength={6}
+                                        style={inputStyle}
+                                    />
+                                </Field>
+                            </div>
+                        </CheckSection>
+
+                        {/* Order Notes */}
+                        <CheckSection icon={<FileText size={14} />} title="Order Notes (Optional)">
+                            <textarea
+                                value={address.notes}
+                                onChange={e => updateAddress("notes", e.target.value)}
+                                placeholder="Any special instructions for delivery..."
+                                rows={3}
+                                style={{ ...inputStyle, resize: "vertical" }}
+                            />
+                        </CheckSection>
+
+                        {/* Payment Method */}
+                        <CheckSection icon={<CreditCard size={14} />} title="Payment Method">
+                            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+
+                                {/* Razorpay */}
+                                <label
+                                    onClick={() => setPaymentMethod("razorpay")}
+                                    style={{
+                                        display: "flex", alignItems: "center", gap: 14,
+                                        padding: "14px 16px", borderRadius: 6, cursor: "pointer",
+                                        border: `1px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#2A2820"}`,
+                                        background: paymentMethod === "razorpay" ? "#1E0A0A" : "#111008",
+                                        transition: "all 0.15s",
+                                    }}
+                                >
+                                    <div style={{
+                                        width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#3A3528"}`,
+                                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                                    }}>
+                                        {paymentMethod === "razorpay" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C0202A" }} />}
+                                    </div>
+                                    <CreditCard size={16} stroke={paymentMethod === "razorpay" ? "#C0202A" : "#6B6550"} />
+                                    <div>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "razorpay" ? "#F0EBE0" : "#6B6550" }}>
+                                            Pay Online
+                                        </p>
+                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
+                                            UPI, Cards, Net Banking via Razorpay
+                                        </p>
+                                    </div>
+                                </label>
+
+                                {/* COD */}
+                                <label
+                                    onClick={() => setPaymentMethod("cod")}
+                                    style={{
+                                        display: "flex", alignItems: "center", gap: 14,
+                                        padding: "14px 16px", borderRadius: 6, cursor: "pointer",
+                                        border: `1px solid ${paymentMethod === "cod" ? "#C9A84C" : "#2A2820"}`,
+                                        background: paymentMethod === "cod" ? "#1A1508" : "#111008",
+                                        transition: "all 0.15s",
+                                    }}
+                                >
+                                    <div style={{
+                                        width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "cod" ? "#C9A84C" : "#3A3528"}`,
+                                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+                                    }}>
+                                        {paymentMethod === "cod" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C9A84C" }} />}
+                                    </div>
+                                    <Truck size={16} stroke={paymentMethod === "cod" ? "#C9A84C" : "#6B6550"} />
+                                    <div>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "cod" ? "#F0EBE0" : "#6B6550" }}>
+                                            Cash on Delivery
+                                        </p>
+                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
+                                            Pay when your order arrives
+                                        </p>
+                                    </div>
+                                </label>
+
+                            </div>
+                        </CheckSection>
+
+                    </div>
+
+                    {/* ── RIGHT COLUMN — Order Summary ─────────────────────── */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: 16, position: "sticky", top: 110 }}>
+
+                        <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
+                            <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210" }}>
+                                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
+                                    Order Summary
+                                </p>
+                            </div>
+
+                            {/* Items */}
+                            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12, borderBottom: "1px solid #2A2820", maxHeight: 280, overflowY: "auto" }}>
+                                {cartItems.map((item, i) => (
+                                    <div key={i} style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                                        <div style={{ width: 52, height: 52, borderRadius: 4, overflow: "hidden", background: "#0F0E0A", border: "1px solid #2A2820", flexShrink: 0 }}>
+                                            {item.images?.[0] && (
+                                                <img src={item.images[0]} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                            )}
+                                        </div>
+                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                            <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#F0EBE0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                                {item.name}
+                                            </p>
+                                            <p style={{ margin: "3px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
+                                                {item.size && `Size: ${item.size}`}{item.size && item.color && " · "}{item.color && `Color: ${item.color}`}
+                                            </p>
+                                            <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9A9070", fontFamily: "monospace" }}>
+                                                Qty: {item.quantity}
+                                            </p>
+                                        </div>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#C9A84C", fontFamily: "monospace", flexShrink: 0 }}>
+                                            ₹{(item.price * item.quantity).toLocaleString()}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Price Breakdown */}
+                            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 10, borderBottom: "1px solid #2A2820" }}>
+                                <PriceLine label="Subtotal" value={`₹${subtotal.toLocaleString()}`} />
+                                <PriceLine label="Delivery" value={deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`} valueColor={deliveryCharge === 0 ? "#2ECC71" : "#F0EBE0"} />
+                                {discount > 0 && (
+                                    <PriceLine label="Discount" value={`-₹${discount.toLocaleString()}`} valueColor="#2ECC71" />
+                                )}
+                                <div style={{ borderTop: "1px solid #2A2820", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                    <span style={{ fontSize: 13, fontWeight: 700, color: "#F0EBE0" }}>Total</span>
+                                    <span style={{ fontSize: 18, fontWeight: 800, color: "#C9A84C", fontFamily: "monospace" }}>
+                                        ₹{total.toLocaleString()}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Place Order Button */}
+                            <div style={{ padding: "16px 20px" }}>
+                                <button
+                                    onClick={handlePlaceOrder}
+                                    disabled={loading}
+                                    style={{
+                                        width: "100%", padding: "14px 0", borderRadius: 4, border: "none",
+                                        background: loading ? "#3A3528" : "#C0202A",
+                                        color: "#fff", fontSize: 13, fontWeight: 800,
+                                        cursor: loading ? "not-allowed" : "pointer",
+                                        fontFamily: "monospace", letterSpacing: "0.05em",
+                                        textTransform: "uppercase", transition: "background 0.15s",
+                                    }}
+                                >
+                                    {loading
+                                        ? "Processing..."
+                                        : paymentMethod === "razorpay"
+                                            ? `Pay ₹${total.toLocaleString()}`
+                                            : "Place Order"}
+                                </button>
+                            </div>
+
+                        </div>
+
+                        {/* Trust badge */}
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 0" }}>
+                            <ShieldCheck size={14} stroke="#6B6550" />
+                            <p style={{ margin: 0, fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
+                                Secure & encrypted checkout
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function CheckSection({ icon, title, children }) {
+    return (
+        <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
+            <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210", display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ color: "#C9A84C" }}>{icon}</span>
+                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
+                    {title}
+                </p>
+            </div>
+            <div style={{ padding: "20px" }}>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+function Field({ label, children, span }) {
+    return (
+        <div style={{ gridColumn: span === 2 ? "1 / -1" : undefined }}>
+            <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>
+                {label}
+            </label>
+            {children}
+        </div>
+    );
+}
+
+function PriceLine({ label, value, valueColor = "#F0EBE0" }) {
+    return (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: 12, color: "#6B6550", fontFamily: "monospace" }}>{label}</span>
+            <span style={{ fontSize: 12, color: valueColor, fontFamily: "monospace" }}>{value}</span>
+        </div>
+    );
+}
+
+const inputStyle = {
+    width: "100%", background: "#181713", border: "1px solid #2A2820",
+    borderRadius: 4, padding: "10px 12px", fontSize: 13, color: "#F0EBE0",
+    outline: "none", boxSizing: "border-box", fontFamily: "sans-serif",
+};

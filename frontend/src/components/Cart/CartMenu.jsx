@@ -2,6 +2,7 @@ import React from "react";
 import { X, ShoppingBag } from "lucide-react";
 import CartItem from "./CartItem";
 import CartSummary from "./CartSummary";
+import { useNavigate,Link } from "react-router-dom";
 
 export default function CartDrawer({ isOpen, onClose, cart }) {
   const {
@@ -88,12 +89,13 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
             <p style={{ fontSize: 13, color: "#3A3528", margin: "0 0 24px" }}>
               Add items from the shop to get started
             </p>
-            <button
+            <Link
+              to="/ShopAll"
               onClick={onClose}
               style={{ padding: "9px 24px", background: "#C0202A", color: "#fff", border: "none", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", letterSpacing: "0.05em" }}
             >
               Browse Shop
-            </button>
+            </Link>
           </div>
         )}
 
