@@ -6,9 +6,11 @@ import BrandLogo from "../../assets/retroriwaaz_logo-1.svg";
 import { Link, useNavigate } from "react-router-dom";
 import Cart from "../Cart/CartMenu";
 import LoginButton from "../Auth/LoginButton";
+import { useAuth } from "../../context/AuthContext";
 
 // Navbar.jsx — responsive fix
-export default function Navbar({ cartCount = 0, wishlistCount = 0, cart, isLoggedIn = false }) {
+export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
+  const { isLoggedIn, logout, user } = useAuth();
   const { isOpen, setIsOpen } = useMenu();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);

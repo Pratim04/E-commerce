@@ -1,0 +1,105 @@
+// pages/admin/AdminHome.jsx
+// Admin landing page — two cards: Stats (coming soon) and Product Management (working)
+
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { BarChart2, Package, ArrowRight, Clock } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+
+export default function AdminHome() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  return (
+    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+
+      {/* Header */}
+      <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+            Admin Panel · Retroriwaaz
+          </p>
+          <h1 style={{ fontSize: "clamp(26px, 5vw, 42px)", fontWeight: 800, margin: "0 0 8px", letterSpacing: "-0.02em" }}>
+            Welcome, {user?.name?.split(" ")[0] || "Admin"}
+          </h1>
+          <p style={{ fontSize: 13, color: "#6B6550", margin: 0 }}>
+            Manage your store from one place.
+          </p>
+        </div>
+      </div>
+
+      {/* Cards */}
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 24px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+
+          {/* Stats — Coming Soon */}
+          <div
+            style={{
+              background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8,
+              padding: 32, position: "relative", overflow: "hidden", opacity: 0.7,
+            }}
+          >
+            {/* Coming soon badge */}
+            <div style={{ position: "absolute", top: 16, right: 16, background: "#2A2820", borderRadius: 20, padding: "4px 12px", display: "flex", alignItems: "center", gap: 5 }}>
+              <Clock size={11} stroke="#C9A84C" />
+              <span style={{ fontSize: 10, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.1em" }}>COMING SOON</span>
+            </div>
+
+            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C9A84C22", border: "1px solid #C9A84C44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
+              <BarChart2 size={22} stroke="#C9A84C" />
+            </div>
+
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#F0EBE0" }}>
+              Statistics Dashboard
+            </h2>
+            <p style={{ fontSize: 13, color: "#6B6550", lineHeight: 1.6, margin: "0 0 24px" }}>
+              Revenue, orders, top products, customer insights and more — all in one place.
+            </p>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {["Revenue", "Orders", "Customers", "Top Products"].map(tag => (
+                <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#2A2820", color: "#4A4535", fontFamily: "monospace" }}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Product Management — Working */}
+          <div
+            onClick={() => navigate("/admin/products")}
+            style={{
+              background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8,
+              padding: 32, cursor: "pointer", transition: "border-color 0.2s",
+            }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
+            onMouseLeave={e => e.currentTarget.style.borderColor = "#2A2820"}
+          >
+            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
+              <Package size={22} stroke="#C0202A" />
+            </div>
+
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#F0EBE0" }}>
+              Product Management
+            </h2>
+            <p style={{ fontSize: 13, color: "#6B6550", lineHeight: 1.6, margin: "0 0 24px" }}>
+              Add, edit, remove products. Update stock, pricing, images, sizes and badges.
+            </p>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {["Add Product", "Edit", "Stock", "Pricing"].map(tag => (
+                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "monospace" }}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <ArrowRight size={18} stroke="#C0202A" />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

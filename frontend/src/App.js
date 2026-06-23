@@ -1,6 +1,10 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { CartWishlistProvider, useCartWishlist } from "./context/CartWishlistContext";
+import {
+  CartWishlistProvider,
+  useCartWishlist,
+} from "./context/CartWishlistContext";
+import { AuthProvider } from "./context/AuthContext.js";
 
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
@@ -15,12 +19,34 @@ import MyOrders from "./pages/MyOrdersPage.jsx";
 import AllProducts from "./pages/AllProducts.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
+import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
+
+import AdminRoute from "./components/AdminRoute";
+import AdminHome from "./pages/admin/AdminHome";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminProductForm from "./pages/admin/AdminProductForm";
+
 
 // Inner component so it can consume context after the Provider is mounted
 function AppInner() {
-  const { totalCartItems, totalWishlistItems, cartItems, couponCode, setCouponCode,
-    couponApplied, removeFromCart, increaseQty, decreaseQty, clearCart,
-    applyCoupon, removeCoupon, subtotal, deliveryCharge, discount, total } = useCartWishlist();
+  const {
+    totalCartItems,
+    totalWishlistItems,
+    cartItems,
+    couponCode,
+    setCouponCode,
+    couponApplied,
+    removeFromCart,
+    increaseQty,
+    decreaseQty,
+    clearCart,
+    applyCoupon,
+    removeCoupon,
+    subtotal,
+    deliveryCharge,
+    discount,
+    total,
+  } = useCartWishlist();
 
   // Build a cart object shaped like the old useCart() return value
   // so CartMenu / CartItem / CartSummary keep working without changes.
@@ -61,6 +87,11 @@ function AppInner() {
         <Route path="/account" element={<Account />} />
         <Route path="/help" element={<Help />} />
         <Route path="/product/:id" element={<ProductDetailsPage />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+        <Route path="/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
+        <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
+        <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
+        <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
       </Routes>
 
       <Footer />
@@ -71,9 +102,11 @@ function AppInner() {
 export default function App() {
   return (
     <BrowserRouter>
-      <CartWishlistProvider>
-        <AppInner />
-      </CartWishlistProvider>
+      <AuthProvider>
+        <CartWishlistProvider>
+          <AppInner />
+        </CartWishlistProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

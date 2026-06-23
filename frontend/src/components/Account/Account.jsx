@@ -5,8 +5,12 @@ import ProfileSection from './ProfileSection';
 import AddressSection from './AddressSection';
 import SecuritySection from './SecuritySection';
 import LogoutButton from './LogoutButton';
+import { useAuth } from "../../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const Account = () => {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [user, setUser] = useState(MOCK_USER);
   const [addresses, setAddresses] = useState(MOCK_ADDRESSES);
 
@@ -45,7 +49,8 @@ const Account = () => {
   // ── Logout handler ─────────────────────────────────────────────────
   const handleLogout = () => {
     // Placeholder — clear auth token / redirect later
-    console.log('Logging out...');
+    logout();
+    navigate("/");
   };
 
   return (
