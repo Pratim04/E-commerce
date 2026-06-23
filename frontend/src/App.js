@@ -93,7 +93,6 @@ function AppInner() {
         <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
         <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
       </Routes>
-
       <Footer />
     </div>
   );
