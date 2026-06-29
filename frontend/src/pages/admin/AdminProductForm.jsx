@@ -3,42 +3,44 @@
 // If :id param exists → edit mode (pre-fills form from API)
 // If no :id → add mode (blank form)
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, Plus, X, Image } from "lucide-react";
+import { ChevronLeft, Plus, X, Upload, Loader } from "lucide-react";
 import api from "../../services/api";
 
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
-const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
-const TYPES = ["Customized", "Non-Customized"];
+const SIZES      = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const BADGES     = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
+const TYPES      = ["Customized", "Non-Customized"];
 const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Sweatshirts", "Jackets", "Trousers", "Co-ords", "Accessories"];
 
 const EMPTY_FORM = {
-  name: "",
-  category: "",
-  type: "Non-Customized",
-  description: "",
-  price: "",
+  name:          "",
+  category:      "",
+  type:          "Non-Customized",
+  description:   "",
+  price:         "",
   originalPrice: "",
-  sizes: [],
-  colors: [],
-  images: [""],
-  badge: "",
-  stock: "",
-  inStock: true,
+  sizes:         [],
+  colors:        [],
+  images:        [],
+  badge:         "",
+  stock:         "",
+  inStock:       true,
 };
 
 export default function AdminProductForm() {
-  const navigate = useNavigate();
-  const { id } = useParams();
-  const isEdit = Boolean(id);
+  const navigate          = useNavigate();
+  const { id }            = useParams();
+  const isEdit            = Boolean(id);
+  const fileInputRef      = useRef(null);
 
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(isEdit);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [newColor, setNewColor] = useState("#C0202A");
+  const [form, setForm]           = useState(EMPTY_FORM);
+  const [loading, setLoading]     = useState(false);
+  const [fetching, setFetching]   = useState(isEdit);
+  const [error, setError]         = useState("");
+  const [success, setSuccess]     = useState("");
+  const [newColor, setNewColor]   = useState("#C0202A");
+  const [uploading, setUploading] = useState(false);
 
   // If edit mode — fetch existing product
   useEffect(() => {
@@ -46,20 +48,20 @@ export default function AdminProductForm() {
     const fetchProduct = async () => {
       try {
         const res = await api.get(`/admin/products/${id}`);
-        const p = res.data.product;
+        const p   = res.data.product;
         setForm({
-          name: p.name || "",
-          category: p.category || "",
-          type: p.type || "Non-Customized",
-          description: p.description || "",
-          price: p.price || "",
+          name:          p.name          || "",
+          category:      p.category      || "",
+          type:          p.type          || "Non-Customized",
+          description:   p.description   || "",
+          price:         p.price         || "",
           originalPrice: p.originalPrice || "",
-          sizes: p.sizes || [],
-          colors: p.colors || [],
-          images: p.images?.length ? p.images : [""],
-          badge: p.badge || "",
-          stock: p.stock ?? "",
-          inStock: p.inStock ?? true,
+          sizes:         p.sizes         || [],
+          colors:        p.colors        || [],
+          images:        p.images        || [],
+          badge:         p.badge         || "",
+          stock:         p.stock         ?? "",
+          inStock:       p.inStock       ?? true,
         });
       } catch {
         setError("Failed to load product.");
@@ -90,42 +92,40 @@ export default function AdminProductForm() {
   };
   const removeColor = (c) => setForm(prev => ({ ...prev, colors: prev.colors.filter(x => x !== c) }));
 
-  // ── Images ─────────────────────────────────────────────────────────
-  const [uploadingIdx, setUploadingIdx] = useState([]);
+  // ── Image Upload ───────────────────────────────────────────────────
+  const handleImageUpload = async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
 
-  const updateImage = (index, value) => {
-    const imgs = [...form.images];
-    imgs[index] = value;
-    setForm(prev => ({ ...prev, images: imgs }));
-  };
-
-  const addImageField = () =>
-    setForm(prev => ({ ...prev, images: [...prev.images, ""] }));
-
-  const removeImage = (i) =>
-    setForm(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== i) }));
-
-  const uploadToCloudinary = async (file, index) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", "YOUR_UPLOAD_PRESET"); // ← replace with your unsigned preset name
-    // ↑ Cloudinary Dashboard → Settings → Upload → Upload Presets → create unsigned preset
-
-    setUploadingIdx(prev => [...prev, index]);
+    setUploading(true);
+    setError("");
 
     try {
-      const res = await fetch(
-        "https://api.cloudinary.com/v1_1/YOUR_CLOUD_NAME/image/upload", // ← replace YOUR_CLOUD_NAME
-        { method: "POST", body: formData }
-      );
-      const data = await res.json();
-      updateImage(index, data.secure_url);
+      const uploadedUrls = [];
+
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const res = await api.post("/admin/upload", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+
+        uploadedUrls.push(res.data.url);
+      }
+
+      setForm(prev => ({ ...prev, images: [...prev.images, ...uploadedUrls] }));
     } catch (err) {
-      console.error("Cloudinary upload failed:", err);
       setError("Image upload failed. Please try again.");
     } finally {
-      setUploadingIdx(prev => prev.filter(i => i !== index));
+      setUploading(false);
+      // Reset file input so same file can be re-uploaded
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  };
+
+  const removeImage = (index) => {
+    setForm(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== index) }));
   };
 
   // ── Submit ─────────────────────────────────────────────────────────
@@ -134,20 +134,19 @@ export default function AdminProductForm() {
     setError("");
     setSuccess("");
 
-    if (!form.name.trim()) return setError("Product name is required.");
-    if (!form.category) return setError("Category is required.");
-    if (!form.price) return setError("Selling price is required.");
-    if (!form.originalPrice) return setError("MRP is required.");
+    if (!form.name.trim())       return setError("Product name is required.");
+    if (!form.category)          return setError("Category is required.");
+    if (!form.price)             return setError("Selling price is required.");
+    if (!form.originalPrice)     return setError("MRP is required.");
     if (Number(form.price) > Number(form.originalPrice)) return setError("Selling price cannot be more than MRP.");
     if (form.sizes.length === 0) return setError("Select at least one size.");
-    if (form.images.filter(i => i.trim()).length === 0) return setError("Add at least one product image.");
+    if (form.images.length === 0) return setError("Upload at least one product image.");
 
     const payload = {
       ...form,
-      price: Number(form.price),
+      price:         Number(form.price),
       originalPrice: Number(form.originalPrice),
-      stock: Number(form.stock) || 0,
-      images: form.images.filter(i => i.trim()),
+      stock:         Number(form.stock) || 0,
     };
 
     setLoading(true);
@@ -205,7 +204,6 @@ export default function AdminProductForm() {
       <div style={{ maxWidth: 800, margin: "0 auto", padding: "32px 16px" }}>
         <form onSubmit={handleSubmit}>
 
-          {/* Error / Success */}
           {error && (
             <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 20, fontSize: 13, color: "#C0202A" }}>
               {error}
@@ -221,15 +219,8 @@ export default function AdminProductForm() {
 
             {/* ── BASIC INFO ─────────────────────────────────────── */}
             <Section title="Basic Info">
-
               <Field label="Product Name">
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={e => update("name", e.target.value)}
-                  placeholder="e.g. Heritage Linen Shirt"
-                  style={inputStyle}
-                />
+                <input type="text" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Heritage Linen Shirt" style={inputStyle} />
               </Field>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
@@ -239,7 +230,6 @@ export default function AdminProductForm() {
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </Field>
-
                 <Field label="Type">
                   <select value={form.type} onChange={e => update("type", e.target.value)} style={inputStyle}>
                     {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
@@ -248,37 +238,18 @@ export default function AdminProductForm() {
               </div>
 
               <Field label="Description">
-                <textarea
-                  value={form.description}
-                  onChange={e => update("description", e.target.value)}
-                  placeholder="Describe the product..."
-                  rows={3}
-                  style={{ ...inputStyle, resize: "vertical" }}
-                />
+                <textarea value={form.description} onChange={e => update("description", e.target.value)} placeholder="Describe the product..." rows={3} style={{ ...inputStyle, resize: "vertical" }} />
               </Field>
-
             </Section>
 
             {/* ── PRICING ────────────────────────────────────────── */}
             <Section title="Pricing">
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <Field label="MRP (Original Price ₹)">
-                  <input
-                    type="number"
-                    value={form.originalPrice}
-                    onChange={e => update("originalPrice", e.target.value)}
-                    placeholder="e.g. 2999"
-                    style={inputStyle}
-                  />
+                  <input type="number" value={form.originalPrice} onChange={e => update("originalPrice", e.target.value)} placeholder="e.g. 2999" style={inputStyle} />
                 </Field>
                 <Field label="Selling Price ₹">
-                  <input
-                    type="number"
-                    value={form.price}
-                    onChange={e => update("price", e.target.value)}
-                    placeholder="e.g. 1999"
-                    style={inputStyle}
-                  />
+                  <input type="number" value={form.price} onChange={e => update("price", e.target.value)} placeholder="e.g. 1999" style={inputStyle} />
                 </Field>
               </div>
               {discount > 0 && (
@@ -292,13 +263,7 @@ export default function AdminProductForm() {
             <Section title="Stock">
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                 <Field label="Quantity in Stock">
-                  <input
-                    type="number"
-                    value={form.stock}
-                    onChange={e => update("stock", e.target.value)}
-                    placeholder="e.g. 50"
-                    style={inputStyle}
-                  />
+                  <input type="number" value={form.stock} onChange={e => update("stock", e.target.value)} placeholder="e.g. 50" style={inputStyle} />
                 </Field>
                 <Field label="Stock Status">
                   <div style={{ display: "flex", gap: 8, paddingTop: 4 }}>
@@ -363,12 +328,7 @@ export default function AdminProductForm() {
                   ))}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <input
-                    type="color"
-                    value={newColor}
-                    onChange={e => setNewColor(e.target.value)}
-                    style={{ width: 36, height: 36, borderRadius: "50%", border: "none", cursor: "pointer", background: "none" }}
-                  />
+                  <input type="color" value={newColor} onChange={e => setNewColor(e.target.value)} style={{ width: 36, height: 36, borderRadius: "50%", border: "none", cursor: "pointer", background: "none" }} />
                   <button
                     type="button"
                     onClick={addColor}
@@ -382,90 +342,67 @@ export default function AdminProductForm() {
 
             {/* ── IMAGES ─────────────────────────────────────────── */}
             <Section title="Product Images">
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {form.images.map((img, i) => {
-                  const isUploading = uploadingIdx.includes(i);
-                  return (
-                    <div key={i} style={{ display: "flex", gap: 10, alignItems: "center" }}>
 
-                      {/* Preview box — click to open file picker */}
-                      <label
-                        htmlFor={`img-upload-${i}`}
-                        style={{
-                          width: 40, height: 40, borderRadius: 4, overflow: "hidden",
-                          background: "#0F0E0A", border: "1px solid #2A2820",
-                          flexShrink: 0, cursor: "pointer",
-                          display: "flex", alignItems: "center", justifyContent: "center"
-                        }}
-                      >
-                        {isUploading ? (
-                          <span style={{ fontSize: 10, color: "#6B6550" }}>...</span>
-                        ) : img ? (
-                          <img
-                            src={img}
-                            alt=""
-                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                            onError={e => e.target.style.display = "none"}
-                          />
-                        ) : (
-                          <Image size={16} stroke="#3A3528" />
-                        )}
-                      </label>
-
-                      {/* Hidden file input */}
-                      <input
-                        id={`img-upload-${i}`}
-                        type="file"
-                        accept="image/*"
-                        style={{ display: "none" }}
-                        onChange={e => {
-                          const file = e.target.files[0];
-                          if (file) uploadToCloudinary(file, i);
-                        }}
+              {/* Uploaded images preview */}
+              {form.images.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
+                  {form.images.map((img, i) => (
+                    <div key={i} style={{ position: "relative", width: 80, height: 80 }}>
+                      <img
+                        src={img}
+                        alt={`Product ${i + 1}`}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6, border: "1px solid #2A2820" }}
                       />
-
-                      {/* Status / filename display */}
-                      <div style={{
-                        flex: 1, padding: "8px 12px", background: "#0F0E0A",
-                        border: "1px solid #2A2820", borderRadius: 4,
-                        fontSize: 12, color: img ? "#C9A84C" : "#6B6550",
-                        fontFamily: "monospace", whiteSpace: "nowrap",
-                        overflow: "hidden", textOverflow: "ellipsis"
-                      }}>
-                        {isUploading
-                          ? "Uploading..."
-                          : img
-                            ? img.split("/").pop()
-                            : `Click preview to upload image ${i + 1}`}
-                      </div>
-
-                      {/* Remove button */}
-                      {form.images.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeImage(i)}
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "#C0202A", flexShrink: 0 }}
-                        >
-                          <X size={16} />
-                        </button>
+                      <button
+                        type="button"
+                        onClick={() => removeImage(i)}
+                        style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", background: "#C0202A", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                      >
+                        <X size={11} stroke="#fff" />
+                      </button>
+                      {i === 0 && (
+                        <span style={{ position: "absolute", bottom: 4, left: 4, fontSize: 9, background: "#C9A84C", color: "#111", padding: "1px 5px", borderRadius: 3, fontFamily: "monospace", fontWeight: 700 }}>
+                          MAIN
+                        </span>
                       )}
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+              )}
 
-                <button
-                  type="button"
-                  onClick={addImageField}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 6,
-                    background: "transparent", border: "1px dashed #2A2820",
-                    borderRadius: 4, padding: "10px 16px",
-                    fontSize: 12, color: "#6B6550", cursor: "pointer", fontFamily: "monospace"
-                  }}
-                >
-                  <Plus size={14} /> Add Another Image
-                </button>
-              </div>
+              {/* Upload button */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handleImageUpload}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                style={{
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                  width: "100%", padding: "20px", border: "2px dashed #2A2820", borderRadius: 6,
+                  background: "transparent", cursor: uploading ? "not-allowed" : "pointer",
+                  color: uploading ? "#4A4535" : "#9A9070", fontSize: 13, fontFamily: "monospace",
+                  transition: "border-color 0.2s",
+                }}
+                onMouseEnter={e => !uploading && (e.currentTarget.style.borderColor = "#C9A84C")}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = "#2A2820")}
+              >
+                {uploading
+                  ? <><Loader size={16} style={{ animation: "spin 1s linear infinite" }} /> Uploading...</>
+                  : <><Upload size={16} /> Click to upload images (JPG, PNG, WebP)</>
+                }
+              </button>
+              <p style={{ fontSize: 11, color: "#4A4535", fontFamily: "monospace", marginTop: 6 }}>
+                You can select multiple images at once. First image will be the main product image.
+              </p>
+
+              <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
             </Section>
 
             {/* ── BADGE ──────────────────────────────────────────── */}
@@ -503,7 +440,7 @@ export default function AdminProductForm() {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploading}
               style={{ padding: "12px 32px", borderRadius: 4, border: "none", background: loading ? "#6B6550" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontFamily: "monospace" }}
             >
               {loading ? "Saving..." : isEdit ? "Save Changes" : "Add Product"}
@@ -516,7 +453,6 @@ export default function AdminProductForm() {
   );
 }
 
-// ── Helper components ─────────────────────────────────────────────────────────
 function Section({ title, children }) {
   return (
     <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>

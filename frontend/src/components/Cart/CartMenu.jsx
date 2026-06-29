@@ -5,6 +5,7 @@ import CartSummary from "./CartSummary";
 import { useNavigate,Link } from "react-router-dom";
 
 export default function CartDrawer({ isOpen, onClose, cart }) {
+  const navigate = useNavigate();
   const {
     items,
     couponCode,
@@ -126,7 +127,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
                 couponApplied={couponApplied}
                 onApplyCoupon={applyCoupon}
                 onRemoveCoupon={removeCoupon}
-                onCheckout={() => { onClose(); window.location.href = "/checkout"; }}
+                onCheckout={() => { onClose(); navigate("/checkout"); }}
               />
             </div>
           </>

@@ -10,8 +10,9 @@ const app = express();
 
 app.use(cors({ origin: "http://localhost:3000", credentials: true }));
 app.use(express.json());
-
+// console.log("RAZORPAY KEY: ", process.env.RAZORPAY_KEY_ID);
 // Routes
+app.use("/api/orders", require("./src/routes/orderRoutes"));
 app.use("/api/auth", require("./src/routes/authRoutes"));
 app.use("/api/admin", require("./src/routes/adminRoutes"));
 

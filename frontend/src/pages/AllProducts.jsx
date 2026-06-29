@@ -1,20 +1,42 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import ProductCard from "../components/CustomProductCard/ProductCard";
 import ProductFilters from "../components/Filter/ProductFilters";
-import { allProducts, allCategories, productTypes } from "../data/allProducts";
+import axios from "axios";
+
+const productTypes = ["All", "Customized", "Non-Customized"];
 
 export default function AllProducts() {
-  const [selectedType,     setSelectedType]     = useState("All");
+  const [products, setProducts]         = useState([]);
+  const [loading, setLoading]           = useState(true);
+  const [error, setError]               = useState("");
+  const [selectedType, setSelectedType] = useState("All");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedSizes,    setSelectedSizes]    = useState([]);
-  const [priceRange,       setPriceRange]       = useState([0, 8000]);
-  const [sortBy,           setSortBy]           = useState("featured");
-  const [filterOpen,       setFilterOpen]       = useState(false);
+  const [selectedSizes, setSelectedSizes]       = useState([]);
+  const [priceRange, setPriceRange]             = useState([0, 8000]);
+  const [sortBy, setSortBy]                     = useState("featured");
+  const [filterOpen, setFilterOpen]             = useState(false);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/admin/public/products");
+        setProducts(res.data.products);
+      } catch (err) {
+        setError("Failed to load products.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const handleToggleSize = s => setSelectedSizes(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
   const handleClearAll   = () => { setSelectedSizes([]); setPriceRange([0, 8000]); };
 
-  const filteredProducts = allProducts
+  // Get unique categories from real products
+  const allCategories = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
+
+  const filteredProducts = products
     .filter(p => selectedType === "All" || p.type === selectedType)
     .filter(p => selectedCategory === "All" || p.category === selectedCategory)
     .filter(p => selectedSizes.length === 0 || p.sizes.some(s => selectedSizes.includes(s)))
@@ -65,38 +87,53 @@ export default function AllProducts() {
       </div>
 
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
-        <ProductFilters
-          categories={allCategories}
-          extraFilters={typeToggle}
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-          selectedSizes={selectedSizes}
-          onToggleSize={handleToggleSize}
-          selectedColors={[]}
-          onToggleColor={() => {}}
-          priceRange={priceRange}
-          onPriceChange={setPriceRange}
-          sortBy={sortBy}
-          onSortChange={setSortBy}
-          filterOpen={filterOpen}
-          onToggleFilter={() => setFilterOpen(prev => !prev)}
-          onClearAll={handleClearAll}
-          resultCount={filteredProducts.length}
-        />
 
-        {filteredProducts.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "80px 20px", color: "#4A4535" }}>
-            <p style={{ fontSize: 16, margin: "0 0 12px" }}>No products match your filters.</p>
-            <button onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); }} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
-              Clear all filters
-            </button>
+        {error && (
+          <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div style={{ textAlign: "center", padding: "80px 0", color: "#6B6550", fontFamily: "monospace" }}>
+            Loading products...
           </div>
         ) : (
-          <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
-            {filteredProducts.map(product => (
-              <ProductCard key={`${product.type}-${product.id}`} product={product} />
-            ))}
-          </div>
+          <>
+            <ProductFilters
+              categories={allCategories}
+              extraFilters={typeToggle}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              selectedSizes={selectedSizes}
+              onToggleSize={handleToggleSize}
+              selectedColors={[]}
+              onToggleColor={() => {}}
+              priceRange={priceRange}
+              onPriceChange={setPriceRange}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              filterOpen={filterOpen}
+              onToggleFilter={() => setFilterOpen(prev => !prev)}
+              onClearAll={handleClearAll}
+              resultCount={filteredProducts.length}
+            />
+
+            {filteredProducts.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "80px 20px", color: "#4A4535" }}>
+                <p style={{ fontSize: 16, margin: "0 0 12px" }}>No products match your filters.</p>
+                <button onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); }} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+                  Clear all filters
+                </button>
+              </div>
+            ) : (
+              <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+                {filteredProducts.map(product => (
+                  <ProductCard key={product._id} product={{ ...product, id: product._id }} />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
 

@@ -53,7 +53,17 @@ export default function ProductCard({ product }) {
     >
       {/* Image */}
       <div style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
-        <ProductImage type={product.image} />
+        {product.images?.[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        ) : (
+          <div style={{ width: "100%", height: "100%", background: "#0F0E0A", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528", fontSize: 11, fontFamily: "monospace" }}>
+            No image
+          </div>
+        )}
 
         {/* Top-left: badge + exclusive */}
         <div style={{ position: "absolute", top: 8, left: 8, display: "flex", gap: 4, flexWrap: "wrap" }}>

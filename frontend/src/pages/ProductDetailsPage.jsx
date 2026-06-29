@@ -1,31 +1,52 @@
 // pages/ProductDetailsPage.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingBag, Star, ChevronLeft } from "lucide-react";
+import axios from "axios";
 
-import ProductImage from "../components/CustomProductCard/ProductImage";
-import StockStatus from "../components/ProductDetails/StockStatus";
 import SizeSelector from "../components/ProductDetails/SizeSelector";
 import ShareButton from "../components/ProductDetails/ShareButton";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
-
-import { allProducts } from "../data/allProducts";
-import { getStockStatus } from "../data/stockStatus";
-import { getReviewsForProduct } from "../data/productReviews";
 import { useCartWishlist } from "../context/CartWishlistContext";
+import { getReviewsForProduct } from "../data/productReviews";
 
 export default function ProductDetailsPage() {
   const navigate = useNavigate();
-  const { id } = useParams();
-  const product = allProducts.find(p => String(p.id) === String(id));
+  const { id }   = useParams();
 
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
 
+  const [product, setProduct]       = useState(null);
+  const [loading, setLoading]       = useState(true);
+  const [error, setError]           = useState("");
   const [selectedSize, setSelectedSize] = useState(null);
-  const [sizeError,    setSizeError]    = useState("");
-  const [cartFlash,    setCartFlash]    = useState(false);
+  const [sizeError, setSizeError]       = useState("");
+  const [cartFlash, setCartFlash]       = useState(false);
+  const [activeImage, setActiveImage]   = useState(0);
 
-  if (!product) {
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const res = await axios.get(`http://localhost:5000/api/admin/public/products/${id}`);
+        setProduct(res.data.product);
+      } catch (err) {
+        setError("Product not found.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProduct();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: "100vh", paddingTop: "120px", textAlign: "center", background: "#181713", color: "#6B6550", fontFamily: "monospace" }}>
+        Loading product...
+      </div>
+    );
+  }
+
+  if (error || !product) {
     return (
       <div style={{ minHeight: "100vh", paddingTop: "120px", textAlign: "center", background: "#181713", color: "#F0EBE0" }}>
         <p style={{ fontSize: 16, marginBottom: 16 }}>Product not found.</p>
@@ -34,35 +55,16 @@ export default function ProductDetailsPage() {
     );
   }
 
-  const wishlisted   = isWishlisted(product.id);
-  const stockStatus  = getStockStatus(product);
-  const reviews      = getReviewsForProduct(product.id);
-  const discount     = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+  const wishlisted = isWishlisted(product._id);
+  const discount   = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+  const reviews    = getReviewsForProduct(product._id);
 
   const handleAddToCart = () => {
-    if (!selectedSize) {
-      setSizeError("Please select a size before adding to cart.");
-      return;
-    }
+    if (!selectedSize) { setSizeError("Please select a size before adding to cart."); return; }
     setSizeError("");
-    addToCart(product, selectedSize);
+    addToCart({ ...product, id: product._id }, selectedSize);
     setCartFlash(true);
     setTimeout(() => setCartFlash(false), 1500);
-  };
-
-  const handlePreOrder = () => {
-    if (!selectedSize) {
-      setSizeError("Please select a size before pre-ordering.");
-      return;
-    }
-    setSizeError("");
-    addToCart(product, selectedSize);
-    setCartFlash(true);
-    setTimeout(() => setCartFlash(false), 1500);
-  };
-
-  const handleNotifyMe = (email) => {
-    console.log("Notify", email, "for product", product.id);
   };
 
   return (
@@ -78,22 +80,41 @@ export default function ProductDetailsPage() {
         </button>
       </div>
 
-      {/* Main content */}
-      <div
-        className="product-details-grid"
-        style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 16px 0", display: "grid", gridTemplateColumns: "1fr", gap: 32 }}
-      >
-        {/* Image */}
-        <div style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A", borderRadius: 8, overflow: "hidden", border: "1px solid #2A2820" }}>
-          <ProductImage type={product.image} />
-          {product.badge && (
-            <span style={{ position: "absolute", top: 12, left: 12, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", padding: "4px 8px", borderRadius: 3, background: "#181410", border: "1px solid #3A3528", color: "#C9A84C", fontFamily: "monospace" }}>
-              {product.badge.toUpperCase()}
-            </span>
-          )}
-          <div style={{ position: "absolute", top: 12, right: 12, background: "#C0202A", color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 3, fontFamily: "monospace" }}>
-            -{discount}%
+      <div className="product-details-grid" style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 16px 0", display: "grid", gridTemplateColumns: "1fr", gap: 32 }}>
+
+        {/* Images */}
+        <div>
+          {/* Main image */}
+          <div style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A", borderRadius: 8, overflow: "hidden", border: "1px solid #2A2820", marginBottom: 8 }}>
+            {product.images?.[activeImage] ? (
+              <img src={product.images[activeImage]} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528" }}>No image</div>
+            )}
+            {product.badge && (
+              <span style={{ position: "absolute", top: 12, left: 12, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", padding: "4px 8px", borderRadius: 3, background: "#181410", border: "1px solid #3A3528", color: "#C9A84C", fontFamily: "monospace" }}>
+                {product.badge.toUpperCase()}
+              </span>
+            )}
+            <div style={{ position: "absolute", top: 12, right: 12, background: "#C0202A", color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 3, fontFamily: "monospace" }}>
+              -{discount}%
+            </div>
           </div>
+
+          {/* Thumbnail strip */}
+          {product.images?.length > 1 && (
+            <div style={{ display: "flex", gap: 8 }}>
+              {product.images.map((img, i) => (
+                <div
+                  key={i}
+                  onClick={() => setActiveImage(i)}
+                  style={{ width: 60, height: 60, borderRadius: 4, overflow: "hidden", border: `2px solid ${activeImage === i ? "#C9A84C" : "#2A2820"}`, cursor: "pointer", flexShrink: 0 }}
+                >
+                  <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Info */}
@@ -128,14 +149,16 @@ export default function ProductDetailsPage() {
           </p>
 
           {/* Colors */}
-          <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>Color</p>
-            <div style={{ display: "flex", gap: 8 }}>
-              {product.colors.map((c, i) => (
-                <div key={i} style={{ width: 24, height: 24, borderRadius: "50%", background: c, border: "2px solid #2A2820" }} />
-              ))}
+          {product.colors?.length > 0 && (
+            <div style={{ marginBottom: 20 }}>
+              <p style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>Color</p>
+              <div style={{ display: "flex", gap: 8 }}>
+                {product.colors.map((c, i) => (
+                  <div key={i} style={{ width: 24, height: 24, borderRadius: "50%", background: c, border: "2px solid #2A2820" }} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Size selector */}
           <SizeSelector
@@ -146,9 +169,15 @@ export default function ProductDetailsPage() {
           {sizeError && <p style={{ fontSize: 12, color: "#C0202A", marginTop: -14, marginBottom: 18 }}>{sizeError}</p>}
 
           {/* Stock status */}
-          <StockStatus status={stockStatus} onNotifyMe={handleNotifyMe} />
+          <div style={{ marginBottom: 16 }}>
+            {product.inStock ? (
+              <span style={{ fontSize: 12, color: "#2ECC71", fontFamily: "monospace" }}>● In Stock {product.stock > 0 ? `(${product.stock} left)` : ""}</span>
+            ) : (
+              <span style={{ fontSize: 12, color: "#C0202A", fontFamily: "monospace" }}>● Out of Stock</span>
+            )}
+          </div>
 
-          {/* Cart flash confirmation */}
+          {/* Cart flash */}
           {cartFlash && (
             <div style={{ marginBottom: 12, padding: "8px 14px", background: "#1A3A1A", border: "1px solid #2A5A2A", borderRadius: 4, fontSize: 12, color: "#5B8C5A", fontFamily: "monospace" }}>
               ✓ Added to cart!
@@ -157,35 +186,17 @@ export default function ProductDetailsPage() {
 
           {/* Action buttons */}
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
-            {stockStatus === "out-of-stock" ? (
-              <button
-                disabled
-                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#2A2820", color: "#6B6550", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-              >
-                <ShoppingBag size={16} /> Out of Stock
-              </button>
-            ) : stockStatus === "pre-order" ? (
-              <button
-                onClick={handlePreOrder}
-                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#1A6B8B", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-              >
-                <ShoppingBag size={16} /> Pre-Order Now
-              </button>
-            ) : (
-              <button
-                onClick={handleAddToCart}
-                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-              >
-                <ShoppingBag size={16} /> Add to Cart
-              </button>
-            )}
-
-            {/* Wishlist button */}
             <button
-              onClick={() => toggleWishlist(product)}
+              onClick={handleAddToCart}
+              disabled={!product.inStock}
+              style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: product.inStock ? "#C0202A" : "#2A2820", color: product.inStock ? "#fff" : "#6B6550", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: product.inStock ? "pointer" : "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            >
+              <ShoppingBag size={16} /> {product.inStock ? "Add to Cart" : "Out of Stock"}
+            </button>
+
+            <button
+              onClick={() => toggleWishlist({ ...product, id: product._id })}
               style={{ width: 48, height: 48, borderRadius: 4, border: "1px solid #2A2820", background: "#1A1910", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
-              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
             >
               <Heart size={18} fill={wishlisted ? "#C0202A" : "none"} stroke={wishlisted ? "#C0202A" : "#6B6550"} />
             </button>
