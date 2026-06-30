@@ -8,33 +8,60 @@ const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
 // ── SIGNUP ───────────────────────────────────────────────────────────────────
-// POST /api/auth/signup
+// ── SIGNUP ───────────────────────────────────────────────────────────────────
 const signup = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
-    if (existingUser) {
+
+    if (existingUser && existingUser.isVerified) {
       return res.status(400).json({ message: "Email already registered. Please log in." });
     }
 
-    const user = await User.create({ name, email, password });
+    let user;
+    if (existingUser && !existingUser.isVerified) {
+      // Account exists but was never verified — update it and resend a code
+      existingUser.name = name;
+      const bcrypt = require("bcryptjs");
+      existingUser.password = password; // pre-save hook will hash this
+      user = existingUser;
+    } else {
+      user = await User.create({ name, email, password });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    user.otp = crypto.createHash("sha256").update(otp).digest("hex");
+    user.otpExpire = Date.now() + 10 * 60 * 1000;
+    await user.save();
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+    });
+
+    await transporter.sendMail({
+      from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
+      to: user.email,
+      subject: "Your Retroriwaaz verification code",
+      html: `
+        <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#181713;color:#F0EBE0;padding:32px;border-radius:8px;">
+          <p style="color:#C9A84C;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:monospace;">Retroriwaaz</p>
+          <h2 style="margin:8px 0 16px;">Verify Your Email</h2>
+          <p style="color:#9A9070;font-size:14px;">Welcome, ${user.name}! Enter this code to verify your account. It expires in <strong style="color:#F0EBE0;">10 minutes</strong>.</p>
+          <p style="font-size:32px;letter-spacing:0.3em;font-weight:700;color:#C9A84C;margin:20px 0;">${otp}</p>
+        </div>
+      `,
+    });
 
     res.status(201).json({
-      message: "Account created successfully",
+      message: "Account created! Enter the code we emailed you to verify your account.",
       token: generateToken(user._id),
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      },
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, isVerified: user.isVerified },
     });
   } catch (error) {
-    res.status(500).json({ message: "Server error. Please try again.",
-    error: error.message,
-  });
+    console.error("Signup error:", error);
+    res.status(500).json({ message: "Server error. Please try again.", error: error.message });
   }
 };
 
@@ -61,7 +88,8 @@ const login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        isVerified: user.isVerified,
       },
     });
   } catch (error) {
@@ -154,4 +182,65 @@ const resetPassword = async (req, res) => {
   }
 };
 
-module.exports = { signup, login, forgotPassword, resetPassword };
+// ── VERIFY OTP ───────────────────────────────────────────────────────────────
+// POST /api/auth/verify-otp
+const verifyOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
+
+    const user = await User.findOne({
+      email,
+      otp: hashedOtp,
+      otpExpire: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "Invalid or expired code." });
+    }
+
+    user.isVerified = true;
+    user.otp = undefined;
+    user.otpExpire = undefined;
+    await user.save();
+
+    res.json({ message: "Email verified successfully!" });
+  } catch (error) {
+    console.error("Verify OTP error:", error); // ADD THIS LINE
+    res.status(500).json({ message: "Server error. Please try again." });
+  }
+};
+
+// ── RESEND OTP ───────────────────────────────────────────────────────────────
+// POST /api/auth/resend-otp
+const resendOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ message: "No account found with this email." });
+    if (user.isVerified) return res.status(400).json({ message: "Account already verified." });
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    user.otp = crypto.createHash("sha256").update(otp).digest("hex");
+    user.otpExpire = Date.now() + 10 * 60 * 1000;
+    await user.save();
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+    });
+    await transporter.sendMail({
+      from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
+      to: user.email,
+      subject: "Your new Retroriwaaz verification code",
+      html: `<p style="font-size:32px;letter-spacing:0.3em;font-weight:700;">${otp}</p>`,
+    });
+
+    res.json({ message: "A new code has been sent." });
+  } catch (error) {
+    console.error("Resend OTP error:", error); // ADD THIS LINE
+    res.status(500).json({ message: "Server error. Please try again." });
+  }
+};
+
+module.exports = { signup, login, forgotPassword, resetPassword, verifyOtp, resendOtp };

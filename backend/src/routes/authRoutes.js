@@ -5,11 +5,18 @@ const {
   login,
   forgotPassword,
   resetPassword,
+  verifyOtp,
+  resendOtp,
 } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 
+
+
+// router.get("/verify-email/:token", verifyEmail);
+router.post("/verify-otp", verifyOtp);
+router.post("/resend-otp", resendOtp);
 router.post("/signup", signup);
 router.post("/login", login);
 router.post("/forgot-password", forgotPassword);

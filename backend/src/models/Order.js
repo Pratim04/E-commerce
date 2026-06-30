@@ -43,6 +43,12 @@ const orderSchema = new mongoose.Schema(
       enum: ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"],
       default: "placed",
     },
+    orderStatus: {
+      type: String,
+      enum: ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"],
+      default: "placed",
+    },
+    cancelReason: { type: String, default: "" },
     subtotal:       { type: Number, required: true },
     deliveryCharge: { type: Number, default: 0 },
     discount:       { type: Number, default: 0 },

@@ -8,7 +8,7 @@ import api from "../services/api";
 const EMPTY_ADDRESS = {
     fullName: "", phone: "", email: "",
     addressLine1: "", addressLine2: "",
-    city: "", state: "", pincode: "", notes: "",
+    city: "", state: "", pincode: "", country: "", notes: "",
 };
 
 export default function CheckoutPage() {
@@ -116,12 +116,12 @@ export default function CheckoutPage() {
                 contact: address.phone,
             },
             method: {
-            upi: true,
-            card: true,
-            netbanking: true,
-            wallet: true,
-        },
-        theme: { color: "#C0202A" },
+                upi: true,
+                card: true,
+                netbanking: true,
+                wallet: true,
+            },
+            theme: { color: "#C0202A" },
             modal: { ondismiss: () => setLoading(false) },
         };
 
@@ -150,6 +150,7 @@ export default function CheckoutPage() {
         if (!address.city.trim()) return setError("City is required.");
         if (!address.state.trim()) return setError("State is required.");
         if (!/^\d{6}$/.test(address.pincode)) return setError("Enter a valid 6-digit pincode.");
+        if (!address.country.trim()) return setError("Country is required.");
         if (cartItems.length === 0) return setError("Your cart is empty.");
 
         const orderPayload = {
@@ -270,6 +271,9 @@ export default function CheckoutPage() {
                                         <Field label="Pincode">
                                             <input type="text" value={address.pincode} onChange={e => updateAddress("pincode", e.target.value)} placeholder="400001" maxLength={6} style={inputStyle} />
                                         </Field>
+                                        <Field label="Country">
+                                            <input type="text" value={address.country} onChange={e => updateAddress("country", e.target.value)} placeholder="India" style={inputStyle} />
+                                        </Field>
                                     </div>
 
                                     {/* Save address controls */}
@@ -322,7 +326,7 @@ export default function CheckoutPage() {
                         <CheckSection icon={<CreditCard size={14} />} title="Payment Method">
                             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                                 <label onClick={() => setPaymentMethod("razorpay")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#2A2820"}`, background: paymentMethod === "razorpay" ? "#1E0A0A" : "#111008", transition: "all 0.15s" }}>
-                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#3A3528"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#3A3528" : "#3A3528"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                         {paymentMethod === "razorpay" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C0202A" }} />}
                                     </div>
                                     <CreditCard size={16} stroke={paymentMethod === "razorpay" ? "#C0202A" : "#6B6550"} />

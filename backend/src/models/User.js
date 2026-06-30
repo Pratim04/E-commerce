@@ -1,17 +1,20 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
-const addressSchema = new mongoose.Schema({
-  fullName:     { type: String, default: "" },
-  phone:        { type: String, default: "" },
-  email:        { type: String, default: "" },
-  addressLine1: { type: String, default: "" },
-  addressLine2: { type: String, default: "" },
-  city:         { type: String, default: "" },
-  state:        { type: String, default: "" },
-  pincode:      { type: String, default: "" },
-  notes:        { type: String, default: "" },
-}, { _id: false });
+const addressSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, default: "" },
+    phone: { type: String, default: "" },
+    email: { type: String, default: "" },
+    addressLine1: { type: String, default: "" },
+    addressLine2: { type: String, default: "" },
+    city: { type: String, default: "" },
+    state: { type: String, default: "" },
+    pincode: { type: String, default: "" },
+    notes: { type: String, default: "" },
+  },
+  { _id: false },
+);
 
 const userSchema = new mongoose.Schema(
   {
@@ -42,10 +45,15 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
     savedAddress: { type: addressSchema, default: () => ({}) },
+    // In userSchema, add:
+    isVerified: { type: Boolean, default: false },
+    otp: String,
+    otpExpire: Date,
+
     resetPasswordToken: String,
     resetPasswordExpire: Date,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 userSchema.pre("save", async function () {

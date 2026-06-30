@@ -54,6 +54,19 @@ export function AuthProvider({ children }) {
         return res.data;
     };
 
+    const verifyOtp = async (email, otp) => {
+        const res = await api.post("/auth/verify-otp", { email, otp });
+        const updatedUser = { ...user, isVerified: true };
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+        setUser(updatedUser);
+        return res.data;
+    };
+
+    const resendOtp = async (email) => {
+        const res = await api.post("/auth/resend-otp", { email });
+        return res.data;
+    };
+
     return (
         <AuthContext.Provider
             value={{

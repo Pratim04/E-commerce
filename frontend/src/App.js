@@ -20,6 +20,8 @@ import AllProducts from "./pages/AllProducts.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
+// import { useAuth } from "./context/AuthContext.js";
 
 import AdminRoute from "./components/AdminRoute";
 import AdminHome from "./pages/admin/AdminHome";
@@ -71,11 +73,18 @@ function AppInner() {
 
   return (
     <div className="min-h-screen bg-brand-dark text-brand-cream">
+      {/* const { user, isLoggedIn } = useAuth(); */}
       <Navbar
         cartCount={totalCartItems}
         wishlistCount={totalWishlistItems}
         cart={cart}
       />
+
+      {/* {isLoggedIn && user && !user.isVerified && (
+        <div className="bg-brand-gold/90 text-brand-dark text-sm text-center py-2 px-4">
+          Please verify your email — check your inbox for the verification link.
+        </div>
+      )} */}
 
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -93,6 +102,7 @@ function AppInner() {
         <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
         <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
         <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
+        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
       </Routes>
       <Footer />

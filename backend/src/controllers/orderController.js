@@ -139,6 +139,7 @@ const getOrder = async (req, res) => {
 // PUT /api/orders/:id/cancel
 const cancelOrder = async (req, res) => {
   try {
+    const { reason } = req.body;
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) return res.status(404).json({ message: "Order not found." });
 
@@ -147,6 +148,7 @@ const cancelOrder = async (req, res) => {
     }
 
     order.orderStatus = "cancelled";
+    order.cancelReason = reason || "";
     await order.save();
 
     res.json({ message: "Order cancelled successfully.", order });
@@ -154,7 +156,6 @@ const cancelOrder = async (req, res) => {
     res.status(500).json({ message: "Server error.", error: error.message });
   }
 };
-
 // ── ADMIN: GET ALL ORDERS ──────────────────────────────────────────────────────
 // GET /api/orders/admin/all
 const getAllOrders = async (req, res) => {
