@@ -1,6 +1,18 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
+const addressSchema = new mongoose.Schema({
+  fullName:     { type: String, default: "" },
+  phone:        { type: String, default: "" },
+  email:        { type: String, default: "" },
+  addressLine1: { type: String, default: "" },
+  addressLine2: { type: String, default: "" },
+  city:         { type: String, default: "" },
+  state:        { type: String, default: "" },
+  pincode:      { type: String, default: "" },
+  notes:        { type: String, default: "" },
+}, { _id: false });
+
 const userSchema = new mongoose.Schema(
   {
     role: {
@@ -25,20 +37,23 @@ const userSchema = new mongoose.Schema(
       required: [true, "Password is required"],
       minlength: 8,
     },
+    phone: {
+      type: String,
+      default: "",
+    },
+    savedAddress: { type: addressSchema, default: () => ({}) },
     resetPasswordToken: String,
     resetPasswordExpire: Date,
   },
   { timestamps: true }
 );
 
-// Hash password before saving
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare entered password with hashed
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };

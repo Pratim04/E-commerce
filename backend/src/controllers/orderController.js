@@ -57,15 +57,13 @@ const placeOrder = async (req, res) => {
           razorpayOrderId: razorpayOrder.id,
         });
       } catch (err) {
-        // Razorpay not configured yet — return order anyway
-        console.error("Razorpay error:", err.message);
-        return res.status(201).json({
-          message:        "Order created. Razorpay not configured yet.",
-          orderId:        order._id,
-          razorpayOrderId: null,
-        });
-      }
+          console.error("Razorpay error:", err.message);
+          return res.status(500).json({
+          message: "Payment gateway error. Please try again.",
+        }
+      );
     }
+  }
 
     // COD — order placed directly
     res.status(201).json({

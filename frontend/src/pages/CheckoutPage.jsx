@@ -1,20 +1,14 @@
 // pages/CheckoutPage.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, MapPin, Phone, Mail, FileText, CreditCard, Truck, ShieldCheck } from "lucide-react";
+import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import api from "../services/api";
 
 const EMPTY_ADDRESS = {
-    fullName: "",
-    phone: "",
-    email: "",
-    addressLine1: "",
-    addressLine2: "",
-    city: "",
-    state: "",
-    pincode: "",
-    notes: "",
+    fullName: "", phone: "", email: "",
+    addressLine1: "", addressLine2: "",
+    city: "", state: "", pincode: "", notes: "",
 };
 
 export default function CheckoutPage() {
@@ -25,9 +19,53 @@ export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] = useState("razorpay");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [addressLoading, setAddressLoading] = useState(true);
+    const [saveAddress, setSaveAddress] = useState(true);
+    const [addressSaved, setAddressSaved] = useState(false); // shows confirmation
 
     const updateAddress = (key, value) =>
         setAddress(prev => ({ ...prev, [key]: value }));
+
+    // ── Auto-fill saved address on mount ──────────────────────────────
+    useEffect(() => {
+        const fetchAddress = async () => {
+            try {
+                const res = await api.get("/auth/address");
+                const saved = res.data.address;
+                if (saved && Object.values(saved).some(v => v)) {
+                    setAddress(prev => ({ ...prev, ...saved }));
+                }
+            } catch (err) {
+                // Not logged in or no address saved — leave form empty
+            } finally {
+                setAddressLoading(false);
+            }
+        };
+        fetchAddress();
+    }, []);
+
+    // ── Save address to profile ────────────────────────────────────────
+    const persistAddress = async () => {
+        if (!saveAddress) return;
+        try {
+            await api.put("/auth/address", address);
+            setAddressSaved(true);
+            setTimeout(() => setAddressSaved(false), 3000);
+        } catch (err) {
+            console.error("Failed to save address:", err);
+        }
+    };
+
+    // ── Save address manually (Save button) ───────────────────────────
+    const handleSaveNow = async () => {
+        try {
+            await api.put("/auth/address", address);
+            setAddressSaved(true);
+            setTimeout(() => setAddressSaved(false), 3000);
+        } catch (err) {
+            console.error("Failed to save address:", err);
+        }
+    };
 
     // ── Razorpay ──────────────────────────────────────────────────────
     const loadRazorpayScript = () =>
@@ -51,19 +89,19 @@ export default function CheckoutPage() {
 
         const options = {
             key: process.env.REACT_APP_RAZORPAY_KEY_ID,
-            amount: amount * 100, // paise
+            amount: amount * 100,
             currency: "INR",
             name: "RetroRiwaaz",
             description: "Heritage Clothing Order",
             order_id: orderId,
             handler: async (response) => {
                 try {
-                    // Verify payment on backend
                     await api.post("/orders/verify-payment", {
                         razorpay_order_id: response.razorpay_order_id,
                         razorpay_payment_id: response.razorpay_payment_id,
                         razorpay_signature: response.razorpay_signature,
                     });
+                    await persistAddress();
                     clearCart();
                     navigate("/orders");
                 } catch {
@@ -77,21 +115,33 @@ export default function CheckoutPage() {
                 email: address.email,
                 contact: address.phone,
             },
-            theme: { color: "#C0202A" },
-            modal: {
-                ondismiss: () => setLoading(false),
-            },
+            method: {
+            upi: true,
+            card: true,
+            netbanking: true,
+            wallet: true,
+        },
+        theme: { color: "#C0202A" },
+            modal: { ondismiss: () => setLoading(false) },
         };
 
         const rzp = new window.Razorpay(options);
-        rzp.open();
+        rzp.on("payment.failed", function (response) {
+            setError("Payment failed: " + response.error.description);
+            setLoading(false);
+        });
+        try {
+            rzp.open();
+        } catch (err) {
+            setError("Failed to open payment gateway.");
+            setLoading(false);
+        }
     };
 
     // ── Submit ─────────────────────────────────────────────────────────
     const handlePlaceOrder = async () => {
         setError("");
 
-        // Validate
         if (!address.fullName.trim()) return setError("Full name is required.");
         if (!address.phone.trim()) return setError("Phone number is required.");
         if (!/^\d{10}$/.test(address.phone)) return setError("Enter a valid 10-digit phone number.");
@@ -106,10 +156,10 @@ export default function CheckoutPage() {
             items: cartItems.map(item => ({
                 product: item._id || item.id,
                 name: item.name,
-                image: item.images?.[0] || "",
+                image: item.image || item.images?.[0] || "",
                 price: item.price,
                 quantity: item.quantity,
-                size: item.size,
+                size: item.selectedSize || item.size,
                 color: item.color,
             })),
             shippingAddress: address,
@@ -125,10 +175,9 @@ export default function CheckoutPage() {
             const res = await api.post("/orders", orderPayload);
 
             if (paymentMethod === "razorpay") {
-                // Backend returns a Razorpay order id
                 await handleRazorpayPayment(res.data.razorpayOrderId, total);
             } else {
-                // COD — order placed directly
+                await persistAddress();
                 clearCart();
                 navigate("/orders");
             }
@@ -155,10 +204,7 @@ export default function CheckoutPage() {
             {/* Header */}
             <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
                 <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-                    <button
-                        onClick={() => navigate(-1)}
-                        style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
-                    >
+                    <button onClick={() => navigate(-1)} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}>
                         <ChevronLeft size={14} /> Back
                     </button>
                     <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
@@ -173,10 +219,16 @@ export default function CheckoutPage() {
             {/* Body */}
             <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 16px" }}>
 
-                {/* Error */}
                 {error && (
                     <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#C0202A", fontFamily: "monospace" }}>
                         {error}
+                    </div>
+                )}
+
+                {/* Address saved confirmation */}
+                {addressSaved && (
+                    <div style={{ background: "#0A1A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#2ECC71", fontFamily: "monospace" }}>
+                        ✓ Address saved to your profile
                     </div>
                 )}
 
@@ -187,155 +239,109 @@ export default function CheckoutPage() {
 
                         {/* Delivery Address */}
                         <CheckSection icon={<MapPin size={14} />} title="Delivery Address">
-                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-                                <Field label="Full Name" span={2}>
-                                    <input
-                                        type="text"
-                                        value={address.fullName}
-                                        onChange={e => updateAddress("fullName", e.target.value)}
-                                        placeholder="Arjun Mehta"
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="Phone Number">
-                                    <input
-                                        type="tel"
-                                        value={address.phone}
-                                        onChange={e => updateAddress("phone", e.target.value)}
-                                        placeholder="10-digit number"
-                                        maxLength={10}
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="Email">
-                                    <input
-                                        type="email"
-                                        value={address.email}
-                                        onChange={e => updateAddress("email", e.target.value)}
-                                        placeholder="you@email.com"
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="Address Line 1" span={2}>
-                                    <input
-                                        type="text"
-                                        value={address.addressLine1}
-                                        onChange={e => updateAddress("addressLine1", e.target.value)}
-                                        placeholder="House / Flat No., Street"
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="Address Line 2 (optional)" span={2}>
-                                    <input
-                                        type="text"
-                                        value={address.addressLine2}
-                                        onChange={e => updateAddress("addressLine2", e.target.value)}
-                                        placeholder="Landmark, Area"
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="City">
-                                    <input
-                                        type="text"
-                                        value={address.city}
-                                        onChange={e => updateAddress("city", e.target.value)}
-                                        placeholder="Mumbai"
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="State">
-                                    <input
-                                        type="text"
-                                        value={address.state}
-                                        onChange={e => updateAddress("state", e.target.value)}
-                                        placeholder="Maharashtra"
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                                <Field label="Pincode">
-                                    <input
-                                        type="text"
-                                        value={address.pincode}
-                                        onChange={e => updateAddress("pincode", e.target.value)}
-                                        placeholder="400001"
-                                        maxLength={6}
-                                        style={inputStyle}
-                                    />
-                                </Field>
-                            </div>
+                            {addressLoading ? (
+                                <p style={{ fontSize: 12, color: "#4A4535", fontFamily: "monospace", margin: 0 }}>
+                                    Loading saved address...
+                                </p>
+                            ) : (
+                                <>
+                                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                                        <Field label="Full Name" span={2}>
+                                            <input type="text" value={address.fullName} onChange={e => updateAddress("fullName", e.target.value)} placeholder="Arjun Mehta" style={inputStyle} />
+                                        </Field>
+                                        <Field label="Phone Number">
+                                            <input type="tel" value={address.phone} onChange={e => updateAddress("phone", e.target.value)} placeholder="10-digit number" maxLength={10} style={inputStyle} />
+                                        </Field>
+                                        <Field label="Email">
+                                            <input type="email" value={address.email} onChange={e => updateAddress("email", e.target.value)} placeholder="you@email.com" style={inputStyle} />
+                                        </Field>
+                                        <Field label="Address Line 1" span={2}>
+                                            <input type="text" value={address.addressLine1} onChange={e => updateAddress("addressLine1", e.target.value)} placeholder="House / Flat No., Street" style={inputStyle} />
+                                        </Field>
+                                        <Field label="Address Line 2 (optional)" span={2}>
+                                            <input type="text" value={address.addressLine2} onChange={e => updateAddress("addressLine2", e.target.value)} placeholder="Landmark, Area" style={inputStyle} />
+                                        </Field>
+                                        <Field label="City">
+                                            <input type="text" value={address.city} onChange={e => updateAddress("city", e.target.value)} placeholder="Mumbai" style={inputStyle} />
+                                        </Field>
+                                        <Field label="State">
+                                            <input type="text" value={address.state} onChange={e => updateAddress("state", e.target.value)} placeholder="Maharashtra" style={inputStyle} />
+                                        </Field>
+                                        <Field label="Pincode">
+                                            <input type="text" value={address.pincode} onChange={e => updateAddress("pincode", e.target.value)} placeholder="400001" maxLength={6} style={inputStyle} />
+                                        </Field>
+                                    </div>
+
+                                    {/* Save address controls */}
+                                    <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid #2A2820", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+                                        {/* Checkbox */}
+                                        <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                                            <div
+                                                onClick={() => setSaveAddress(s => !s)}
+                                                style={{
+                                                    width: 16, height: 16, borderRadius: 3, border: `1.5px solid ${saveAddress ? "#C9A84C" : "#3A3528"}`,
+                                                    background: saveAddress ? "#C9A84C22" : "transparent",
+                                                    display: "flex", alignItems: "center", justifyContent: "center",
+                                                    cursor: "pointer", flexShrink: 0,
+                                                }}
+                                            >
+                                                {saveAddress && <span style={{ fontSize: 10, color: "#C9A84C", lineHeight: 1 }}>✓</span>}
+                                            </div>
+                                            <span
+                                                onClick={() => setSaveAddress(s => !s)}
+                                                style={{ fontSize: 12, color: "#9A9070", fontFamily: "monospace", cursor: "pointer" }}
+                                            >
+                                                Save this address for future orders
+                                            </span>
+                                        </label>
+
+                                        {/* Manual save button */}
+                                        <button
+                                            onClick={handleSaveNow}
+                                            style={{
+                                                display: "inline-flex", alignItems: "center", gap: 6,
+                                                background: "transparent", border: "1px solid #2A2820",
+                                                borderRadius: 4, padding: "6px 12px",
+                                                fontSize: 11, color: "#9A9070", fontFamily: "monospace",
+                                                cursor: "pointer", letterSpacing: "0.05em",
+                                            }}
+                                        >
+                                            <Save size={11} /> Save Now
+                                        </button>
+                                    </div>
+                                </>
+                            )}
                         </CheckSection>
 
                         {/* Order Notes */}
                         <CheckSection icon={<FileText size={14} />} title="Order Notes (Optional)">
-                            <textarea
-                                value={address.notes}
-                                onChange={e => updateAddress("notes", e.target.value)}
-                                placeholder="Any special instructions for delivery..."
-                                rows={3}
-                                style={{ ...inputStyle, resize: "vertical" }}
-                            />
+                            <textarea value={address.notes} onChange={e => updateAddress("notes", e.target.value)} placeholder="Any special instructions for delivery..." rows={3} style={{ ...inputStyle, resize: "vertical" }} />
                         </CheckSection>
 
                         {/* Payment Method */}
                         <CheckSection icon={<CreditCard size={14} />} title="Payment Method">
                             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-
-                                {/* Razorpay */}
-                                <label
-                                    onClick={() => setPaymentMethod("razorpay")}
-                                    style={{
-                                        display: "flex", alignItems: "center", gap: 14,
-                                        padding: "14px 16px", borderRadius: 6, cursor: "pointer",
-                                        border: `1px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#2A2820"}`,
-                                        background: paymentMethod === "razorpay" ? "#1E0A0A" : "#111008",
-                                        transition: "all 0.15s",
-                                    }}
-                                >
-                                    <div style={{
-                                        width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#3A3528"}`,
-                                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                                    }}>
+                                <label onClick={() => setPaymentMethod("razorpay")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#2A2820"}`, background: paymentMethod === "razorpay" ? "#1E0A0A" : "#111008", transition: "all 0.15s" }}>
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#3A3528"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                         {paymentMethod === "razorpay" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C0202A" }} />}
                                     </div>
                                     <CreditCard size={16} stroke={paymentMethod === "razorpay" ? "#C0202A" : "#6B6550"} />
                                     <div>
-                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "razorpay" ? "#F0EBE0" : "#6B6550" }}>
-                                            Pay Online
-                                        </p>
-                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
-                                            UPI, Cards, Net Banking via Razorpay
-                                        </p>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "razorpay" ? "#F0EBE0" : "#6B6550" }}>Pay Online</p>
+                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>UPI, Cards, Net Banking via Razorpay</p>
                                     </div>
                                 </label>
 
-                                {/* COD */}
-                                <label
-                                    onClick={() => setPaymentMethod("cod")}
-                                    style={{
-                                        display: "flex", alignItems: "center", gap: 14,
-                                        padding: "14px 16px", borderRadius: 6, cursor: "pointer",
-                                        border: `1px solid ${paymentMethod === "cod" ? "#C9A84C" : "#2A2820"}`,
-                                        background: paymentMethod === "cod" ? "#1A1508" : "#111008",
-                                        transition: "all 0.15s",
-                                    }}
-                                >
-                                    <div style={{
-                                        width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "cod" ? "#C9A84C" : "#3A3528"}`,
-                                        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                                    }}>
+                                <label onClick={() => setPaymentMethod("cod")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "cod" ? "#C9A84C" : "#2A2820"}`, background: paymentMethod === "cod" ? "#1A1508" : "#111008", transition: "all 0.15s" }}>
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "cod" ? "#C9A84C" : "#3A3528"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                         {paymentMethod === "cod" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C9A84C" }} />}
                                     </div>
                                     <Truck size={16} stroke={paymentMethod === "cod" ? "#C9A84C" : "#6B6550"} />
                                     <div>
-                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "cod" ? "#F0EBE0" : "#6B6550" }}>
-                                            Cash on Delivery
-                                        </p>
-                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
-                                            Pay when your order arrives
-                                        </p>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "cod" ? "#F0EBE0" : "#6B6550" }}>Cash on Delivery</p>
+                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>Pay when your order arrives</p>
                                     </div>
                                 </label>
-
                             </div>
                         </CheckSection>
 
@@ -343,33 +349,25 @@ export default function CheckoutPage() {
 
                     {/* ── RIGHT COLUMN — Order Summary ─────────────────────── */}
                     <div style={{ display: "flex", flexDirection: "column", gap: 16, position: "sticky", top: 110 }}>
-
                         <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
                             <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210" }}>
-                                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
-                                    Order Summary
-                                </p>
+                                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>Order Summary</p>
                             </div>
 
-                            {/* Items */}
                             <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12, borderBottom: "1px solid #2A2820", maxHeight: 280, overflowY: "auto" }}>
                                 {cartItems.map((item, i) => (
                                     <div key={i} style={{ display: "flex", gap: 12, alignItems: "center" }}>
                                         <div style={{ width: 52, height: 52, borderRadius: 4, overflow: "hidden", background: "#0F0E0A", border: "1px solid #2A2820", flexShrink: 0 }}>
-                                            {item.images?.[0] && (
-                                                <img src={item.images[0]} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                            {(item.image || item.images?.[0]) && (
+                                                <img src={item.image || item.images[0]} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                                             )}
                                         </div>
                                         <div style={{ flex: 1, minWidth: 0 }}>
-                                            <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#F0EBE0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                                {item.name}
-                                            </p>
+                                            <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#F0EBE0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</p>
                                             <p style={{ margin: "3px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
-                                                {item.size && `Size: ${item.size}`}{item.size && item.color && " · "}{item.color && `Color: ${item.color}`}
+                                                {(item.selectedSize || item.size) && `Size: ${item.selectedSize || item.size}`}
                                             </p>
-                                            <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9A9070", fontFamily: "monospace" }}>
-                                                Qty: {item.quantity}
-                                            </p>
+                                            <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9A9070", fontFamily: "monospace" }}>Qty: {item.quantity}</p>
                                         </div>
                                         <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#C9A84C", fontFamily: "monospace", flexShrink: 0 }}>
                                             ₹{(item.price * item.quantity).toLocaleString()}
@@ -378,53 +376,31 @@ export default function CheckoutPage() {
                                 ))}
                             </div>
 
-                            {/* Price Breakdown */}
                             <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 10, borderBottom: "1px solid #2A2820" }}>
                                 <PriceLine label="Subtotal" value={`₹${subtotal.toLocaleString()}`} />
                                 <PriceLine label="Delivery" value={deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`} valueColor={deliveryCharge === 0 ? "#2ECC71" : "#F0EBE0"} />
-                                {discount > 0 && (
-                                    <PriceLine label="Discount" value={`-₹${discount.toLocaleString()}`} valueColor="#2ECC71" />
-                                )}
+                                {discount > 0 && <PriceLine label="Discount" value={`-₹${discount.toLocaleString()}`} valueColor="#2ECC71" />}
                                 <div style={{ borderTop: "1px solid #2A2820", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                     <span style={{ fontSize: 13, fontWeight: 700, color: "#F0EBE0" }}>Total</span>
-                                    <span style={{ fontSize: 18, fontWeight: 800, color: "#C9A84C", fontFamily: "monospace" }}>
-                                        ₹{total.toLocaleString()}
-                                    </span>
+                                    <span style={{ fontSize: 18, fontWeight: 800, color: "#C9A84C", fontFamily: "monospace" }}>₹{total.toLocaleString()}</span>
                                 </div>
                             </div>
 
-                            {/* Place Order Button */}
                             <div style={{ padding: "16px 20px" }}>
                                 <button
                                     onClick={handlePlaceOrder}
                                     disabled={loading}
-                                    style={{
-                                        width: "100%", padding: "14px 0", borderRadius: 4, border: "none",
-                                        background: loading ? "#3A3528" : "#C0202A",
-                                        color: "#fff", fontSize: 13, fontWeight: 800,
-                                        cursor: loading ? "not-allowed" : "pointer",
-                                        fontFamily: "monospace", letterSpacing: "0.05em",
-                                        textTransform: "uppercase", transition: "background 0.15s",
-                                    }}
+                                    style={{ width: "100%", padding: "14px 0", borderRadius: 4, border: "none", background: loading ? "#3A3528" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", fontFamily: "monospace", letterSpacing: "0.05em", textTransform: "uppercase", transition: "background 0.15s" }}
                                 >
-                                    {loading
-                                        ? "Processing..."
-                                        : paymentMethod === "razorpay"
-                                            ? `Pay ₹${total.toLocaleString()}`
-                                            : "Place Order"}
+                                    {loading ? "Processing..." : paymentMethod === "razorpay" ? `Pay ₹${total.toLocaleString()}` : "Place Order"}
                                 </button>
                             </div>
-
                         </div>
 
-                        {/* Trust badge */}
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 0" }}>
                             <ShieldCheck size={14} stroke="#6B6550" />
-                            <p style={{ margin: 0, fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
-                                Secure & encrypted checkout
-                            </p>
+                            <p style={{ margin: 0, fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>Secure & encrypted checkout</p>
                         </div>
-
                     </div>
 
                 </div>
@@ -433,19 +409,14 @@ export default function CheckoutPage() {
     );
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 function CheckSection({ icon, title, children }) {
     return (
         <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
             <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210", display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ color: "#C9A84C" }}>{icon}</span>
-                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
-                    {title}
-                </p>
+                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>{title}</p>
             </div>
-            <div style={{ padding: "20px" }}>
-                {children}
-            </div>
+            <div style={{ padding: "20px" }}>{children}</div>
         </div>
     );
 }
@@ -453,9 +424,7 @@ function CheckSection({ icon, title, children }) {
 function Field({ label, children, span }) {
     return (
         <div style={{ gridColumn: span === 2 ? "1 / -1" : undefined }}>
-            <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>
-                {label}
-            </label>
+            <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>{label}</label>
             {children}
         </div>
     );

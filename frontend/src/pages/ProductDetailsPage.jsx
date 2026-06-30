@@ -62,8 +62,7 @@ export default function ProductDetailsPage() {
   const handleAddToCart = () => {
     if (!selectedSize) { setSizeError("Please select a size before adding to cart."); return; }
     setSizeError("");
-    addToCart({ ...product, id: product._id }, selectedSize);
-    setCartFlash(true);
+    addToCart({ ...product, id: product._id, image: product.images?.[0] || "" }, selectedSize);    setCartFlash(true);
     setTimeout(() => setCartFlash(false), 1500);
   };
 

@@ -27,7 +27,7 @@ export default function ProductCard({ product }) {
     stopPropagation(e);
     // Use the first available size as default from product listing page
     const defaultSize = product.sizes?.[0] || "M";
-    addToCart(product, defaultSize);
+    addToCart({ ...product, image: product.images?.[0] || "" }, defaultSize);
   };
 
   const handleWishlist = (e) => {

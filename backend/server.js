@@ -15,6 +15,8 @@ app.use(express.json());
 app.use("/api/orders", require("./src/routes/orderRoutes"));
 app.use("/api/auth", require("./src/routes/authRoutes"));
 app.use("/api/admin", require("./src/routes/adminRoutes"));
+app.use("/api/cart", require("./src/routes/cartRoutes"));
+app.use("/api/wishlist", require("./src/routes/wishlistRoutes"));
 
 // Health check
 app.get("/", (req, res) => res.json({ message: "Retroriwaaz API running" }));

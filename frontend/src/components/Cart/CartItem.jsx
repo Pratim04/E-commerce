@@ -1,6 +1,5 @@
 import React from "react";
 import { Trash2, Plus, Minus } from "lucide-react";
-import ProductImage from "../WishList/ProductImage";
 
 export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
   const subtotal = item.price * item.quantity;
@@ -26,7 +25,34 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
           border: "1px solid #2A2820",
         }}
       >
-        <ProductImage type={item.image} />
+        {item.image ? (
+          <img
+            src={item.image}
+            alt={item.name}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 9,
+              color: "#4A4535",
+              fontFamily: "monospace",
+              textTransform: "uppercase",
+            }}
+          >
+            No Image
+          </div>
+        )}
       </div>
 
       {/* Details */}

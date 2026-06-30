@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedToCart }) {
   const [selectedSize, setSelectedSize] = useState("");
-  
+
   const navigate = useNavigate();
 
   const discount = Math.round(
@@ -47,7 +47,17 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
       <div
         onClick={() => navigate(`/product/${product.id}`)}
         style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
-        <ProductImage type={product.image} />
+        {product.images?.[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        ) : (
+          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528", fontSize: 11, fontFamily: "monospace" }}>
+            No image
+          </div>
+        )}
 
         {/* Badge */}
         <div style={{ position: "absolute", top: 8, left: 8 }}>
@@ -117,8 +127,8 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
                 style={{
                   width: 34, height: 34, borderRadius: 4, border: "1px solid",
                   borderColor: selectedSize === s ? "#C9A84C" : "#2A2820",
-                  background:  selectedSize === s ? "#C9A84C22" : "transparent",
-                  color:       selectedSize === s ? "#C9A84C" : "#6B6550",
+                  background: selectedSize === s ? "#C9A84C22" : "transparent",
+                  color: selectedSize === s ? "#C9A84C" : "#6B6550",
                   fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "monospace",
                 }}
               >
@@ -151,8 +161,8 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
             background: isAddedToCart
               ? "#2ECC71"
               : selectedSize
-              ? "#C0202A"
-              : "#2A2820",
+                ? "#C0202A"
+                : "#2A2820",
             color: isAddedToCart ? "#111" : selectedSize ? "#fff" : "#4A4535",
           }}
         >

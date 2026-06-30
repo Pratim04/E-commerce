@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Mail, Phone, Edit2, Check, X } from 'lucide-react';
 
 const FIELD_ICONS = { name: User, email: Mail, phone: Phone };
@@ -6,6 +6,9 @@ const FIELD_ICONS = { name: User, email: Mail, phone: Phone };
 const ProfileSection = ({ user, onSave }) => {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(user);
+
+  // Keep form in sync when user data loads from API
+  useEffect(() => { setForm(user); }, [user]);
 
   const handleSave = () => {
     onSave(form);
@@ -82,7 +85,7 @@ const ProfileSection = ({ user, onSave }) => {
               {editing ? (
                 <input
                   type={key === 'email' ? 'email' : 'text'}
-                  value={form[key]}
+                  value={form[key] || ""}
                   onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                   className="w-full px-3 py-2.5 text-sm outline-none transition-colors"
                   style={{
@@ -97,16 +100,18 @@ const ProfileSection = ({ user, onSave }) => {
               ) : (
                 <div className="flex items-center gap-2">
                   <Icon size={14} style={{ color: '#6B6760' }} />
-                  <span className="text-sm" style={{ color: '#F5F0E8' }}>{user[key]}</span>
+                  <span className="text-sm" style={{ color: '#F5F0E8' }}>{user[key] || "—"}</span>
                 </div>
               )}
             </div>
           );
         })}
 
-        <p className="text-[10px] mt-1" style={{ color: '#3A3830', fontFamily: "'Space Mono', monospace" }}>
-          Member since {user.joined}
-        </p>
+        {user.joined && (
+          <p className="text-[10px] mt-1" style={{ color: '#3A3830', fontFamily: "'Space Mono', monospace" }}>
+            Member since {user.joined}
+          </p>
+        )}
       </div>
     </div>
   );

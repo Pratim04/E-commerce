@@ -1,11 +1,47 @@
-import React from 'react';
-import { MapPin, Plus } from 'lucide-react';
-import AddressCard from './AddressCard';
+import React, { useState } from 'react';
+import { MapPin, Save, Edit2, X } from 'lucide-react';
 
-const AddressSection = ({ addresses, onAdd, onEdit, onDelete, onSetDefault }) => {
+const FIELDS = [
+  { key: "fullName",     label: "Full Name",              span: 2 },
+  { key: "phone",        label: "Phone Number",           span: 1 },
+  { key: "email",        label: "Email",                  span: 1 },
+  { key: "addressLine1", label: "Address Line 1",         span: 2 },
+  { key: "addressLine2", label: "Address Line 2 (optional)", span: 2 },
+  { key: "city",         label: "City",                   span: 1 },
+  { key: "state",        label: "State",                  span: 1 },
+  { key: "pincode",      label: "Pincode",                span: 1 },
+];
+
+const inputStyle = {
+  width: "100%", background: "#181713", border: "1px solid #3A3830",
+  borderRadius: 3, padding: "9px 11px", fontSize: 13, color: "#F5F0E8",
+  outline: "none", boxSizing: "border-box", fontFamily: "sans-serif",
+};
+
+const AddressSection = ({ address, onSave }) => {
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState(address);
+
+  // Keep form in sync if parent address changes (e.g. on first load)
+  React.useEffect(() => { setForm(address); }, [address]);
+
+  const updateField = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const handleSave = () => {
+    onSave(form);
+    setEditing(false);
+  };
+
+  const handleCancel = () => {
+    setForm(address);
+    setEditing(false);
+  };
+
+  const hasAddress = address && Object.values(address).some(v => v);
+
   return (
     <div style={{ backgroundColor: '#1E1C17', border: '1px solid #2A2820' }}>
-      {/* Section header */}
+      {/* Header */}
       <div
         className="flex items-center justify-between px-5 py-4"
         style={{ borderBottom: '1px solid #2A2820' }}
@@ -16,34 +52,72 @@ const AddressSection = ({ addresses, onAdd, onEdit, onDelete, onSetDefault }) =>
             className="text-[10px] tracking-[0.25em] uppercase"
             style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}
           >
-            Saved Addresses
+            Saved Address
           </span>
         </div>
-        <button
-          onClick={onAdd}
-          className="flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80"
-          style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}
-        >
-          <Plus size={13} /> Add New
-        </button>
+        {!editing ? (
+          <button
+            onClick={() => setEditing(true)}
+            className="flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80"
+            style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}
+          >
+            <Edit2 size={12} /> {hasAddress ? "Edit" : "Add Address"}
+          </button>
+        ) : (
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleSave}
+              className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80"
+              style={{ color: '#5B8C5A', fontFamily: "'Space Mono', monospace" }}
+            >
+              <Save size={12} /> Save
+            </button>
+            <button
+              onClick={handleCancel}
+              className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80"
+              style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}
+            >
+              <X size={13} /> Cancel
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Address list */}
-      <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {addresses.length === 0 ? (
-          <p className="text-sm col-span-2 text-center py-6" style={{ color: '#6B6760' }}>
-            No saved addresses yet.
+      {/* Content */}
+      <div className="p-5">
+        {!hasAddress && !editing ? (
+          <p className="text-sm text-center py-4" style={{ color: '#6B6760', fontFamily: "monospace" }}>
+            No saved address yet. Click "Add Address" to add one.
           </p>
+        ) : editing ? (
+          /* Edit form */
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+            {FIELDS.map(({ key, label, span }) => (
+              <div key={key} style={{ gridColumn: span === 2 ? "1 / -1" : undefined }}>
+                <label style={{ fontSize: 10, color: "#6B6760", fontFamily: "'Space Mono', monospace", letterSpacing: "0.2em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                  {label}
+                </label>
+                <input
+                  type="text"
+                  value={form[key] || ""}
+                  onChange={e => updateField(key, e.target.value)}
+                  style={inputStyle}
+                  onFocus={e => (e.target.style.borderColor = '#C9A84C')}
+                  onBlur={e => (e.target.style.borderColor = '#3A3830')}
+                />
+              </div>
+            ))}
+          </div>
         ) : (
-          addresses.map(addr => (
-            <AddressCard
-              key={addr.id}
-              address={addr}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onSetDefault={onSetDefault}
-            />
-          ))
+          /* Display saved address */
+          <div style={{ fontSize: 13, color: "#9A9690", lineHeight: 1.8 }}>
+            <p style={{ color: "#C8C4BC", fontWeight: 600, marginBottom: 2 }}>{address.fullName}</p>
+            <p>{address.addressLine1}</p>
+            {address.addressLine2 && <p>{address.addressLine2}</p>}
+            <p>{address.city}{address.city && address.state ? ", " : ""}{address.state}{address.pincode ? ` — ${address.pincode}` : ""}</p>
+            {address.phone && <p style={{ marginTop: 4 }}>{address.phone}</p>}
+            {address.email && <p>{address.email}</p>}
+          </div>
         )}
       </div>
     </div>

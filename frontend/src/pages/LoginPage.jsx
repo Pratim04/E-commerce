@@ -4,6 +4,7 @@
 // Forgot Password flow, all as frontend-only for now (no backend wired).
 
 import { useAuth } from "../context/AuthContext";
+import { useCartWishlist } from "../context/CartWishlistContext";
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -26,6 +27,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   const { login, signup, forgotPassword } = useAuth();
+  const { mergeGuestCartOnLogin, mergeGuestWishlistOnLogin } = useCartWishlist();
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -85,6 +87,8 @@ export default function LoginPage() {
 
       if (mode === "login") {
         await login(form.email, form.password);
+        await mergeGuestCartOnLogin();
+        await mergeGuestWishlistOnLogin();
       } else {
         await signup(form.name, form.email, form.password);
       }

@@ -1,65 +1,124 @@
-// context/CartWishlistContext.js
-// Global frontend-only state for cart and wishlist.
-// No backend — state lives in memory for the session.
-// Wrap your app with <CartWishlistProvider> and consume with useCartWishlist().
-
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
+import api from "../services/api";
 
 const CartWishlistContext = createContext(null);
 
 export function CartWishlistProvider({ children }) {
-  // ── CART ────────────────────────────────────────────────────────────────
   const [cartItems, setCartItems] = useState([]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [cartLoading, setCartLoading] = useState(true);
   const [couponCode, setCouponCode] = useState("");
   const [couponApplied, setCouponApplied] = useState(false);
   const VALID_COUPON = "RETRO10";
   const DISCOUNT_PERCENT = 10;
 
-  const addToCart = (product, selectedSize) => {
-    setCartItems((prev) => {
-      const existing = prev.find(
-        (i) => i.id === product.id && i.selectedSize === selectedSize
-      );
-      if (existing) {
-        return prev.map((i) =>
-          i.id === product.id && i.selectedSize === selectedSize
-            ? { ...i, quantity: i.quantity + 1 }
-            : i
-        );
+  const normalizeServerItems = (items = []) => items.map((i) => ({ ...i, id: i.productId }));
+
+  useEffect(() => {
+    const initCart = async () => {
+      try {
+        const res = await api.get("/cart");
+        setCartItems(normalizeServerItems(res.data.cart.items));
+        setIsLoggedIn(true);
+      } catch (err) {
+        const localCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
+        setCartItems(localCart);
+        setIsLoggedIn(false);
+      } finally {
+        setCartLoading(false);
       }
-      return [...prev, { ...product, selectedSize, quantity: 1 }];
-    });
+    };
+    initCart();
+  }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn && !cartLoading) {
+      localStorage.setItem("guestCart", JSON.stringify(cartItems));
+    }
+  }, [cartItems, isLoggedIn, cartLoading]);
+
+  const addToCart = async (product, selectedSize) => {
+    const productId = product.id || product._id;
+    const image = product.image || product.images?.[0] || "";
+
+    if (isLoggedIn) {
+      try {
+        const res = await api.post("/cart/add", {
+          productId, name: product.name, image, price: product.price,
+          category: product.category, colors: product.colors, selectedSize, quantity: 1,
+        });
+        setCartItems(normalizeServerItems(res.data.cart.items));
+      } catch (err) {
+        console.error("Failed to add to cart:", err);
+      }
+    } else {
+      setCartItems((prev) => {
+        const existing = prev.find((i) => i.id === productId && i.selectedSize === selectedSize);
+        if (existing) {
+          return prev.map((i) =>
+            i.id === productId && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i
+          );
+        }
+        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, category: product.category, colors: product.colors, selectedSize, quantity: 1 }];
+      });
+    }
   };
 
-  const removeFromCart = (id, selectedSize) => {
-    setCartItems((prev) =>
-      prev.filter((i) => !(i.id === id && i.selectedSize === selectedSize))
-    );
+  const removeFromCart = async (id, selectedSize) => {
+    if (isLoggedIn) {
+      try {
+        const res = await api.delete("/cart/remove", { data: { productId: id, selectedSize } });
+        setCartItems(normalizeServerItems(res.data.cart.items));
+      } catch (err) {
+        console.error("Failed to remove item:", err);
+      }
+    } else {
+      setCartItems((prev) => prev.filter((i) => !(i.id === id && i.selectedSize === selectedSize)));
+    }
   };
 
-  const increaseQty = (id, selectedSize) => {
-    setCartItems((prev) =>
-      prev.map((i) =>
-        i.id === id && i.selectedSize === selectedSize
-          ? { ...i, quantity: i.quantity + 1 }
-          : i
-      )
-    );
+  const increaseQty = async (id, selectedSize) => {
+    if (isLoggedIn) {
+      try {
+        const res = await api.put("/cart/increase", { productId: id, selectedSize });
+        setCartItems(normalizeServerItems(res.data.cart.items));
+      } catch (err) {
+        console.error("Failed to update quantity:", err);
+      }
+    } else {
+      setCartItems((prev) =>
+        prev.map((i) => (i.id === id && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i))
+      );
+    }
   };
 
-  const decreaseQty = (id, selectedSize) => {
-    setCartItems((prev) =>
-      prev
-        .map((i) =>
-          i.id === id && i.selectedSize === selectedSize
-            ? { ...i, quantity: i.quantity - 1 }
-            : i
-        )
-        .filter((i) => i.quantity > 0)
-    );
+  const decreaseQty = async (id, selectedSize) => {
+    if (isLoggedIn) {
+      try {
+        const res = await api.put("/cart/decrease", { productId: id, selectedSize });
+        setCartItems(normalizeServerItems(res.data.cart.items));
+      } catch (err) {
+        console.error("Failed to update quantity:", err);
+      }
+    } else {
+      setCartItems((prev) =>
+        prev
+          .map((i) => (i.id === id && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity - 1 } : i))
+          .filter((i) => i.quantity > 0)
+      );
+    }
   };
 
-  const clearCart = () => {
+  const clearCart = async () => {
+    if (isLoggedIn) {
+      try {
+        await api.delete("/cart/clear");
+      } catch (err) {
+        console.error("Failed to clear cart:", err);
+      }
+    } else {
+      localStorage.removeItem("guestCart");
+    }
     setCartItems([]);
     setCouponApplied(false);
     setCouponCode("");
@@ -80,67 +139,128 @@ export function CartWishlistProvider({ children }) {
 
   const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const deliveryCharge = subtotal === 0 ? 0 : subtotal >= 999 ? 0 : 99;
-  const discount = couponApplied
-    ? Math.round(subtotal * (DISCOUNT_PERCENT / 100))
-    : 0;
+  const discount = couponApplied ? Math.round(subtotal * (DISCOUNT_PERCENT / 100)) : 0;
   const total = subtotal - discount + deliveryCharge;
   const totalCartItems = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
-  // ── WISHLIST ────────────────────────────────────────────────────────────
+  // ── WISHLIST ─────────────────────────────────────────────────────────
   const [wishlistItems, setWishlistItems] = useState([]);
+  const [wishlistLoading, setWishlistLoading] = useState(true);
 
-  // Toggle a product in/out of wishlist.
-  // Accepts the full product object so the wishlist page can display it.
-  const toggleWishlist = (product) => {
-    setWishlistItems((prev) => {
-      const exists = prev.find((p) => p.id === product.id);
-      if (exists) return prev.filter((p) => p.id !== product.id);
-      return [...prev, product];
-    });
+  const normalizeServerWishlist = (items = []) => items.map((i) => ({ ...i, id: i.productId }));
+
+  useEffect(() => {
+    const initWishlist = async () => {
+      try {
+        const res = await api.get("/wishlist");
+        setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));
+      } catch (err) {
+        const localWishlist = JSON.parse(localStorage.getItem("guestWishlist") || "[]");
+        setWishlistItems(localWishlist);
+      } finally {
+        setWishlistLoading(false);
+      }
+    };
+    initWishlist();
+  }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn && !wishlistLoading) {
+      localStorage.setItem("guestWishlist", JSON.stringify(wishlistItems));
+    }
+  }, [wishlistItems, isLoggedIn, wishlistLoading]);
+
+  const toggleWishlist = async (product) => {
+    const productId = product.id || product._id;
+    const alreadyIn = wishlistItems.some((p) => p.id === productId);
+
+    if (isLoggedIn) {
+      try {
+        if (alreadyIn) {
+          const res = await api.delete("/wishlist/remove", { data: { productId } });
+          setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));
+        } else {
+          const res = await api.post("/wishlist/add", {
+            productId, name: product.name, images: product.images, price: product.price,
+            originalPrice: product.originalPrice, category: product.category, badge: product.badge,
+            rating: product.rating, reviews: product.reviews, sizes: product.sizes, colors: product.colors,
+          });
+          setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));
+        }
+      } catch (err) {
+        console.error("Failed to update wishlist:", err);
+      }
+    } else {
+      setWishlistItems((prev) => {
+        const exists = prev.find((p) => p.id === productId);
+        if (exists) return prev.filter((p) => p.id !== productId);
+        return [...prev, { ...product, id: productId }];
+      });
+    }
   };
 
-  const removeFromWishlist = (id) => {
-    setWishlistItems((prev) => prev.filter((p) => p.id !== id));
+  const removeFromWishlist = async (id) => {
+    if (isLoggedIn) {
+      try {
+        const res = await api.delete("/wishlist/remove", { data: { productId: id } });
+        setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));
+      } catch (err) {
+        console.error("Failed to remove from wishlist:", err);
+      }
+    } else {
+      setWishlistItems((prev) => prev.filter((p) => p.id !== id));
+    }
   };
 
   const isWishlisted = (id) => wishlistItems.some((p) => p.id === id);
-
   const totalWishlistItems = wishlistItems.length;
+  const totalSavings = wishlistItems.reduce((sum, p) => sum + ((p.originalPrice || p.price) - p.price), 0);
 
-  const totalSavings = wishlistItems.reduce(
-    (sum, p) => sum + ((p.originalPrice || p.price) - p.price),
-    0
-  );
+  // ── LOGIN / LOGOUT SYNC ───────────────────────────────────────────────
+  const mergeGuestCartOnLogin = async () => {
+    try {
+      const guestItems = JSON.parse(localStorage.getItem("guestCart") || "[]");
+      const res = await api.post("/cart/merge", { items: guestItems });
+      setCartItems(normalizeServerItems(res.data.cart.items));
+      setIsLoggedIn(true);
+      localStorage.removeItem("guestCart");
+    } catch (err) {
+      console.error("Failed to merge guest cart:", err);
+    }
+  };
 
-  // ── EXPOSE ──────────────────────────────────────────────────────────────
+  const mergeGuestWishlistOnLogin = async () => {
+    try {
+      const guestItems = JSON.parse(localStorage.getItem("guestWishlist") || "[]");
+      const res = await api.post("/wishlist/merge", { items: guestItems });
+      setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));
+      localStorage.removeItem("guestWishlist");
+    } catch (err) {
+      console.error("Failed to merge guest wishlist:", err);
+    }
+  };
+
+  const resetCartOnLogout = () => {
+    setCartItems([]);
+    setIsLoggedIn(false);
+    localStorage.removeItem("guestCart");
+  };
+
+  const resetWishlistOnLogout = () => {
+    setWishlistItems([]);
+    localStorage.removeItem("guestWishlist");
+  };
+
   return (
     <CartWishlistContext.Provider
       value={{
-        // Cart
-        cartItems,
-        couponCode,
-        setCouponCode,
-        couponApplied,
-        addToCart,
-        removeFromCart,
-        increaseQty,
-        decreaseQty,
-        clearCart,
-        applyCoupon,
-        removeCoupon,
-        subtotal,
-        deliveryCharge,
-        discount,
-        total,
-        totalCartItems,
-
-        // Wishlist
-        wishlistItems,
-        toggleWishlist,
-        removeFromWishlist,
-        isWishlisted,
-        totalWishlistItems,
-        totalSavings,
+        cartItems, isLoggedIn, cartLoading, couponCode, setCouponCode, couponApplied,
+        addToCart, removeFromCart, increaseQty, decreaseQty, clearCart,
+        applyCoupon, removeCoupon, mergeGuestCartOnLogin, resetCartOnLogout,
+        subtotal, deliveryCharge, discount, total, totalCartItems,
+        wishlistItems, wishlistLoading, toggleWishlist, removeFromWishlist,
+        isWishlisted, totalWishlistItems, totalSavings,
+        mergeGuestWishlistOnLogin, resetWishlistOnLogout,
       }}
     >
       {children}
@@ -150,7 +270,6 @@ export function CartWishlistProvider({ children }) {
 
 export function useCartWishlist() {
   const ctx = useContext(CartWishlistContext);
-  if (!ctx)
-    throw new Error("useCartWishlist must be used inside CartWishlistProvider");
+  if (!ctx) throw new Error("useCartWishlist must be used inside CartWishlistProvider");
   return ctx;
 }

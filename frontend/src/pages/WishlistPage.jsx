@@ -3,7 +3,6 @@ import { Heart, Trash2, ArrowLeft, X, ShoppingBag } from "lucide-react";
 import UndoSnackbar from "../components/WishList/UndoSnackbar";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useNavigate } from "react-router-dom";
-import ProductImage from "../components/WishList/ProductImage";
 import StarRating from "../components/WishList/StarRating";
 import BadgePill from "../components/WishList/BadgePill";
 
@@ -39,7 +38,17 @@ function WishlistCard({ product }) {
 
       {/* Image */}
       <div onClick={() => navigate(`/product/${product.id}`)} style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A", cursor: "pointer" }}>
-        <ProductImage type={product.image} />
+        {product.images?.[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        ) : (
+          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528", fontSize: 11, fontFamily: "monospace" }}>
+            No image
+          </div>
+        )}
         <div style={{ position: "absolute", top: 8, left: 8 }}>
           {product.badge && <BadgePill text={product.badge} />}
         </div>
