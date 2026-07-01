@@ -25,4 +25,23 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
 });
 
-module.exports = { cloudinary, upload };
+// Separate storage config for customer review photos — own folder, smaller
+// transform since these are just review thumbnails, not product hero shots.
+const reviewStorage = new CloudinaryStorage({
+  cloudinary,
+  params: async (req, file) => {
+    return {
+      folder:          "retroriwaaz/reviews",
+      allowed_formats: ["jpg", "jpeg", "png", "webp"],
+      transformation:  [{ width: 600, height: 600, crop: "limit", quality: "auto" }],
+      timestamp:       Math.round(Date.now() / 1000),
+    };
+  },
+});
+
+const uploadReviewImage = multer({
+  storage: reviewStorage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
+module.exports = { cloudinary, upload, uploadReviewImage };

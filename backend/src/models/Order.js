@@ -49,6 +49,13 @@ const orderSchema = new mongoose.Schema(
       default: "placed",
     },
     cancelReason: { type: String, default: "" },
+
+    // Shipping / tracking (filled in manually for now — becomes automatic once
+    // a courier API like Shiprocket is integrated)
+    courierPartner: { type: String, default: "" },
+    awbNumber:      { type: String, default: "" },
+    trackingLink:   { type: String, default: "" },
+
     subtotal:       { type: Number, required: true },
     deliveryCharge: { type: Number, default: 0 },
     discount:       { type: Number, default: 0 },

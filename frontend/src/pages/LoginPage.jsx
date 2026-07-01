@@ -1,8 +1,5 @@
 // pages/LoginPage.jsx
-// Full login/signup page — matches Retroriwaaz dark/red/gold theme.
-// Includes: Login form, Signup form (toggle), OTP verification step,
-// Continue with Google, Forgot Password flow.
-
+import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
 import { useCartWishlist } from "../context/CartWishlistContext";
 
@@ -10,7 +7,6 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, User, ArrowLeft, ShieldCheck } from "lucide-react";
 
-// ── Google "G" icon — inline SVG since lucide doesn't have brand icons ───
 function GoogleIcon({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
@@ -25,12 +21,29 @@ function GoogleIcon({ size = 18 }) {
 export default function LoginPage() {
   const navigate = useNavigate();
 
-  const { login, signup, forgotPassword, verifyOtp, resendOtp } = useAuth();
+  const { login, signup, forgotPassword, verifyOtp, resendOtp, googleLogin } = useAuth();
   const { mergeGuestCartOnLogin, mergeGuestWishlistOnLogin } = useCartWishlist();
+
+  const handleGoogleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      setLoading(true);
+      setServerError("");
+      try {
+        await googleLogin(tokenResponse.access_token);
+        await mergeGuestCartOnLogin();
+        await mergeGuestWishlistOnLogin();
+        navigate("/");
+      } catch (err) {
+        setServerError("Google login failed. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    onError: () => setServerError("Google login failed. Please try again."),
+  });
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // "login" | "signup" | "forgot" | "otp"
   const [mode, setMode] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -45,7 +58,6 @@ export default function LoginPage() {
   const [otp, setOtp] = useState("");
   const [otpInfo, setOtpInfo] = useState("");
   const [resending, setResending] = useState(false);
-
   const [errors, setErrors] = useState({});
   const [forgotSent, setForgotSent] = useState(false);
 
@@ -56,28 +68,23 @@ export default function LoginPage() {
 
   const validate = () => {
     const next = {};
-
     if (mode === "otp") {
       if (!otp.trim()) next.otp = "Please enter the code.";
       else if (!/^\d{6}$/.test(otp.trim())) next.otp = "Enter the 6-digit code.";
       setErrors(next);
       return Object.keys(next).length === 0;
     }
-
     if (mode === "signup" && !form.name.trim()) next.name = "Please enter your name.";
     if (!form.email.trim()) next.email = "Please enter your email.";
     else if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email address.";
-
     if (mode !== "forgot") {
       if (!form.password) next.password = "Please enter a password.";
       else if (form.password.length < 8) next.password = "Password must be at least 8 characters.";
     }
-
     if (mode === "signup") {
       if (!form.confirmPassword) next.confirmPassword = "Please confirm your password.";
       else if (form.confirmPassword !== form.password) next.confirmPassword = "Passwords do not match.";
     }
-
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -85,17 +92,14 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-
     setLoading(true);
     setServerError("");
-
     try {
       if (mode === "forgot") {
         await forgotPassword(form.email);
         setForgotSent(true);
         return;
       }
-
       if (mode === "login") {
         await login(form.email, form.password);
         await mergeGuestCartOnLogin();
@@ -103,7 +107,6 @@ export default function LoginPage() {
         navigate("/");
         return;
       }
-
       if (mode === "signup") {
         await signup(form.name, form.email, form.password);
         setOtp("");
@@ -111,7 +114,6 @@ export default function LoginPage() {
         setMode("otp");
         return;
       }
-
       if (mode === "otp") {
         await verifyOtp(form.email, otp.trim());
         await mergeGuestCartOnLogin();
@@ -140,11 +142,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleContinue = () => {
-    // Placeholder — wire up real Google OAuth later
-    console.log("Continue with Google clicked");
-  };
-
   const switchMode = (next) => {
     setMode(next);
     setErrors({});
@@ -153,18 +150,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#181713",
-        color: "#F0EBE0",
-        fontFamily: "sans-serif",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "96px 16px 48px",
-      }}
-    >
+    <div style={{
+      minHeight: "100vh", background: "#181713", color: "#F0EBE0",
+      fontFamily: "sans-serif", display: "flex", alignItems: "center",
+      justifyContent: "center", padding: "96px 16px 48px",
+    }}>
       <div style={{ width: "100%", maxWidth: 420 }}>
 
         {/* Brand eyebrow */}
@@ -182,16 +172,13 @@ export default function LoginPage() {
             {mode === "login" && "Log in to continue to your account."}
             {mode === "signup" && "Join us for exclusive drops and faster checkout."}
             {mode === "forgot" && "We'll email you a link to reset your password."}
-            {mode === "otp" && (
-              <>We sent a 6-digit code to <strong style={{ color: "#C9A84C" }}>{form.email}</strong></>
-            )}
+            {mode === "otp" && <>We sent a 6-digit code to <strong style={{ color: "#C9A84C" }}>{form.email}</strong></>}
           </p>
         </div>
 
         {/* Card */}
         <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, padding: "28px 24px" }}>
 
-          {/* Back arrow for forgot-password mode */}
           {mode === "forgot" && (
             <button
               onClick={() => switchMode("login")}
@@ -201,18 +188,17 @@ export default function LoginPage() {
             </button>
           )}
 
-          {/* Forgot-password success state */}
           {mode === "forgot" && forgotSent ? (
             <div style={{ textAlign: "center", padding: "12px 0" }}>
-              <p style={{ fontSize: 14, color: "#F0EBE0", marginBottom: 8 }}>
-                Reset link sent!
-              </p>
+              <p style={{ fontSize: 14, color: "#F0EBE0", marginBottom: 8 }}>Reset link sent!</p>
               <p style={{ fontSize: 12, color: "#6B6550", lineHeight: 1.6 }}>
                 Check <strong style={{ color: "#C9A84C" }}>{form.email}</strong> for instructions to reset your password.
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
+
+              {/* Error / Info banners */}
               {serverError && (
                 <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
                   {serverError}
@@ -224,19 +210,22 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {/* Google continue — hidden on forgot-password and otp */}
+              {/* ── Google Login button — only on login and signup ── */}
               {mode !== "forgot" && mode !== "otp" && (
                 <>
                   <button
                     type="button"
-                    onClick={handleGoogleContinue}
+                    onClick={() => handleGoogleLogin()}
                     style={{
-                      width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-                      background: "#F0EBE0", color: "#181713", border: "none", borderRadius: 4,
-                      padding: "11px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", marginBottom: 18,
+                      width: "100%", display: "flex", alignItems: "center",
+                      justifyContent: "center", gap: 10,
+                      background: "#F0EBE0", color: "#181713", border: "none",
+                      borderRadius: 4, padding: "11px 16px", fontSize: 13,
+                      fontWeight: 600, cursor: "pointer", marginBottom: 18,
                     }}
                   >
-                    <GoogleIcon size={18} /> Continue with Google
+                    <GoogleIcon size={18} />
+                    {mode === "login" ? "Continue with Google" : "Sign up with Google"}
                   </button>
 
                   {/* Divider */}
@@ -248,6 +237,7 @@ export default function LoginPage() {
                 </>
               )}
 
+              {/* ── OTP input ── */}
               {mode === "otp" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                   <div>
@@ -268,15 +258,16 @@ export default function LoginPage() {
                         placeholder="123456"
                         autoFocus
                         style={{
-                          width: "100%", background: "#181713", border: `1px solid ${errors.otp ? "#C0202A" : "#2A2820"}`,
-                          borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 18, letterSpacing: "0.3em",
-                          textAlign: "center", color: "#F0EBE0", outline: "none",
+                          width: "100%", background: "#181713",
+                          border: `1px solid ${errors.otp ? "#C0202A" : "#2A2820"}`,
+                          borderRadius: 4, padding: "10px 12px 10px 38px",
+                          fontSize: 18, letterSpacing: "0.3em", textAlign: "center",
+                          color: "#F0EBE0", outline: "none",
                         }}
                       />
                     </div>
                     {errors.otp && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.otp}</p>}
                   </div>
-
                   <button
                     type="button"
                     onClick={handleResendOtp}
@@ -292,9 +283,7 @@ export default function LoginPage() {
                   {/* Name — signup only */}
                   {mode === "signup" && (
                     <div>
-                      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
-                        Full Name
-                      </label>
+                      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Full Name</label>
                       <div style={{ position: "relative" }}>
                         <User size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
                         <input
@@ -302,10 +291,7 @@ export default function LoginPage() {
                           value={form.name}
                           onChange={e => updateField("name", e.target.value)}
                           placeholder="Aarav Sharma"
-                          style={{
-                            width: "100%", background: "#181713", border: `1px solid ${errors.name ? "#C0202A" : "#2A2820"}`,
-                            borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none",
-                          }}
+                          style={{ width: "100%", background: "#181713", border: `1px solid ${errors.name ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
                         />
                       </div>
                       {errors.name && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.name}</p>}
@@ -314,9 +300,7 @@ export default function LoginPage() {
 
                   {/* Email */}
                   <div>
-                    <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
-                      Email
-                    </label>
+                    <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Email</label>
                     <div style={{ position: "relative" }}>
                       <Mail size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
                       <input
@@ -324,28 +308,19 @@ export default function LoginPage() {
                         value={form.email}
                         onChange={e => updateField("email", e.target.value)}
                         placeholder="you@example.com"
-                        style={{
-                          width: "100%", background: "#181713", border: `1px solid ${errors.email ? "#C0202A" : "#2A2820"}`,
-                          borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none",
-                        }}
+                        style={{ width: "100%", background: "#181713", border: `1px solid ${errors.email ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
                       />
                     </div>
                     {errors.email && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.email}</p>}
                   </div>
 
-                  {/* Password — hidden on forgot-password */}
+                  {/* Password */}
                   {mode !== "forgot" && (
                     <div>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                        <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>
-                          Password
-                        </label>
+                        <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>Password</label>
                         {mode === "login" && (
-                          <button
-                            type="button"
-                            onClick={() => switchMode("forgot")}
-                            style={{ fontSize: 11, color: "#C9A84C", background: "none", border: "none", cursor: "pointer", padding: 0 }}
-                          >
+                          <button type="button" onClick={() => switchMode("forgot")} style={{ fontSize: 11, color: "#C9A84C", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                             Forgot password?
                           </button>
                         )}
@@ -357,16 +332,9 @@ export default function LoginPage() {
                           value={form.password}
                           onChange={e => updateField("password", e.target.value)}
                           placeholder="••••••••"
-                          style={{
-                            width: "100%", background: "#181713", border: `1px solid ${errors.password ? "#C0202A" : "#2A2820"}`,
-                            borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none",
-                          }}
+                          style={{ width: "100%", background: "#181713", border: `1px solid ${errors.password ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
                         />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(s => !s)}
-                          style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}
-                        >
+                        <button type="button" onClick={() => setShowPassword(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}>
                           {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
@@ -377,9 +345,7 @@ export default function LoginPage() {
                   {/* Confirm password — signup only */}
                   {mode === "signup" && (
                     <div>
-                      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
-                        Confirm Password
-                      </label>
+                      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Confirm Password</label>
                       <div style={{ position: "relative" }}>
                         <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
                         <input
@@ -387,16 +353,9 @@ export default function LoginPage() {
                           value={form.confirmPassword}
                           onChange={e => updateField("confirmPassword", e.target.value)}
                           placeholder="••••••••"
-                          style={{
-                            width: "100%", background: "#181713", border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#2A2820"}`,
-                            borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none",
-                          }}
+                          style={{ width: "100%", background: "#181713", border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
                         />
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirm(s => !s)}
-                          style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}
-                        >
+                        <button type="button" onClick={() => setShowConfirm(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}>
                           {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
@@ -417,39 +376,23 @@ export default function LoginPage() {
                   letterSpacing: "0.03em", cursor: loading ? "not-allowed" : "pointer", marginTop: 22,
                 }}
               >
-                {loading
-                  ? "Please wait..."
-                  : mode === "login" ? "Log In"
-                  : mode === "signup" ? "Create Account"
-                  : mode === "otp" ? "Verify"
-                  : "Send Reset Link"}
+                {loading ? "Please wait..." : mode === "login" ? "Log In" : mode === "signup" ? "Create Account" : mode === "otp" ? "Verify" : "Send Reset Link"}
               </button>
             </form>
           )}
         </div>
 
-        {/* Switch login/signup — hidden on forgot and otp */}
+        {/* Switch login/signup */}
         {mode !== "forgot" && mode !== "otp" && (
           <p style={{ textAlign: "center", fontSize: 13, color: "#6B6550", marginTop: 20 }}>
             {mode === "login" ? (
-              <>
-                Don't have an account?{" "}
-                <button onClick={() => switchMode("signup")} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>
-                  Sign up
-                </button>
-              </>
+              <>Don't have an account?{" "}<button onClick={() => switchMode("signup")} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Sign up</button></>
             ) : (
-              <>
-                Already have an account?{" "}
-                <button onClick={() => switchMode("login")} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>
-                  Log in
-                </button>
-              </>
+              <>Already have an account?{" "}<button onClick={() => switchMode("login")} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Log in</button></>
             )}
           </p>
         )}
 
-        {/* Back to home */}
         <p style={{ textAlign: "center", fontSize: 12, marginTop: 16 }}>
           <Link to="/" style={{ color: "#4A4535" }}>← Back to home</Link>
         </p>

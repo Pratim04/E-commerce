@@ -1,30 +1,66 @@
 // components/ProductDetails/WriteReviewForm.jsx
-// Form to submit a new review — frontend-only for now (no backend wired).
-// Includes rating selector, title, text, and an image upload preview.
+// Form to submit a new review or edit an existing one — fully wired to the
+// backend (POST /api/reviews/:productId, PUT /api/reviews/:id).
 
 import React, { useState } from "react";
 import { Star, Image as ImageIcon, X } from "lucide-react";
+import api from "../../services/api";
 
-export default function WriteReviewForm({ onSubmit }) {
-  const [open, setOpen] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
-  const [title, setTitle] = useState("");
-  const [text, setText] = useState("");
-  const [images, setImages] = useState([]);
-  const [error, setError] = useState("");
+export default function WriteReviewForm({ productId, existingReview, onSubmitted, onCancelEdit }) {
+  const isEditing = !!existingReview;
 
-  const handleImageSelect = (e) => {
+  const [open, setOpen]           = useState(isEditing);
+  const [rating, setRating]       = useState(existingReview?.rating || 0);
+  const [hoverRating, setHover]   = useState(0);
+  const [title, setTitle]         = useState(existingReview?.title || "");
+  const [text, setText]           = useState(existingReview?.text || "");
+  const [images, setImages]       = useState(existingReview?.images || []); // uploaded Cloudinary URLs
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError]         = useState("");
+
+  const handleImageSelect = async (e) => {
     const files = Array.from(e.target.files || []);
-    const urls = files.map(f => URL.createObjectURL(f));
-    setImages(prev => [...prev, ...urls].slice(0, 4)); // cap at 4 images
+    if (!files.length) return;
+    if (images.length + files.length > 4) {
+      setError("You can add up to 4 photos.");
+      return;
+    }
+    setUploading(true);
+    setError("");
+    try {
+      const uploadedUrls = [];
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append("image", file);
+        const res = await api.post("/reviews/upload-image", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        uploadedUrls.push(res.data.url);
+      }
+      setImages((prev) => [...prev, ...uploadedUrls]);
+    } catch (err) {
+      setError("Failed to upload photo. Please try again.");
+    } finally {
+      setUploading(false);
+      e.target.value = ""; // allow re-selecting the same file
+    }
   };
 
   const removeImage = (idx) => {
-    setImages(prev => prev.filter((_, i) => i !== idx));
+    setImages((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  const handleSubmit = () => {
+  const resetForm = () => {
+    setRating(0);
+    setTitle("");
+    setText("");
+    setImages([]);
+    setError("");
+    setOpen(false);
+  };
+
+  const handleSubmit = async () => {
     if (rating === 0) {
       setError("Please select a star rating.");
       return;
@@ -34,24 +70,26 @@ export default function WriteReviewForm({ onSubmit }) {
       return;
     }
     setError("");
+    setSubmitting(true);
 
-    onSubmit({
-      id: `r-${Date.now()}`,
-      author: "You",
-      rating,
-      date: new Date().toISOString(),
-      title: title.trim(),
-      text: text.trim(),
-      images,
-      verified: false,
-    });
-
-    // reset
-    setRating(0);
-    setTitle("");
-    setText("");
-    setImages([]);
-    setOpen(false);
+    try {
+      if (isEditing) {
+        await api.put(`/reviews/${existingReview.id}`, {
+          rating, title: title.trim(), text: text.trim(), images,
+        });
+        onSubmitted({ ...existingReview, rating, title: title.trim(), text: text.trim(), images });
+      } else {
+        const res = await api.post(`/reviews/${productId}`, {
+          rating, title: title.trim(), text: text.trim(), images,
+        });
+        onSubmitted(res.data.review);
+        resetForm();
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to submit review. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (!open) {
@@ -72,8 +110,13 @@ export default function WriteReviewForm({ onSubmit }) {
   return (
     <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 6, padding: 20, marginBottom: 24 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0" }}>Write a Review</span>
-        <button onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "#6B6550", cursor: "pointer" }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0" }}>
+          {isEditing ? "Edit Your Review" : "Write a Review"}
+        </span>
+        <button
+          onClick={() => (isEditing ? onCancelEdit() : resetForm())}
+          style={{ background: "none", border: "none", color: "#6B6550", cursor: "pointer" }}
+        >
           <X size={16} />
         </button>
       </div>
@@ -88,8 +131,8 @@ export default function WriteReviewForm({ onSubmit }) {
             <button
               key={i}
               onClick={() => setRating(i)}
-              onMouseEnter={() => setHoverRating(i)}
-              onMouseLeave={() => setHoverRating(0)}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(0)}
               style={{ background: "none", border: "none", cursor: "pointer", padding: 2 }}
             >
               <Star
@@ -111,7 +154,7 @@ export default function WriteReviewForm({ onSubmit }) {
           placeholder="Review title (optional)"
           style={{
             width: "100%", background: "#181713", border: "1px solid #2A2820", borderRadius: 4,
-            padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none",
+            padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", boxSizing: "border-box",
           }}
         />
       </div>
@@ -125,7 +168,8 @@ export default function WriteReviewForm({ onSubmit }) {
           rows={4}
           style={{
             width: "100%", background: "#181713", border: "1px solid #2A2820", borderRadius: 4,
-            padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", resize: "vertical", fontFamily: "inherit",
+            padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", resize: "vertical",
+            fontFamily: "inherit", boxSizing: "border-box",
           }}
         />
       </div>
@@ -134,16 +178,25 @@ export default function WriteReviewForm({ onSubmit }) {
       <div style={{ marginBottom: 14 }}>
         <label
           style={{
-            display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#9A9070",
-            border: "1px dashed #2A2820", borderRadius: 4, padding: "8px 14px", cursor: "pointer",
+            display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12,
+            color: uploading ? "#4A4535" : "#9A9070",
+            border: "1px dashed #2A2820", borderRadius: 4, padding: "8px 14px",
+            cursor: uploading ? "not-allowed" : "pointer",
           }}
         >
-          <ImageIcon size={14} /> Add Photos
-          <input type="file" accept="image/*" multiple onChange={handleImageSelect} style={{ display: "none" }} />
+          <ImageIcon size={14} /> {uploading ? "Uploading..." : "Add Photos"}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={uploading}
+            onChange={handleImageSelect}
+            style={{ display: "none" }}
+          />
         </label>
 
         {images.length > 0 && (
-          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
             {images.map((img, i) => (
               <div key={i} style={{ position: "relative" }}>
                 <img src={img} alt={`Upload ${i + 1}`} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 4 }} />
@@ -167,13 +220,15 @@ export default function WriteReviewForm({ onSubmit }) {
 
       <button
         onClick={handleSubmit}
+        disabled={submitting || uploading}
         style={{
           padding: "10px 20px", borderRadius: 4, border: "none",
-          background: "#C0202A", color: "#fff", fontSize: 12, fontWeight: 700,
-          fontFamily: "monospace", letterSpacing: "0.05em", cursor: "pointer",
+          background: submitting ? "#7A1620" : "#C0202A", color: "#fff", fontSize: 12, fontWeight: 700,
+          fontFamily: "monospace", letterSpacing: "0.05em",
+          cursor: submitting || uploading ? "not-allowed" : "pointer",
         }}
       >
-        Submit Review
+        {submitting ? "Submitting..." : isEditing ? "Save Changes" : "Submit Review"}
       </button>
     </div>
   );

@@ -1,6 +1,6 @@
 // pages/ProductDetailsPage.jsx
 import React, { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart, ShoppingBag, Star, ChevronLeft } from "lucide-react";
 import axios from "axios";
 
@@ -8,10 +8,10 @@ import SizeSelector from "../components/ProductDetails/SizeSelector";
 import ShareButton from "../components/ProductDetails/ShareButton";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import { useCartWishlist } from "../context/CartWishlistContext";
-import { getReviewsForProduct } from "../data/productReviews";
 
 export default function ProductDetailsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id }   = useParams();
 
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
@@ -38,6 +38,18 @@ export default function ProductDetailsPage() {
     fetchProduct();
   }, [id]);
 
+  // Deep-link support: /product/:id#reviews scrolls straight to the reviews
+  // section (used by the "Write Review" button on delivered orders).
+  useEffect(() => {
+    if (!loading && product && location.hash === "#reviews") {
+      const el = document.getElementById("reviews");
+      if (el) {
+        // slight delay so the reviews section has actually rendered
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 100);
+      }
+    }
+  }, [loading, product, location.hash]);
+
   if (loading) {
     return (
       <div style={{ minHeight: "100vh", paddingTop: "120px", textAlign: "center", background: "#181713", color: "#6B6550", fontFamily: "monospace" }}>
@@ -57,7 +69,6 @@ export default function ProductDetailsPage() {
 
   const wishlisted = isWishlisted(product._id);
   const discount   = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
-  const reviews    = getReviewsForProduct(product._id);
 
   const handleAddToCart = () => {
     if (!selectedSize) { setSizeError("Please select a size before adding to cart."); return; }
@@ -206,8 +217,8 @@ export default function ProductDetailsPage() {
       </div>
 
       {/* Reviews */}
-      <div style={{ borderTop: "1px solid #2A2820", marginTop: 48 }}>
-        <ReviewsSection initialReviews={reviews} />
+      <div style={{ borderTop: "1px solid #2A2820", marginTop: 48 }} id="reviews">
+        <ReviewsSection productId={product._id} />
       </div>
 
       <style>{`

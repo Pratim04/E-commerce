@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ChevronDown, MapPin, FileText, ShoppingCart, Star,
   XCircle, Truck, RefreshCw, Download, Package,
 } from 'lucide-react';
+import { useCartWishlist } from '../../context/CartWishlistContext';
+import api from '../../services/api';
 
 const STATUS_COLORS = {
   placed:     { bg: '#C9A84C18', border: '#C9A84C40', text: '#C9A84C' },
@@ -31,6 +34,10 @@ const ActionBtn = ({ icon: Icon, label, onClick, color = '#C8C4BC', bg = '#2A282
 
 const OrderCard = ({ order, onCancel, onTrack }) => {
   const [expanded, setExpanded] = useState(false);
+  const [buyingAgain, setBuyingAgain] = useState(false);
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+  const { addToCart } = useCartWishlist();
+  const navigate = useNavigate();
   const status = order.orderStatus;
   const statusStyle = STATUS_COLORS[status] || STATUS_COLORS.placed;
   const items = order.items || [];
@@ -42,6 +49,53 @@ const OrderCard = ({ order, onCancel, onTrack }) => {
   const canCancel = status === 'placed' || status === 'confirmed';
   const canReturn = status === 'delivered';
   const canReview = status === 'delivered';
+
+  const handleBuyAgain = async (e) => {
+    e.stopPropagation();
+    setBuyingAgain(true);
+    try {
+      for (const item of items) {
+        const product = {
+          id: item.product,
+          _id: item.product,
+          name: item.name,
+          image: item.image,
+          price: item.price,
+        };
+        // addToCart always adds qty 1 — loop to match the quantity originally ordered
+        for (let i = 0; i < (item.quantity || 1); i++) {
+          await addToCart(product, item.size);
+        }
+      }
+      navigate('/checkout');
+    } catch (err) {
+      console.error('Buy again failed:', err);
+      alert('Some items could not be added to your cart. They may no longer be available.');
+    } finally {
+      setBuyingAgain(false);
+    }
+  };
+
+  const handleDownloadInvoice = async (e) => {
+    e.stopPropagation();
+    setDownloadingInvoice(true);
+    try {
+      const res = await api.get(`/orders/${order._id}/invoice`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `invoice-${order._id.slice(-8).toUpperCase()}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to download invoice:', err);
+      alert('Failed to download invoice. Please try again.');
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  };
 
   return (
     <div className="flex flex-col transition-all duration-200" style={{ backgroundColor: '#1E1C17', border: '1px solid #2A2820' }}>
@@ -113,9 +167,16 @@ const OrderCard = ({ order, onCancel, onTrack }) => {
         {canTrack && <ActionBtn icon={Truck} label="Track Order" onClick={e => { e.stopPropagation(); onTrack(order); }} color="#4A7FA5" border="#4A7FA540" bg="#4A7FA518" />}
         {canCancel && <ActionBtn icon={XCircle} label="Cancel" onClick={e => { e.stopPropagation(); onCancel(order); }} color="#C0202A" border="#C0202A40" bg="#C0202A18" />}
         {canReturn && <ActionBtn icon={RefreshCw} label="Return / Exchange" onClick={() => {}} color="#C9A84C" border="#C9A84C40" bg="#C9A84C18" />}
-        <ActionBtn icon={Download} label="Invoice" onClick={() => {}} color="#9A9690" border="#3A3830" bg="#2A2820" />
-        <ActionBtn icon={ShoppingCart} label="Buy Again" onClick={() => {}} color="#9A9690" border="#3A3830" bg="#2A2820" />
-        {canReview && <ActionBtn icon={Star} label="Write Review" onClick={() => {}} color="#C9A84C" border="#C9A84C40" bg="#C9A84C18" />}
+        <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} color="#9A9690" border="#3A3830" bg="#2A2820" />
+        <ActionBtn icon={ShoppingCart} label={buyingAgain ? "Adding..." : "Buy Again"} onClick={handleBuyAgain} color="#9A9690" border="#3A3830" bg="#2A2820" />
+        {canReview && (
+          <ActionBtn
+            icon={Star}
+            label="Write Review"
+            onClick={(e) => { e.stopPropagation(); navigate(`/product/${firstItem.product}#reviews`); }}
+            color="#C9A84C" border="#C9A84C40" bg="#C9A84C18"
+          />
+        )}
       </div>
 
       {/* Expanded detail */}

@@ -1,20 +1,83 @@
 // components/ProductDetails/ReviewsSection.jsx
 // Full reviews block: average rating summary, list of ReviewCards,
-// and the WriteReviewForm to submit a new one.
+// and the WriteReviewForm to submit/edit a review — all backed by the API.
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Star } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import ReviewCard from "./ReviewCard";
 import WriteReviewForm from "./WriteReviewForm";
-import { getAverageRating } from "../../data/productReviews";
+import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 
-export default function ReviewsSection({ initialReviews }) {
-  const [reviews, setReviews] = useState(initialReviews);
-  const average = getAverageRating(reviews);
+export default function ReviewsSection({ productId }) {
+  const { user, isLoggedIn } = useAuth();
+  const navigate = useNavigate();
+
+  const [reviews, setReviews]         = useState([]);
+  const [loading, setLoading]         = useState(true);
+  const [myReview, setMyReview]       = useState(null); // this user's own review, if any
+  const [editing, setEditing]         = useState(false);
+
+  const fetchReviews = useCallback(async () => {
+    try {
+      const res = await api.get(`/reviews/product/${productId}`);
+      setReviews(res.data.reviews);
+    } catch (err) {
+      console.error("Failed to load reviews:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [productId]);
+
+  const fetchMyReview = useCallback(async () => {
+    if (!isLoggedIn) return;
+    try {
+      const res = await api.get(`/reviews/mine/${productId}`);
+      if (res.data.review) {
+        setMyReview({
+          id: res.data.review._id,
+          rating: res.data.review.rating,
+          title: res.data.review.title,
+          text: res.data.review.text,
+          images: res.data.review.images,
+        });
+      }
+    } catch (err) {
+      console.error("Failed to check existing review:", err);
+    }
+  }, [productId, isLoggedIn]);
+
+  useEffect(() => {
+    fetchReviews();
+    fetchMyReview();
+  }, [fetchReviews, fetchMyReview]);
 
   const handleNewReview = (review) => {
-    setReviews(prev => [review, ...prev]);
+    setReviews((prev) => [review, ...prev]);
+    setMyReview({ id: review.id, rating: review.rating, title: review.title, text: review.text, images: review.images });
   };
+
+  const handleEditSubmitted = (updated) => {
+    setReviews((prev) => prev.map((r) => (r.id === updated.id ? { ...r, ...updated } : r)));
+    setMyReview(updated);
+    setEditing(false);
+  };
+
+  const handleDelete = async (reviewId) => {
+    if (!window.confirm("Delete your review? This can't be undone.")) return;
+    try {
+      await api.delete(`/reviews/${reviewId}`);
+      setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+      setMyReview(null);
+    } catch (err) {
+      alert("Failed to delete review. Please try again.");
+    }
+  };
+
+  const average = reviews.length
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+    : 0;
 
   // Count per star (5 → 1) for the breakdown bars
   const counts = [5, 4, 3, 2, 1].map(star => ({
@@ -58,16 +121,62 @@ export default function ReviewsSection({ initialReviews }) {
           ))}
         </div>
 
-        {/* Right: write review form */}
+        {/* Right: write/edit review form + review list */}
         <div>
-          <WriteReviewForm onSubmit={handleNewReview} />
+          {!isLoggedIn ? (
+            <button
+              onClick={() => navigate("/login")}
+              style={{
+                padding: "10px 20px", borderRadius: 4, border: "1px solid #C9A84C",
+                background: "transparent", color: "#C9A84C", fontSize: 12, fontWeight: 600,
+                fontFamily: "monospace", letterSpacing: "0.05em", cursor: "pointer", marginBottom: 20,
+              }}
+            >
+              Log In to Write a Review
+            </button>
+          ) : myReview && !editing ? (
+            <div style={{ marginBottom: 20 }}>
+              <p style={{ fontSize: 12, color: "#6B6550", marginBottom: 8 }}>
+                You've already reviewed this product.
+              </p>
+              <button
+                onClick={() => setEditing(true)}
+                style={{
+                  padding: "8px 16px", borderRadius: 4, border: "1px solid #2A2820",
+                  background: "#1A1910", color: "#C9A84C", fontSize: 12, fontWeight: 600,
+                  fontFamily: "monospace", cursor: "pointer",
+                }}
+              >
+                Edit Your Review
+              </button>
+            </div>
+          ) : myReview && editing ? (
+            <WriteReviewForm
+              productId={productId}
+              existingReview={myReview}
+              onSubmitted={handleEditSubmitted}
+              onCancelEdit={() => setEditing(false)}
+            />
+          ) : (
+            <WriteReviewForm productId={productId} onSubmitted={handleNewReview} />
+          )}
 
           {/* Review list */}
           <div>
-            {reviews.length === 0 ? (
+            {loading ? (
+              <p style={{ fontSize: 13, color: "#4A4535" }}>Loading reviews...</p>
+            ) : reviews.length === 0 ? (
               <p style={{ fontSize: 13, color: "#4A4535" }}>No reviews yet. Be the first to share your thoughts.</p>
             ) : (
-              reviews.map(review => <ReviewCard key={review.id} review={review} />)
+              reviews.map(review => (
+                <ReviewCard
+                  key={review.id}
+                  review={review}
+                  isOwn={isLoggedIn && String(review.userId) === String(user?.id)}
+                  onEdit={() => setEditing(true)}
+                  onDelete={() => handleDelete(review.id)}
+                />
+              ))
             )}
           </div>
         </div>

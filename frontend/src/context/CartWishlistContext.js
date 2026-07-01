@@ -16,11 +16,25 @@ export function CartWishlistProvider({ children }) {
 
   useEffect(() => {
     const initCart = async () => {
+      const token = localStorage.getItem("token");
+
+      // Not logged in — skip the API call entirely, load guest cart from localStorage.
+      if (!token) {
+        const localCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
+        setCartItems(localCart);
+        setIsLoggedIn(false);
+        setCartLoading(false);
+        return;
+      }
+
       try {
         const res = await api.get("/cart");
         setCartItems(normalizeServerItems(res.data.cart.items));
         setIsLoggedIn(true);
       } catch (err) {
+        // Token exists but is invalid/expired — clear it and fall back to guest cart.
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
         const localCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
         setCartItems(localCart);
         setIsLoggedIn(false);
@@ -151,6 +165,16 @@ export function CartWishlistProvider({ children }) {
 
   useEffect(() => {
     const initWishlist = async () => {
+      const token = localStorage.getItem("token");
+
+      // Not logged in — skip the API call entirely, load guest wishlist from localStorage.
+      if (!token) {
+        const localWishlist = JSON.parse(localStorage.getItem("guestWishlist") || "[]");
+        setWishlistItems(localWishlist);
+        setWishlistLoading(false);
+        return;
+      }
+
       try {
         const res = await api.get("/wishlist");
         setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));

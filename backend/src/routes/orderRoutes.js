@@ -10,6 +10,7 @@ const {
   cancelOrder,
   getAllOrders,
   updateOrderStatus,
+  downloadInvoice,
 } = require("../controllers/orderController");
 
 // ── USER ROUTES (must be logged in) ─────────────────────────────────
@@ -18,6 +19,7 @@ router.post("/verify-payment",  protect, verifyPayment);
 router.get("/my",               protect, getMyOrders);
 router.get("/:id",              protect, getOrder);
 router.put("/:id/cancel",       protect, cancelOrder);
+router.get("/:id/invoice",      protect, downloadInvoice);
 
 // ── ADMIN ROUTES ─────────────────────────────────────────────────────
 router.get("/admin/all",            adminOnly, getAllOrders);

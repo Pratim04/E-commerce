@@ -1,18 +1,21 @@
 // components/ProductDetails/ReviewCard.jsx
-// Renders a single customer review: rating, author, text, and optional images.
+// Renders a single customer review: rating, author, text, optional images.
+// Shows Edit/Delete controls when the review belongs to the logged-in user.
 
 import React from "react";
-import { Star, BadgeCheck } from "lucide-react";
+import { Star, BadgeCheck, Pencil, Trash2 } from "lucide-react";
 
-export default function ReviewCard({ review }) {
+export default function ReviewCard({ review, isOwn, onEdit, onDelete }) {
   return (
     <div style={{ borderBottom: "1px solid #2A2820", padding: "20px 0" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0" }}>{review.author}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0" }}>
+            {isOwn ? "You" : review.author}
+          </span>
           {review.verified && (
             <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 10, color: "#5B8C5A", fontFamily: "monospace" }}>
-              <BadgeCheck size={12} /> Verified
+              <BadgeCheck size={12} /> Verified Purchase
             </span>
           )}
         </div>
@@ -42,6 +45,23 @@ export default function ReviewCard({ review }) {
               style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 4, border: "1px solid #2A2820" }}
             />
           ))}
+        </div>
+      )}
+
+      {isOwn && (
+        <div style={{ display: "flex", gap: 14, marginTop: 12 }}>
+          <button
+            onClick={onEdit}
+            style={{ display: "flex", alignItems: "center", gap: 5, background: "none", border: "none", color: "#9A9070", fontSize: 11, fontFamily: "monospace", cursor: "pointer", padding: 0 }}
+          >
+            <Pencil size={12} /> Edit
+          </button>
+          <button
+            onClick={onDelete}
+            style={{ display: "flex", alignItems: "center", gap: 5, background: "none", border: "none", color: "#C0202A", fontSize: 11, fontFamily: "monospace", cursor: "pointer", padding: 0 }}
+          >
+            <Trash2 size={12} /> Delete
+          </button>
         </div>
       )}
     </div>

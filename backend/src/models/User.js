@@ -23,6 +23,11 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
     name: {
       type: String,
       required: [true, "Name is required"],
@@ -37,32 +42,32 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
-      minlength: 8,
+      required: false,
+      default: null,
     },
     phone: {
       type: String,
       default: "",
     },
     savedAddress: { type: addressSchema, default: () => ({}) },
-    // In userSchema, add:
     isVerified: { type: Boolean, default: false },
     otp: String,
     otpExpire: Date,
-
     resetPasswordToken: String,
     resetPasswordExpire: Date,
   },
   { timestamps: true },
 );
 
+// Skip hashing if password is null (Google users) or unchanged
 userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return;
+  if (!this.isModified("password") || !this.password) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

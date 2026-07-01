@@ -56,8 +56,7 @@ const signup = async (req, res) => {
 
     res.status(201).json({
       message: "Account created! Enter the code we emailed you to verify your account.",
-      token: generateToken(user._id),
-      user: { id: user._id, name: user.name, email: user.email, role: user.role, isVerified: user.isVerified },
+      email: user.email,
     });
   } catch (error) {
     console.error("Signup error:", error);
@@ -90,6 +89,7 @@ const login = async (req, res) => {
         email: user.email,
         role: user.role,
         isVerified: user.isVerified,
+        authProvider: user.authProvider,
       },
     });
   } catch (error) {
@@ -204,7 +204,11 @@ const verifyOtp = async (req, res) => {
     user.otpExpire = undefined;
     await user.save();
 
-    res.json({ message: "Email verified successfully!" });
+    res.json({
+      message: "Email verified successfully!",
+      token: generateToken(user._id),
+      user: { id: user._id, name: user.name, email: user.email, role: user.role, isVerified: true, authProvider: user.authProvider },
+  });
   } catch (error) {
     console.error("Verify OTP error:", error); // ADD THIS LINE
     res.status(500).json({ message: "Server error. Please try again." });
@@ -242,5 +246,48 @@ const resendOtp = async (req, res) => {
     res.status(500).json({ message: "Server error. Please try again." });
   }
 };
+const googleAuth = async (req, res) => {
+  try {
+    const { access_token } = req.body;
+    if (!access_token) return res.status(400).json({ message: "No access token provided." });
 
-module.exports = { signup, login, forgotPassword, resetPassword, verifyOtp, resendOtp };
+    // Fetch user info from Google using the access token
+    const response = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${access_token}` },
+    });
+    const { name, email, sub: googleId } = await response.json();
+
+    if (!email) return res.status(401).json({ message: "Google authentication failed." });
+
+    let user = await User.findOne({ email });
+    if (user) {
+      user.isVerified = true;
+      await user.save();
+    } else {
+      user = await User.create({
+        name,
+        email,
+        password: null,
+        isVerified: true,
+        authProvider: "google",
+      });
+    }
+
+    res.json({
+      message: "Google login successful",
+      token: generateToken(user._id),
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isVerified: true,
+        authProvider: user.authProvider,
+      },
+    });
+  } catch (error) {
+    console.error("Google auth error:", error);
+    res.status(401).json({ message: "Google authentication failed." });
+  }
+};
+module.exports = { signup, login, forgotPassword, resetPassword, verifyOtp, resendOtp, googleAuth };

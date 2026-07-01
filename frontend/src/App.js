@@ -1,5 +1,6 @@
-import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import React, { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation, matchPath } from "react-router-dom";
 import {
   CartWishlistProvider,
   useCartWishlist,
@@ -14,7 +15,7 @@ import Customized from "./pages/CustomizedClothes.jsx";
 import NonCustomized from "./pages/NonCustomize.jsx";
 import Wishlist from "./pages/WishlistPage.jsx";
 import Account from "./pages/Account.jsx";
-import Help from "./pages/Help.jsx";
+// import Help from "./pages/Help.jsx";
 import MyOrders from "./pages/MyOrdersPage.jsx";
 import AllProducts from "./pages/AllProducts.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -27,10 +28,63 @@ import AdminRoute from "./components/AdminRoute";
 import AdminHome from "./pages/admin/AdminHome";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminProductForm from "./pages/admin/AdminProductForm";
+import AdminOrders from "./pages/admin/AdminOrders";
+import ProtectedRoute from "./components/ProtectedRoute";
 import CheckoutPage from "./pages/CheckoutPage";
 
 
-// Inner component so it can consume context after the Provider is mounted
+// Single source of truth for valid route paths — used both to render <Route>
+// elements below AND to check which URLs are real for the catch-all handler.
+// Keep this in sync with the <Routes> block.
+const VALID_ROUTE_PATHS = [
+  "/",
+  "/ShopAll",
+  "/login",
+  "/Customized",
+  "/nonCustomized",
+  "/wishlist",
+  "/orders",
+  "/account",
+  "/help",
+  "/product/:id",
+  "/reset-password/:token",
+  "/admin",
+  "/admin/products",
+  "/admin/products/new",
+  "/admin/products/:id/edit",
+  "/admin/orders",
+  "/verify-email/:token",
+  "/checkout",
+];
+
+// Catch-all handler: walks the broken URL up one segment at a time
+// (/a/b/wrong-route -> /a/b -> /a) and lands on the first one that matches
+// a real route. Falls back to home if nothing along the way is valid.
+function NotFoundRedirect() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const segments = location.pathname.split("/").filter(Boolean); // ["a","b","wrong-route"]
+    let target = "/";
+
+    for (let i = segments.length - 1; i >= 1; i--) {
+      const candidate = "/" + segments.slice(0, i).join("/");
+      const isValid = VALID_ROUTE_PATHS.some((path) =>
+        matchPath({ path, end: true }, candidate)
+      );
+      if (isValid) {
+        target = candidate;
+        break;
+      }
+    }
+
+    navigate(target, { replace: true });
+  }, [location.pathname, navigate]);
+
+  return null;
+}
+
 function AppInner() {
   const {
     totalCartItems,
@@ -93,17 +147,23 @@ function AppInner() {
         <Route path="/Customized" element={<Customized />} />
         <Route path="/nonCustomized" element={<NonCustomized />} />
         <Route path="/wishlist" element={<Wishlist />} />
-        <Route path="/orders" element={<MyOrders />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="/help" element={<Help />} />
+        <Route path="/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
+        {/* <Route path="/help" element={<Help />} /> */}
         <Route path="/product/:id" element={<ProductDetailsPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
         <Route path="/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
         <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
         <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
         <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
+        <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+
+        {/* Catch-all — any URL that doesn't match a real route walks up its
+            segments to find the nearest valid route. Must stay last:
+            React Router matches top-to-bottom. */}
+        <Route path="*" element={<NotFoundRedirect />} />
       </Routes>
       <Footer />
     </div>
@@ -112,12 +172,14 @@ function AppInner() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <CartWishlistProvider>
-          <AppInner />
-        </CartWishlistProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <GoogleOAuthProvider clientId={process.env.REACT_APP_GOOGLE_CLIENT_ID}>
+      <BrowserRouter>
+        <AuthProvider>
+          <CartWishlistProvider>
+            <AppInner />
+          </CartWishlistProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </GoogleOAuthProvider>
   );
 }

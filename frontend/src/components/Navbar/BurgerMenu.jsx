@@ -11,7 +11,7 @@ const menuItems = [
   { label: "My Orders", href: "/orders" },
   { label: "My Account", href: "/account" },
   // { label: "Log In", href: "/login" },
-  { label: "Help", href: "/help" }
+  // { label: "Help", href: "/help" }
 ];
 
 export default function BurgerMenu({ isOpen, onClose }) {

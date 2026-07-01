@@ -3,7 +3,7 @@
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart2, Package, ArrowRight, Clock } from "lucide-react";
+import { BarChart2, Package, ClipboardList, ArrowRight, Clock } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 export default function AdminHome() {
@@ -89,6 +89,39 @@ export default function AdminHome() {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {["Add Product", "Edit", "Stock", "Pricing"].map(tag => (
+                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "monospace" }}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <ArrowRight size={18} stroke="#C0202A" />
+            </div>
+          </div>
+
+          {/* Order Management — Working */}
+          <div
+            onClick={() => navigate("/admin/orders")}
+            style={{
+              background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8,
+              padding: 32, cursor: "pointer", transition: "border-color 0.2s",
+            }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
+            onMouseLeave={e => e.currentTarget.style.borderColor = "#2A2820"}
+          >
+            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
+              <ClipboardList size={22} stroke="#C0202A" />
+            </div>
+
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#F0EBE0" }}>
+              Order Management
+            </h2>
+            <p style={{ fontSize: 13, color: "#6B6550", lineHeight: 1.6, margin: "0 0 24px" }}>
+              View customer orders, track shipping and delivery status, and update order state.
+            </p>
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {["Track", "Update Status", "Delivered", "Cancelled"].map(tag => (
                   <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "monospace" }}>
                     {tag}
                   </span>

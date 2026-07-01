@@ -1,5 +1,8 @@
 const Order   = require("../models/Order");
 const crypto  = require("crypto");
+const sendEmail = require("../utils/sendEmail");
+const { orderConfirmationEmail, shippedEmail } = require("../utils/orderEmailTemplates");
+const generateInvoice = require("../utils/generateInvoice");
 
 // ── Helper: generate short order number ──────────────────────────────────────
 const generateOrderNumber = () => {
@@ -66,6 +69,12 @@ const placeOrder = async (req, res) => {
   }
 
     // COD — order placed directly
+    sendEmail(
+      order.shippingAddress.email,
+      "Your Retroriwaaz order is confirmed",
+      orderConfirmationEmail(order)
+    );
+
     res.status(201).json({
       message: "Order placed successfully!",
       orderId: order._id,
@@ -105,6 +114,12 @@ const verifyPayment = async (req, res) => {
     );
 
     if (!order) return res.status(404).json({ message: "Order not found." });
+
+    sendEmail(
+      order.shippingAddress.email,
+      "Your Retroriwaaz order is confirmed",
+      orderConfirmationEmail(order)
+    );
 
     res.json({ message: "Payment verified. Order confirmed!", order });
   } catch (error) {
@@ -173,14 +188,50 @@ const getAllOrders = async (req, res) => {
 // PUT /api/orders/admin/:id/status
 const updateOrderStatus = async (req, res) => {
   try {
-    const { orderStatus } = req.body;
+    const { orderStatus, courierPartner, awbNumber, trackingLink } = req.body;
+
+    const update = { orderStatus };
+    if (courierPartner !== undefined) update.courierPartner = courierPartner;
+    if (awbNumber !== undefined)      update.awbNumber = awbNumber;
+    if (trackingLink !== undefined)   update.trackingLink = trackingLink;
+
     const order = await Order.findByIdAndUpdate(
       req.params.id,
-      { orderStatus },
+      update,
       { new: true }
     );
     if (!order) return res.status(404).json({ message: "Order not found." });
+
+    // Notify the customer when the order ships
+    if (orderStatus === "shipped") {
+      sendEmail(
+        order.shippingAddress.email,
+        "Your Retroriwaaz order has shipped",
+        shippedEmail(order)
+      );
+    }
+
     res.json({ message: "Order status updated.", order });
+  } catch (error) {
+    res.status(500).json({ message: "Server error.", error: error.message });
+  }
+};
+
+// ── DOWNLOAD INVOICE ─────────────────────────────────────────────────────────
+// GET /api/orders/:id/invoice
+// Customer can download their own order's invoice; admin can download any.
+const downloadInvoice = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found." });
+
+    const isOwner = order.user.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === "admin";
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: "Not authorized to view this invoice." });
+    }
+
+    generateInvoice(order, res);
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });
   }
@@ -194,4 +245,5 @@ module.exports = {
   cancelOrder,
   getAllOrders,
   updateOrderStatus,
+  downloadInvoice,
 };
