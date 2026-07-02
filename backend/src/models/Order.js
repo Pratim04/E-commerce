@@ -26,6 +26,7 @@ const orderSchema = new mongoose.Schema(
       city:         { type: String, required: true },
       state:        { type: String, required: true },
       pincode:      { type: String, required: true },
+      country:      { type: String, default: "India" },
       notes:        { type: String, default: "" },
     },
     paymentMethod: {
@@ -37,11 +38,6 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: ["pending", "paid", "failed"],
       default: "pending",
-    },
-    orderStatus: {
-      type: String,
-      enum: ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"],
-      default: "placed",
     },
     orderStatus: {
       type: String,

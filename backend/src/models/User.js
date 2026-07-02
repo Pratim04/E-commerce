@@ -11,6 +11,7 @@ const addressSchema = new mongoose.Schema(
     city: { type: String, default: "" },
     state: { type: String, default: "" },
     pincode: { type: String, default: "" },
+    country: { type: String, default: "India" },
     notes: { type: String, default: "" },
   },
   { _id: false },

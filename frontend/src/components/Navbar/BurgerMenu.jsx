@@ -41,7 +41,10 @@ export default function BurgerMenu({ isOpen, onClose }) {
             MENU
           </span>
           <button
-            onClick={onClose}
+            onClick={(e) => {
+              e.currentTarget.blur(); // release focus before aria-hidden flips on
+              onClose();
+            }}
             className="p-2 rounded-full hover:bg-brand-muted transition-colors text-brand-cream"
             aria-label="Close menu"
           >
@@ -54,8 +57,11 @@ export default function BurgerMenu({ isOpen, onClose }) {
           {menuItems.map((item) => (
             <li key={item.label}>
               <Link
-                to ={item.href}
-                onClick={onClose}
+                to={item.href}
+                onClick={(e) => {
+                  e.currentTarget.blur(); // release focus before aria-hidden flips on
+                  onClose();
+                }}
                 className="flex items-center justify-between px-6 py-4 text-brand-cream hover:bg-brand-muted hover:text-brand-gold transition-all duration-200 group"
               >
                 <span className="font-body text-sm tracking-wide uppercase">

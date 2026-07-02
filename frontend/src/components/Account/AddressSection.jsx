@@ -10,6 +10,7 @@ const FIELDS = [
   { key: "city",         label: "City",                   span: 1 },
   { key: "state",        label: "State",                  span: 1 },
   { key: "pincode",      label: "Pincode",                span: 1 },
+  { key: "country",      label: "Country",                span: 1 },
 ];
 
 const inputStyle = {

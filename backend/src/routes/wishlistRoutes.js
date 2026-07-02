@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const Wishlist = require("../models/Wishlist");
+const Wishlist = require("../models/WishList");
 const { protect } = require("../middleware/authMiddleware");
 
 async function getOrCreateWishlist(userId) {

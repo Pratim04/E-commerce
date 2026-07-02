@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Search, ShoppingBag, X } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Search, ShoppingBag, X, Package } from 'lucide-react';
 import api from '../../services/api';
+import { useSearch } from '../../hooks/useSearch';
 import OrderCard from './OrderCard';
 import CancelModal from './CancelModal';
 import TrackModal from './TrackModal';
@@ -8,6 +9,7 @@ import TrackModal from './TrackModal';
 const API_BASE = "http://localhost:5000";
 const FILTERS = ['All', 'Active', 'Delivered', 'Cancelled'];
 const ACTIVE_STATUSES = ['placed', 'confirmed', 'processing', 'shipped'];
+const MAX_SUGGESTIONS = 5;
 
 const EmptyState = ({ hasFilter }) => (
   <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
@@ -47,6 +49,10 @@ const MyOrders = () => {
   const [search, setSearch] = useState('');
   const [cancelTarget, setCancelTarget] = useState(null);
   const [trackTarget, setTrackTarget] = useState(null);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [highlightedId, setHighlightedId] = useState(null);
+  const searchBoxRef = useRef(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -62,22 +68,66 @@ const MyOrders = () => {
     fetchOrders();
   }, []);
 
-  const filtered = useMemo(() => {
-    return orders.filter(o => {
-      const matchesFilter =
-        filter === 'All'       ? true :
-        filter === 'Active'    ? ACTIVE_STATUSES.includes(o.orderStatus) :
-        filter === 'Delivered' ? o.orderStatus === 'delivered' :
-        filter === 'Cancelled' ? o.orderStatus === 'cancelled' : true;
+  const statusFiltered = useMemo(() => {
+    return orders.filter(o =>
+      filter === 'All'       ? true :
+      filter === 'Active'    ? ACTIVE_STATUSES.includes(o.orderStatus) :
+      filter === 'Delivered' ? o.orderStatus === 'delivered' :
+      filter === 'Cancelled' ? o.orderStatus === 'cancelled' : true
+    );
+  }, [orders, filter]);
 
-      const q = search.trim().toLowerCase();
-      const matchesSearch = !q ||
-        o._id.toLowerCase().includes(q) ||
-        o.items.some(item => item.name.toLowerCase().includes(q));
+  const filtered = useSearch(statusFiltered, search, [
+    '_id',
+    (o) => o.items.map(item => item.name).join(' '),
+  ]);
 
-      return matchesFilter && matchesSearch;
-    });
-  }, [orders, filter, search]);
+  // Live suggestions search across ALL orders, regardless of the active status
+  // filter chip — so a user can find a cancelled order while "Active" is selected.
+  const suggestions = useSearch(orders, search, [
+    '_id',
+    (o) => o.items.map(item => item.name).join(' '),
+  ]).slice(0, MAX_SUGGESTIONS);
+  const showSuggestions = searchFocused && search.trim().length > 0;
+
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
+
+  const jumpToOrder = (order) => {
+    setFilter('All'); // ensure the order is visible regardless of the status chip
+    setSearchFocused(false);
+    setActiveIndex(-1);
+    setHighlightedId(order._id);
+    // Wait a tick for the (possibly newly-unfiltered) list to render, then scroll
+    setTimeout(() => {
+      document.getElementById(`order-${order._id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+    setTimeout(() => setHighlightedId(null), 2000);
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (!showSuggestions || suggestions.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex(i => (i + 1) % suggestions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex(i => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = activeIndex >= 0 ? suggestions[activeIndex] : suggestions[0];
+      if (target) jumpToOrder(target);
+    } else if (e.key === 'Escape') {
+      setSearchFocused(false);
+    }
+  };
 
   const handleConfirmCancel = async (orderId, reason) => {
     try {
@@ -111,20 +161,67 @@ const MyOrders = () => {
 
       <div className="px-4 sm:px-6 py-5 sticky top-0 z-20" style={{ backgroundColor: '#181713', borderBottom: '1px solid #2A2820' }}>
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
+          <div className="relative flex-1" ref={searchBoxRef}>
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }} />
             <input
               type="text"
               placeholder="Search by order ID or product name..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => { setSearch(e.target.value); setActiveIndex(-1); }}
+              onFocus={e => { setSearchFocused(true); e.target.style.borderColor = '#C9A84C'; }}
+              onBlur={e => (e.target.style.borderColor = '#3A3830')}
+              onKeyDown={handleSearchKeyDown}
               className="w-full pl-9 pr-9 py-2.5 text-sm outline-none transition-colors"
               style={{ backgroundColor: '#1E1C17', border: '1px solid #3A3830', color: '#F5F0E8', fontFamily: "'Inter', sans-serif" }}
-              onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-              onBlur={e => (e.target.style.borderColor = '#3A3830')}
             />
             {search && (
-              <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }}><X size={14} /></button>
+              <button onClick={() => { setSearch(''); setActiveIndex(-1); }} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }}><X size={14} /></button>
+            )}
+
+            {/* Live suggestions dropdown */}
+            {showSuggestions && (
+              <div className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden" style={{ backgroundColor: '#1E1C17', border: '1px solid #3A3830' }}>
+                {suggestions.length === 0 ? (
+                  <p className="px-4 py-3 text-xs" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+                    No orders match "{search.trim()}".
+                  </p>
+                ) : (
+                  suggestions.map((order, i) => {
+                    const firstItem = order.items?.[0] || {};
+                    const extraCount = (order.items?.length || 0) - 1;
+                    const shortId = '#' + order._id.slice(-8).toUpperCase();
+                    return (
+                      <button
+                        key={order._id}
+                        type="button"
+                        onClick={() => jumpToOrder(order)}
+                        onMouseEnter={() => setActiveIndex(i)}
+                        className="w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors"
+                        style={{ backgroundColor: activeIndex === i ? '#2A2820' : 'transparent' }}
+                      >
+                        <div className="flex-shrink-0 flex items-center justify-center overflow-hidden" style={{ width: 40, height: 40, backgroundColor: '#181713', border: '1px solid #2A2820' }}>
+                          {firstItem.image ? (
+                            <img src={firstItem.image} alt={firstItem.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ) : (
+                            <Package size={16} style={{ color: '#3A3830' }} />
+                          )}
+                        </div>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-sm truncate" style={{ color: '#F5F0E8' }}>
+                            {firstItem.name}{extraCount > 0 && <span style={{ color: '#6B6760' }}> +{extraCount} more</span>}
+                          </span>
+                          <span className="block text-[11px]" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+                            {shortId} · {order.orderStatus}
+                          </span>
+                        </span>
+                        <span className="text-sm font-semibold flex-shrink-0" style={{ color: '#F5F0E8', fontFamily: "'Space Mono', monospace" }}>
+                          ₹{order.total.toLocaleString()}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
             )}
           </div>
           <div className="flex gap-1 flex-wrap">
@@ -148,7 +245,16 @@ const MyOrders = () => {
             <EmptyState hasFilter={filter !== 'All' || search.trim() !== ''} />
           ) : (
             filtered.map(order => (
-              <OrderCard key={order._id} order={order} onCancel={o => setCancelTarget(o)} onTrack={o => setTrackTarget(o)} />
+              <div
+                key={order._id}
+                id={`order-${order._id}`}
+                style={{
+                  transition: 'box-shadow 0.3s ease',
+                  boxShadow: highlightedId === order._id ? '0 0 0 2px #C9A84C' : 'none',
+                }}
+              >
+                <OrderCard order={order} onCancel={o => setCancelTarget(o)} onTrack={o => setTrackTarget(o)} />
+              </div>
             ))
           )}
         </div>

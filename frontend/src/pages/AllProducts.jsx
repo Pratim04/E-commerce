@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/CustomProductCard/ProductCard";
 import ProductFilters from "../components/Filter/ProductFilters";
+import { useSearch } from "../hooks/useSearch";
 import axios from "axios";
 
 const productTypes = ["All", "Customized", "Non-Customized"];
@@ -15,6 +17,8 @@ export default function AllProducts() {
   const [priceRange, setPriceRange]             = useState([0, 8000]);
   const [sortBy, setSortBy]                     = useState("featured");
   const [filterOpen, setFilterOpen]             = useState(false);
+  const [searchParams, setSearchParams]         = useSearchParams();
+  const searchQuery = searchParams.get("q") || "";
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -32,11 +36,14 @@ export default function AllProducts() {
 
   const handleToggleSize = s => setSelectedSizes(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
   const handleClearAll   = () => { setSelectedSizes([]); setPriceRange([0, 8000]); };
+  const clearSearch = () => setSearchParams(prev => { const p = new URLSearchParams(prev); p.delete("q"); return p; });
 
   // Get unique categories from real products
   const allCategories = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
 
-  const filteredProducts = products
+  const searchedProducts = useSearch(products, searchQuery, ["name", "category", "description"]);
+
+  const filteredProducts = searchedProducts
     .filter(p => selectedType === "All" || p.type === selectedType)
     .filter(p => selectedCategory === "All" || p.category === selectedCategory)
     .filter(p => selectedSizes.length === 0 || p.sizes.some(s => selectedSizes.includes(s)))
@@ -83,6 +90,12 @@ export default function AllProducts() {
           <p style={{ fontSize: 14, color: "#6B6550", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
             Browse our complete collection — brand-crafted exclusives and everyday essentials, all in one place.
           </p>
+          {searchQuery && (
+            <div style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, background: "#1E1C17", border: "1px solid #3A3830", borderRadius: 4, padding: "6px 10px 6px 14px", fontSize: 12, color: "#F0EBE0", fontFamily: "monospace" }}>
+              Results for "<strong style={{ color: "#C9A84C" }}>{searchQuery}</strong>"
+              <button onClick={clearSearch} style={{ background: "none", border: "none", color: "#6B6550", cursor: "pointer", padding: 2, display: "flex" }} aria-label="Clear search">✕</button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -121,8 +134,10 @@ export default function AllProducts() {
 
             {filteredProducts.length === 0 ? (
               <div style={{ textAlign: "center", padding: "80px 20px", color: "#4A4535" }}>
-                <p style={{ fontSize: 16, margin: "0 0 12px" }}>No products match your filters.</p>
-                <button onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); }} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+                <p style={{ fontSize: 16, margin: "0 0 12px" }}>
+                  {searchQuery ? `No products match "${searchQuery}".` : "No products match your filters."}
+                </p>
+                <button onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); clearSearch(); }} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
                   Clear all filters
                 </button>
               </div>

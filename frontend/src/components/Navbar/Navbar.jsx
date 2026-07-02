@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Menu, Search, Heart, ShoppingBag, X } from "lucide-react";
 import BurgerMenu from "./BurgerMenu";
 import { useMenu } from "../../hooks/useMenu";
+import { useSearch } from "../../hooks/useSearch";
 import BrandLogo from "../../assets/retroriwaaz_logo-1.svg";
 import { Link, useNavigate } from "react-router-dom";
 import Cart from "../Cart/CartMenu";
 import LoginButton from "../Auth/LoginButton";
 import { useAuth } from "../../context/AuthContext";
+import api from "../../services/api";
+
+const MAX_SUGGESTIONS = 5;
 
 // Navbar.jsx — responsive fix
 export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
@@ -16,6 +20,11 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [CartOpen, SetCartOpen] = useState(false);
+  const [allProducts, setAllProducts] = useState([]);
+  const [productsLoaded, setProductsLoaded] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const searchBoxRef = useRef(null);
+  const searchToggleRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -23,6 +32,70 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Lazily fetch the product catalog once, the first time search opens —
+  // avoids a network call on every page load for people who never search.
+  useEffect(() => {
+    if (!searchOpen || productsLoaded) return;
+    api
+      .get("/admin/public/products")
+      .then((res) => setAllProducts(res.data.products || []))
+      .catch(() => setAllProducts([]))
+      .finally(() => setProductsLoaded(true));
+  }, [searchOpen, productsLoaded]);
+
+  // Close the suggestions dropdown on outside click
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      const clickedToggle = searchToggleRef.current && searchToggleRef.current.contains(e.target);
+      const clickedBox = searchBoxRef.current && searchBoxRef.current.contains(e.target);
+      if (!clickedToggle && !clickedBox) setSearchOpen(false);
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  const suggestions = useSearch(allProducts, searchQuery, ["name", "category", "description"]).slice(0, MAX_SUGGESTIONS);
+  const showSuggestions = searchOpen && searchQuery.trim().length > 0;
+
+  const goToProduct = (product) => {
+    navigate(`/product/${product._id}`);
+    setSearchOpen(false);
+    setSearchQuery("");
+    setActiveIndex(-1);
+  };
+
+  const submitSearch = () => {
+    const q = searchQuery.trim();
+    if (!q) return;
+    navigate(`/ShopAll?q=${encodeURIComponent(q)}`);
+    setSearchOpen(false);
+    setSearchQuery("");
+    setActiveIndex(-1);
+  };
+
+  const handleKeyDown = (e) => {
+    if (!showSuggestions || suggestions.length === 0) {
+      if (e.key === "Enter") submitSearch();
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i + 1) % suggestions.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (activeIndex >= 0 && suggestions[activeIndex]) {
+        goToProduct(suggestions[activeIndex]);
+      } else {
+        submitSearch();
+      }
+    } else if (e.key === "Escape") {
+      setSearchOpen(false);
+    }
+  };
 
   return (
     <>
@@ -67,9 +140,11 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
 
               {/* Search */}
               <button
+                ref={searchToggleRef}
                 onClick={() => {
                   setSearchOpen(!searchOpen);
                   setSearchQuery("");
+                  setActiveIndex(-1);
                 }}
                 className="p-2 sm:p-3 rounded hover:bg-brand-muted transition-colors text-brand-cream"
                 aria-label="Search"
@@ -113,27 +188,81 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
           </div>
         </div>
 
-        {/* Search Bar Dropdown — unchanged */}
+        {/* Search Bar Dropdown — with live product suggestions */}
         <div
+          ref={searchBoxRef}
           className={`transition-all duration-300 ease-in-out overflow-hidden ${
-            searchOpen ? "max-h-16 opacity-100" : "max-h-0 opacity-0"
+            searchOpen ? "max-h-[28rem] opacity-100" : "max-h-0 opacity-0"
           } bg-brand-dark/95 backdrop-blur-md border-t border-brand-border`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-2">
             <div className="relative">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-border"
-              />
+              <button
+                type="button"
+                onClick={submitSearch}
+                aria-label="Submit search"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-border hover:text-brand-cream transition-colors"
+              >
+                <Search size={16} />
+              </button>
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setActiveIndex(-1);
+                }}
+                onKeyDown={handleKeyDown}
                 placeholder="Search for clothing, styles, collections..."
                 autoFocus={searchOpen}
                 className="w-full bg-brand-muted text-brand-cream placeholder:text-brand-border pl-9 pr-4 py-2.5 rounded text-sm outline-none border border-brand-border focus:border-brand-red transition-colors font-body"
               />
             </div>
+
+            {/* Live suggestions */}
+            {showSuggestions && (
+              <div className="mt-2 rounded border border-brand-border bg-brand-dark overflow-hidden">
+                {!productsLoaded ? (
+                  <p className="px-4 py-3 text-xs text-brand-border font-mono">Searching...</p>
+                ) : suggestions.length === 0 ? (
+                  <p className="px-4 py-3 text-xs text-brand-border font-mono">
+                    No products match "{searchQuery.trim()}".
+                  </p>
+                ) : (
+                  <>
+                    {suggestions.map((product, i) => (
+                      <button
+                        key={product._id}
+                        type="button"
+                        onClick={() => goToProduct(product)}
+                        onMouseEnter={() => setActiveIndex(i)}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+                          activeIndex === i ? "bg-brand-muted" : "hover:bg-brand-muted"
+                        }`}
+                      >
+                        <img
+                          src={product.images?.[0] || ""}
+                          alt={product.name}
+                          className="w-10 h-10 object-cover rounded flex-shrink-0 bg-brand-muted"
+                        />
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-sm text-brand-cream truncate font-body">{product.name}</span>
+                          <span className="block text-[11px] text-brand-border font-mono">{product.category}</span>
+                        </span>
+                        <span className="text-sm text-brand-cream font-mono flex-shrink-0">₹{product.price}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={submitSearch}
+                      className="w-full px-3 py-2.5 text-center text-[11px] tracking-widest uppercase font-mono text-brand-red hover:bg-brand-muted transition-colors border-t border-brand-border"
+                    >
+                      View all results for "{searchQuery.trim()}"
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </header>

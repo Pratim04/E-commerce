@@ -23,6 +23,7 @@ import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
 // import { useAuth } from "./context/AuthContext.js";
+import AdminSubscribers from "./pages/admin/AdminSubscribers";
 
 import AdminRoute from "./components/AdminRoute";
 import AdminHome from "./pages/admin/AdminHome";
@@ -53,6 +54,7 @@ const VALID_ROUTE_PATHS = [
   "/admin/products/new",
   "/admin/products/:id/edit",
   "/admin/orders",
+  "/admin/subscribers",
   "/verify-email/:token",
   "/checkout",
 ];
@@ -157,6 +159,7 @@ function AppInner() {
         <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
         <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
         <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
+        <Route path="/admin/subscribers" element={<AdminRoute><AdminSubscribers /></AdminRoute>} />
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
 

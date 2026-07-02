@@ -1,6 +1,7 @@
-import React from "react";
-import { Instagram, Twitter, Facebook, Youtube, Mail, Phone, MapPin } from "lucide-react";
+import React, { useState } from "react";
+import { Instagram, Twitter, Facebook, Youtube, Mail, Phone, MapPin, Check } from "lucide-react";
 import BrandLogo from '../../assets/retroriwaaz_logo-1.svg'
+import api from "../../services/api";
 
 const policies = [
   { label: "Shipping Policy", href: "#shipping" },
@@ -18,6 +19,28 @@ const socials = [
 ];
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | loading | success | error
+  const [message, setMessage] = useState("");
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+
+    setStatus("loading");
+    try {
+      const res = await api.post("/subscribers/subscribe", { email: email.trim() });
+      setStatus("success");
+      setMessage(res.data.message || "Subscribed successfully!");
+      setEmail("");
+    } catch (err) {
+      setStatus("error");
+      setMessage(err.response?.data?.message || "Something went wrong. Try again.");
+    } finally {
+      setTimeout(() => setStatus("idle"), 3000);
+    }
+  };
+
   return (
     <footer
       className="border-t border-brand-border bg-brand-muted/30"
@@ -34,17 +57,35 @@ export default function Footer() {
               New drops. Early access. Your way.
             </h3>
           </div>
-          <div className="flex w-full sm:w-auto">
-            <input
-              type="email"
-              placeholder="your@email.com"
-              className="bg-brand-dark border border-brand-border text-brand-cream font-body text-sm px-4 py-3 rounded-l-full outline-none focus:border-brand-gold placeholder:text-brand-border flex-1 sm:w-64"
-              aria-label="Email for newsletter"
-            />
-            <button className="bg-brand-red hover:bg-red-700 text-white font-body font-semibold text-sm px-6 py-3 rounded-r-full transition-colors whitespace-nowrap">
-              Subscribe
-            </button>
-          </div>
+          <form onSubmit={handleSubscribe} className="flex flex-col items-center sm:items-end gap-2 w-full sm:w-auto">
+            <div className="flex w-full sm:w-auto">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your@email.com"
+                required
+                disabled={status === "loading"}
+                className="bg-brand-dark border border-brand-border text-brand-cream font-body text-sm px-4 py-3 rounded-l-full outline-none focus:border-brand-gold placeholder:text-brand-border flex-1 sm:w-64"
+                aria-label="Email for newsletter"
+              />
+              <button
+                type="submit"
+                disabled={status === "loading"}
+                className="bg-brand-red hover:bg-red-700 text-white font-body font-semibold text-sm px-6 py-3 rounded-r-full transition-colors whitespace-nowrap disabled:opacity-60"
+              >
+                {status === "loading" ? "..." : status === "success" ? <Check size={16} /> : "Subscribe"}
+              </button>
+            </div>
+            {message && (
+              <p
+                className="text-xs font-body"
+                style={{ color: status === "success" ? "#5B8C5A" : "#C0202A" }}
+              >
+                {message}
+              </p>
+            )}
+          </form>
         </div>
       </div>
 
@@ -56,17 +97,10 @@ export default function Footer() {
           <div className="mb-4">
             <span className="font-display font-black text-brand-red text-2xl tracking-widest">RETRO</span>
             <span className="font-display font-black text-brand-cream text-2xl tracking-widest">RIWAAZ</span>
-
-            {/* <img
-              src={BrandLogo}
-              alt="RetroRiwaaz"
-              className="h-10 md:h-10 w-auto object-contain"
-            /> */}
           </div>
           <p className="font-body text-brand-cream/50 text-sm leading-relaxed mb-5">
             Authentic fashion rooted in culture. We make clothing that tells your story — customized or curated, always original.
           </p>
-          {/* Socials */}
           <div className="flex gap-3">
             {socials.map((s) => (
               <a
@@ -151,7 +185,6 @@ export default function Footer() {
             </li>
           </ul>
 
-          {/* Helpline badge */}
           <div className="mt-6 bg-brand-dark border border-brand-border rounded-xl px-4 py-3">
             <p className="font-mono text-[10px] text-brand-gold tracking-widest uppercase mb-1">24/7 Support</p>
             <p className="font-body text-brand-cream text-sm font-semibold">
