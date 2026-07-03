@@ -9,14 +9,18 @@ export default function CartSummary({
   couponCode,
   setCouponCode,
   couponApplied,
+  appliedCoupon,
   onApplyCoupon,
   onRemoveCoupon,
   onCheckout,
 }) {
   const [couponMsg, setCouponMsg] = useState(null);
+  const [applying, setApplying] = useState(false);
 
-  const handleApply = () => {
-    const result = onApplyCoupon();
+  const handleApply = async () => {
+    setApplying(true);
+    const result = await onApplyCoupon();
+    setApplying(false);
     setCouponMsg(result);
     setTimeout(() => setCouponMsg(null), 3000);
   };
@@ -31,7 +35,7 @@ export default function CartSummary({
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <CheckCircle size={14} stroke="#2ECC71" />
               <span style={{ fontSize: 12, color: "#2ECC71", fontFamily: "monospace", fontWeight: 600 }}>
-                RETRO10 applied — 10% off!
+                {appliedCoupon?.code || "Coupon"} applied — {appliedCoupon?.discountType === "flat" ? `₹${appliedCoupon.discountValue}` : `${appliedCoupon?.discountValue || ""}%`} off!
               </span>
             </div>
             <button onClick={onRemoveCoupon} style={{ background: "none", border: "none", cursor: "pointer", color: "#6B6550" }}>
@@ -52,9 +56,10 @@ export default function CartSummary({
             </div>
             <button
               onClick={handleApply}
-              style={{ padding: "0 14px", background: "#2A2820", border: "1px solid #3A3528", borderRadius: 6, color: "#C9A84C", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "monospace", letterSpacing: "0.05em", whiteSpace: "nowrap" }}
+              disabled={applying}
+              style={{ padding: "0 14px", background: "#2A2820", border: "1px solid #3A3528", borderRadius: 6, color: "#C9A84C", fontSize: 12, fontWeight: 700, cursor: applying ? "default" : "pointer", fontFamily: "monospace", letterSpacing: "0.05em", whiteSpace: "nowrap", opacity: applying ? 0.6 : 1 }}
             >
-              Apply
+              {applying ? "Checking..." : "Apply"}
             </button>
           </div>
         )}
@@ -76,7 +81,7 @@ export default function CartSummary({
 
         {discount > 0 && (
           <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 12, color: "#2ECC71" }}>Discount (10%)</span>
+            <span style={{ fontSize: 12, color: "#2ECC71" }}>Discount{appliedCoupon?.code ? ` (${appliedCoupon.code})` : ""}</span>
             <span style={{ fontSize: 12, color: "#2ECC71" }}>−₹{discount.toLocaleString()}</span>
           </div>
         )}

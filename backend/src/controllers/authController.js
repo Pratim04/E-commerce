@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const CouponClaim = require("../models/CouponClaim");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
@@ -6,6 +7,20 @@ const nodemailer = require("nodemailer");
 // ── Helper: generate JWT ─────────────────────────────────────────────────────
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
+// ── Helper: attach any welcome-popup coupon claims (made as a guest) to this
+// user's account, matched by email. Safe to call on every login/verify —
+// it's a no-op once claims are already linked. ────────────────────────────────
+const linkCouponClaims = async (user) => {
+  try {
+    await CouponClaim.updateMany(
+      { email: user.email.toLowerCase(), user: null },
+      { user: user._id }
+    );
+  } catch (error) {
+    console.error("Failed to link coupon claims:", error);
+  }
+};
 
 // ── SIGNUP ───────────────────────────────────────────────────────────────────
 // ── SIGNUP ───────────────────────────────────────────────────────────────────
@@ -79,6 +94,8 @@ const login = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: "Incorrect password. Please try again." });
     }
+
+    await linkCouponClaims(user);
 
     res.json({
       message: "Logged in successfully",
@@ -204,6 +221,8 @@ const verifyOtp = async (req, res) => {
     user.otpExpire = undefined;
     await user.save();
 
+    await linkCouponClaims(user);
+
     res.json({
       message: "Email verified successfully!",
       token: generateToken(user._id),
@@ -272,6 +291,8 @@ const googleAuth = async (req, res) => {
         authProvider: "google",
       });
     }
+
+    await linkCouponClaims(user);
 
     res.json({
       message: "Google login successful",

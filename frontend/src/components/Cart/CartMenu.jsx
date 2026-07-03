@@ -11,6 +11,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
     couponCode,
     setCouponCode,
     couponApplied,
+    appliedCoupon,
     removeItem,
     increaseQty,
     decreaseQty,
@@ -125,6 +126,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
                 couponCode={couponCode}
                 setCouponCode={setCouponCode}
                 couponApplied={couponApplied}
+                appliedCoupon={appliedCoupon}
                 onApplyCoupon={applyCoupon}
                 onRemoveCoupon={removeCoupon}
                 onCheckout={() => { onClose(); navigate("/checkout"); }}

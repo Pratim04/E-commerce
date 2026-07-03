@@ -18,6 +18,7 @@ app.use("/api/admin", require("./src/routes/adminRoutes"));
 app.use("/api/cart", require("./src/routes/cartRoutes"));
 app.use("/api/wishlist", require("./src/routes/wishlistRoutes"));
 app.use("/api/reviews", require("./src/routes/reviewRoutes"));
+app.use("/api/coupons", require("./src/routes/couponRoutes"));
 app.use("/api/subscribers", require("./src/routes/subscriberRoutes"));
 
 // Health check

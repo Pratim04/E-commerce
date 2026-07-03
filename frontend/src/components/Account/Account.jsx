@@ -3,6 +3,7 @@ import { User as UserIcon } from 'lucide-react';
 import ProfileSection from './ProfileSection';
 import AddressSection from './AddressSection';
 import SecuritySection from './SecuritySection';
+import CouponsSection from './CouponsSection';
 import LogoutButton from './LogoutButton';
 import { useAuth } from "../../context/AuthContext";
 import { useCartWishlist } from "../../context/CartWishlistContext";
@@ -140,6 +141,7 @@ const Account = () => {
         <div className="max-w-3xl mx-auto flex flex-col gap-6">
           <ProfileSection user={user} onSave={handleSaveProfile} />
           <AddressSection address={address} onSave={handleSaveAddress} />
+          <CouponsSection />
           <SecuritySection onChangePassword={handleChangePassword} />
           <LogoutButton onLogout={handleLogout} />
         </div>

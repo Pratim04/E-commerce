@@ -3,7 +3,7 @@
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart2, Package, ClipboardList, Mail, ArrowRight, Clock } from "lucide-react";
+import { BarChart2, Package, ClipboardList, ArrowRight, Clock, Tag, Mail } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 export default function AdminHome() {
@@ -134,6 +134,30 @@ export default function AdminHome() {
           {/* Newsletter Subscribers — Working */}
           <div
             onClick={() => navigate("/admin/subscribers")}
+            style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, padding: 32, cursor: "pointer", transition: "border-color 0.2s" }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
+            onMouseLeave={e => e.currentTarget.style.borderColor = "#2A2820"}
+          >
+            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
+              <Mail size={22} stroke="#C0202A" />
+            </div>
+            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#F0EBE0" }}>Newsletter Subscribers</h2>
+            <p style={{ fontSize: 13, color: "#6B6550", lineHeight: 1.6, margin: "0 0 24px" }}>
+              View and manage everyone who signed up for updates via the footer form.
+            </p>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {["View List", "Search", "Remove"].map(tag => (
+                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "monospace" }}>{tag}</span>
+                ))}
+              </div>
+              <ArrowRight size={18} stroke="#C0202A" />
+            </div>
+          </div>
+
+          {/* Coupon Management — Working */}
+          <div
+            onClick={() => navigate("/admin/coupons")}
             style={{
               background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8,
               padding: 32, cursor: "pointer", transition: "border-color 0.2s",
@@ -142,19 +166,19 @@ export default function AdminHome() {
             onMouseLeave={e => e.currentTarget.style.borderColor = "#2A2820"}
           >
             <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <Mail size={22} stroke="#C0202A" />
+              <Tag size={22} stroke="#C0202A" />
             </div>
 
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#F0EBE0" }}>
-              Newsletter Subscribers
+              Coupon Management
             </h2>
             <p style={{ fontSize: 13, color: "#6B6550", lineHeight: 1.6, margin: "0 0 24px" }}>
-              View and manage everyone who signed up for updates via the footer form.
+              Create discount coupons, toggle them on or off, and set the welcome-popup offer.
             </p>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["View List", "Search", "Remove"].map(tag => (
+                {["Add Coupon", "Activate/Off", "Welcome Offer"].map(tag => (
                   <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "monospace" }}>
                     {tag}
                   </span>

@@ -9,8 +9,7 @@ export function CartWishlistProvider({ children }) {
   const [cartLoading, setCartLoading] = useState(true);
   const [couponCode, setCouponCode] = useState("");
   const [couponApplied, setCouponApplied] = useState(false);
-  const VALID_COUPON = "RETRO10";
-  const DISCOUNT_PERCENT = 10;
+  const [appliedCoupon, setAppliedCoupon] = useState(null); // { code, discount, discountType, discountValue }
 
   const normalizeServerItems = (items = []) => items.map((i) => ({ ...i, id: i.productId }));
 
@@ -136,24 +135,38 @@ export function CartWishlistProvider({ children }) {
     setCartItems([]);
     setCouponApplied(false);
     setCouponCode("");
+    setAppliedCoupon(null);
   };
 
-  const applyCoupon = () => {
-    if (couponCode.trim().toUpperCase() === VALID_COUPON) {
+  const applyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) return { success: false, message: "Enter a coupon code." };
+    try {
+      const res = await api.post("/coupons/validate", { code, subtotal });
       setCouponApplied(true);
-      return { success: true, message: "10% discount applied!" };
+      setAppliedCoupon({
+        code: res.data.code,
+        discount: res.data.discount,
+        discountType: res.data.discountType,
+        discountValue: res.data.discountValue,
+      });
+      return { success: true, message: res.data.message };
+    } catch (err) {
+      setCouponApplied(false);
+      setAppliedCoupon(null);
+      return { success: false, message: err.response?.data?.message || "Invalid coupon code." };
     }
-    return { success: false, message: "Invalid coupon code." };
   };
 
   const removeCoupon = () => {
     setCouponApplied(false);
     setCouponCode("");
+    setAppliedCoupon(null);
   };
 
   const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const deliveryCharge = subtotal === 0 ? 0 : subtotal >= 999 ? 0 : 99;
-  const discount = couponApplied ? Math.round(subtotal * (DISCOUNT_PERCENT / 100)) : 0;
+  const discount = couponApplied && appliedCoupon ? appliedCoupon.discount : 0;
   const total = subtotal - discount + deliveryCharge;
   const totalCartItems = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
@@ -278,7 +291,7 @@ export function CartWishlistProvider({ children }) {
   return (
     <CartWishlistContext.Provider
       value={{
-        cartItems, isLoggedIn, cartLoading, couponCode, setCouponCode, couponApplied,
+        cartItems, isLoggedIn, cartLoading, couponCode, setCouponCode, couponApplied, appliedCoupon,
         addToCart, removeFromCart, increaseQty, decreaseQty, clearCart,
         applyCoupon, removeCoupon, mergeGuestCartOnLogin, resetCartOnLogout,
         subtotal, deliveryCharge, discount, total, totalCartItems,
