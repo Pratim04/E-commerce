@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Cart = require("../models/Cart");
+const Product = require("../models/Product");
 const { protect } = require("../middleware/authMiddleware");
 // ⚠️ Adjust this import to match whatever your existing auth middleware
 // file/function is called — the one that already verifies the JWT cookie
@@ -29,14 +30,37 @@ router.post("/add", protect, async (req, res) => {
         if (!productId || !selectedSize) {
             return res.status(400).json({ message: "productId and selectedSize are required" });
         }
+
+        const product = await Product.findById(productId);
+        if (!product) {
+            return res.status(404).json({ message: "This product is no longer available." });
+        }
+
         const cart = await getOrCreateCart(req.user.id);
         const existing = cart.items.find(
             (i) => i.productId.toString() === productId && i.selectedSize === selectedSize
         );
+
+        const requestedQty = quantity || 1;
+        const currentQty = existing ? existing.quantity : 0;
+        const desiredTotal = currentQty + requestedQty;
+
+        if (!product.inStock || product.stock <= 0) {
+            return res.status(400).json({ message: `"${product.name}" is out of stock.` });
+        }
+        if (desiredTotal > product.stock) {
+            const remaining = product.stock - currentQty;
+            return res.status(400).json({
+                message: remaining > 0
+                    ? `Only ${remaining} more of "${product.name}" can be added (${product.stock} in stock).`
+                    : `You already have the maximum available quantity of "${product.name}" in your cart.`,
+            });
+        }
+
         if (existing) {
-            existing.quantity += quantity || 1;
+            existing.quantity += requestedQty;
     } else {
-            cart.items.push({ productId, name, image, price, category, colors, selectedSize, quantity: quantity || 1 });
+            cart.items.push({ productId, name, image, price, category, colors, selectedSize, quantity: requestedQty });
         }
     await cart.save();
         res.json({ cart });
@@ -54,6 +78,15 @@ router.put("/increase", protect, async (req, res) => {
             (i) => i.productId.toString() === productId && i.selectedSize === selectedSize
         );
     if (item) {
+        const product = await Product.findById(productId);
+        if (!product || !product.inStock || item.quantity + 1 > product.stock) {
+            return res.status(400).json({
+                message: product
+                    ? `Only ${product.stock} of "${product.name}" available.`
+                    : "This product is no longer available.",
+                cart,
+            });
+        }
         item.quantity += 1;
         await cart.save();
     }
@@ -119,14 +152,25 @@ router.post("/merge", protect, async (req, res) => {
         const { items } = req.body;
         const cart = await getOrCreateCart(req.user.id);
 
+    // Load current stock for every product being merged in one query so we
+    // don't trust whatever quantity the guest's localStorage cart claims.
+    const productIds = (items || []).map((i) => i.productId).filter(Boolean);
+    const products = await Product.find({ _id: { $in: productIds } });
+    const stockById = new Map(products.map((p) => [p._id.toString(), p]));
+
     (items || []).forEach((guestItem) => {
+        const product = stockById.get(String(guestItem.productId));
+        if (!product || !product.inStock || product.stock <= 0) return; // skip unavailable items
+
         const existing = cart.items.find(
             (i) =>
             i.productId.toString() === guestItem.productId &&
             i.selectedSize === guestItem.selectedSize
         );
+        const requestedQty = guestItem.quantity || 1;
+
         if (existing) {
-            existing.quantity += guestItem.quantity || 1;
+            existing.quantity = Math.min(existing.quantity + requestedQty, product.stock);
         } else {
             cart.items.push({
             productId: guestItem.productId,
@@ -136,7 +180,7 @@ router.post("/merge", protect, async (req, res) => {
             category: guestItem.category,
             colors: guestItem.colors,
             selectedSize: guestItem.selectedSize,
-            quantity: guestItem.quantity || 1,
+            quantity: Math.min(requestedQty, product.stock),
             });
         }
     });

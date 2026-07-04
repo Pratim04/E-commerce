@@ -1,8 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { Trash2, Plus, Minus } from "lucide-react";
 
 export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
   const subtotal = item.price * item.quantity;
+  const [qtyError, setQtyError] = useState("");
+
+  const handleIncrease = async () => {
+    setQtyError("");
+    const result = await onIncrease(item.id, item.selectedSize);
+    if (result && !result.success) {
+      setQtyError(result.message);
+      setTimeout(() => setQtyError(""), 2500);
+    }
+  };
 
   return (
     <div
@@ -109,7 +119,7 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
               {item.quantity}
             </span>
             <button
-              onClick={() => onIncrease(item.id, item.selectedSize)}
+              onClick={handleIncrease}
               style={{ width: 28, height: 28, background: "transparent", border: "none", color: "#C8C4BC", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
             >
               <Plus size={12} />
@@ -124,6 +134,9 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
             <Trash2 size={15} stroke="#C0202A" />
           </button>
         </div>
+        {qtyError && (
+          <p style={{ fontSize: 11, color: "#C0202A", margin: "2px 0 0" }}>{qtyError}</p>
+        )}
       </div>
     </div>
   );

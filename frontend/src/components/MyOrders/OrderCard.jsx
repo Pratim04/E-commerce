@@ -64,7 +64,11 @@ const OrderCard = ({ order, onCancel, onTrack }) => {
         };
         // addToCart always adds qty 1 — loop to match the quantity originally ordered
         for (let i = 0; i < (item.quantity || 1); i++) {
-          await addToCart(product, item.size);
+          const result = await addToCart(product, item.size);
+          if (!result.success) {
+            alert(result.message || `Couldn't add "${item.name}" to your cart — it may no longer be available.`);
+            return;
+          }
         }
       }
       navigate('/checkout');

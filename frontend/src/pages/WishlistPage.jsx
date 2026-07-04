@@ -11,13 +11,19 @@ function WishlistCard({ product }) {
   const { addToCart, removeFromWishlist } = useCartWishlist();
   const [selectedSize, setSelectedSize] = useState("");
   const [justAdded, setJustAdded]       = useState(false);
+  const [cartError, setCartError]       = useState("");
   const navigate = useNavigate();
 
   const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 
-  const handleMoveToCart = () => {
+  const handleMoveToCart = async () => {
     if (!selectedSize) return;
-    addToCart(product, selectedSize);
+    setCartError("");
+    const result = await addToCart(product, selectedSize);
+    if (!result.success) {
+      setCartError(result.message);
+      return;
+    }
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 2000);
   };
@@ -107,6 +113,9 @@ function WishlistCard({ product }) {
         >
           {justAdded ? <>✓ Added to Cart</> : <><ShoppingBag size={14} />{selectedSize ? "Move to Cart" : "Select a Size"}</>}
         </button>
+        {cartError && (
+          <p style={{ fontSize: 11, color: "#C0202A", margin: "6px 0 0", textAlign: "center" }}>{cartError}</p>
+        )}
       </div>
     </div>
   );

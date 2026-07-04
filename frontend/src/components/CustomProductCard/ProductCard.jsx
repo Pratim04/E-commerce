@@ -2,7 +2,7 @@
 // Uses global CartWishlistContext — no wishlist/cart props needed.
 // Clicking heart toggles wishlist; clicking Add puts item in cart (uses first size by default).
 
-import React from "react";
+import React, { useState } from "react";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useCartWishlist } from "../../context/CartWishlistContext";
@@ -13,6 +13,7 @@ import BadgePill from "./BadgePill";
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
   const navigate = useNavigate();
+  const [cartError, setCartError] = useState("");
 
   const discount = Math.round(
     ((product.originalPrice - product.price) / product.originalPrice) * 100
@@ -23,11 +24,15 @@ export default function ProductCard({ product }) {
   const goToDetails = () => navigate(`/product/${product.id}`);
   const stopPropagation = (e) => e.stopPropagation();
 
-  const handleAddToCart = (e) => {
+  const handleAddToCart = async (e) => {
     stopPropagation(e);
     // Use the first available size as default from product listing page
     const defaultSize = product.sizes?.[0] || "M";
-    addToCart({ ...product, image: product.images?.[0] || "" }, defaultSize);
+    const result = await addToCart({ ...product, image: product.images?.[0] || "" }, defaultSize);
+    if (!result.success) {
+      setCartError(result.message);
+      setTimeout(() => setCartError(""), 2500);
+    }
   };
 
   const handleWishlist = (e) => {
@@ -177,6 +182,11 @@ export default function ProductCard({ product }) {
             <ShoppingBag size={12} /> Add
           </button>
         </div>
+        {cartError && (
+          <p style={{ fontSize: 10, color: "#C0202A", margin: "-2px 0 0", textAlign: "right" }}>
+            {cartError}
+          </p>
+        )}
       </div>
     </div>
   );

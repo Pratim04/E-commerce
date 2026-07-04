@@ -7,6 +7,7 @@ import api from "../services/api";
 import SizeSelector from "../components/ProductDetails/SizeSelector";
 import ShareButton from "../components/ProductDetails/ShareButton";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
+import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
 import { useCartWishlist } from "../context/CartWishlistContext";
 
 export default function ProductDetailsPage() {
@@ -70,10 +71,15 @@ export default function ProductDetailsPage() {
   const wishlisted = isWishlisted(product._id);
   const discount   = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!selectedSize) { setSizeError("Please select a size before adding to cart."); return; }
     setSizeError("");
-    addToCart({ ...product, id: product._id, image: product.images?.[0] || "" }, selectedSize);    setCartFlash(true);
+    const result = await addToCart({ ...product, id: product._id, image: product.images?.[0] || "" }, selectedSize);
+    if (!result.success) {
+      setSizeError(result.message);
+      return;
+    }
+    setCartFlash(true);
     setTimeout(() => setCartFlash(false), 1500);
   };
 
@@ -186,6 +192,9 @@ export default function ProductDetailsPage() {
               <span style={{ fontSize: 12, color: "#C0202A", fontFamily: "monospace" }}>● Out of Stock</span>
             )}
           </div>
+
+          {/* Delivery check */}
+          <DeliveryCheck />
 
           {/* Cart flash */}
           {cartFlash && (

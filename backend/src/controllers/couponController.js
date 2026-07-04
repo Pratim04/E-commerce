@@ -1,21 +1,6 @@
 const Coupon = require("../models/Coupon");
 const CouponClaim = require("../models/CouponClaim");
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-const isExpired = (coupon) => coupon.expiresAt && new Date(coupon.expiresAt) < new Date();
-
-const isUsageExhausted = (coupon) =>
-  coupon.usageLimit > 0 && coupon.usedCount >= coupon.usageLimit;
-
-const computeDiscount = (coupon, subtotal) => {
-  if (coupon.discountType === "flat") {
-    return Math.min(coupon.discountValue, subtotal);
-  }
-  // percentage
-  let discount = Math.round(subtotal * (coupon.discountValue / 100));
-  if (coupon.maxDiscount > 0) discount = Math.min(discount, coupon.maxDiscount);
-  return Math.min(discount, subtotal);
-};
+const { isExpired, isUsageExhausted, computeDiscount } = require("../utils/couponHelpers");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ADMIN — full CRUD

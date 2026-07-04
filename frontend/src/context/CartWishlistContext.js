@@ -61,19 +61,46 @@ export function CartWishlistProvider({ children }) {
           category: product.category, colors: product.colors, selectedSize, quantity: 1,
         });
         setCartItems(normalizeServerItems(res.data.cart.items));
+        return { success: true };
       } catch (err) {
         console.error("Failed to add to cart:", err);
+        return { success: false, message: err.response?.data?.message || "Couldn't add this item to your cart." };
       }
     } else {
+      // Guest cart lives in localStorage only — validate against the stock
+      // figure on the product object itself (it came from a live product
+      // fetch), and store a `stock` snapshot on the item so increaseQty can
+      // keep enforcing it later without needing the backend.
+      const stock = product.stock;
+      const inStock = product.inStock !== false; // default true if field absent
+
+      let result = { success: true };
       setCartItems((prev) => {
         const existing = prev.find((i) => i.id === productId && i.selectedSize === selectedSize);
+        const currentQty = existing ? existing.quantity : 0;
+
+        if (!inStock || (typeof stock === "number" && stock <= 0)) {
+          result = { success: false, message: `"${product.name}" is out of stock.` };
+          return prev;
+        }
+        if (typeof stock === "number" && currentQty + 1 > stock) {
+          result = {
+            success: false,
+            message: currentQty > 0
+              ? `You already have the maximum available quantity of "${product.name}" in your cart.`
+              : `"${product.name}" is out of stock.`,
+          };
+          return prev;
+        }
+
         if (existing) {
           return prev.map((i) =>
             i.id === productId && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i
           );
         }
-        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, category: product.category, colors: product.colors, selectedSize, quantity: 1 }];
+        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, category: product.category, colors: product.colors, selectedSize, quantity: 1, stock }];
       });
+      return result;
     }
   };
 
@@ -95,13 +122,24 @@ export function CartWishlistProvider({ children }) {
       try {
         const res = await api.put("/cart/increase", { productId: id, selectedSize });
         setCartItems(normalizeServerItems(res.data.cart.items));
+        return { success: true };
       } catch (err) {
         console.error("Failed to update quantity:", err);
+        return { success: false, message: err.response?.data?.message || "Couldn't update quantity." };
       }
     } else {
+      let result = { success: true };
       setCartItems((prev) =>
-        prev.map((i) => (i.id === id && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i))
+        prev.map((i) => {
+          if (i.id !== id || i.selectedSize !== selectedSize) return i;
+          if (typeof i.stock === "number" && i.quantity + 1 > i.stock) {
+            result = { success: false, message: `Only ${i.stock} of "${i.name}" available.` };
+            return i;
+          }
+          return { ...i, quantity: i.quantity + 1 };
+        })
       );
+      return result;
     }
   };
 
