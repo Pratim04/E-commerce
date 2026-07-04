@@ -13,7 +13,7 @@ const EMPTY_ADDRESS = {
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
-    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart } = useCartWishlist();
+    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart, appliedCoupon, removeCoupon } = useCartWishlist();
 
     const [address, setAddress] = useState(EMPTY_ADDRESS);
     const [paymentMethod, setPaymentMethod] = useState("razorpay");
@@ -103,6 +103,7 @@ export default function CheckoutPage() {
                     });
                     await persistAddress();
                     clearCart();
+                    removeCoupon();
                     navigate("/orders");
                 } catch {
                     setError("Payment verification failed. Contact support.");
@@ -168,6 +169,7 @@ export default function CheckoutPage() {
             subtotal,
             deliveryCharge,
             discount,
+            couponCode: appliedCoupon?.code || "",
             total,
         };
 
@@ -180,6 +182,7 @@ export default function CheckoutPage() {
             } else {
                 await persistAddress();
                 clearCart();
+                removeCoupon();
                 navigate("/orders");
             }
         } catch (err) {

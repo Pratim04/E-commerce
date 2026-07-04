@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart, ShoppingBag, Star, ChevronLeft } from "lucide-react";
-import axios from "axios";
+import api from "../services/api";
 
 import SizeSelector from "../components/ProductDetails/SizeSelector";
 import ShareButton from "../components/ProductDetails/ShareButton";
@@ -27,7 +27,7 @@ export default function ProductDetailsPage() {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/admin/public/products/${id}`);
+        const res = await api.get(`/admin/public/products/${id}`);
         setProduct(res.data.product);
       } catch (err) {
         setError("Product not found.");

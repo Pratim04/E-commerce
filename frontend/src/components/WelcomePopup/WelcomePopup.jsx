@@ -3,13 +3,29 @@
 // admin-configured "welcome" coupon and lets them claim it with just an email.
 // The claim gets linked to their account automatically once they sign up /
 // log in with that same email (see Account -> Coupons).
+//
+// Dismiss behavior: this popup is intentionally NOT closable by clicking the
+// backdrop or an X icon — the only way out is the explicit "Maybe Later"
+// button (or successfully claiming the offer). This is a deliberate product
+// decision, not an oversight — don't add a backdrop onClick or a close icon
+// back in without checking with the team first.
 
 import React, { useState, useEffect } from "react";
-import { X, Sparkles, CheckCircle2, Copy } from "lucide-react";
+import { Sparkles, CheckCircle2, Copy } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 
-const SESSION_KEY = "welcomePopupDismissed";
+const CLAIMED_KEY = "welcomeCouponClaimed";
+
+// ── Swap this for your own photography ───────────────────────────────────
+// Easiest options:
+//   1) Drop a file into src/assets/ and import it, e.g.:
+//        import MODEL_IMAGE from "../../assets/welcome-popup-model.jpg";
+//   2) Or just point this at a hosted (e.g. Cloudinary) URL, as below.
+// Recommended: a portrait-orientation shot (roughly 4:5 or 3:4), since it
+// gets used as a tall left-hand panel on desktop and a short top banner on
+// mobile — a portrait crop looks reasonable in both.
+const MODEL_IMAGE_URL = "https://res.cloudinary.com/demo/image/upload/w_800/sample.jpg";
 
 export default function WelcomePopup() {
   const { user, loading: authLoading } = useAuth();
@@ -24,7 +40,7 @@ export default function WelcomePopup() {
   useEffect(() => {
     if (authLoading) return;
     if (user) return; // logged-in users don't need the email-capture offer
-    if (sessionStorage.getItem(SESSION_KEY)) return;
+    if (localStorage.getItem(CLAIMED_KEY)) return;
 
     let cancelled = false;
     api.get("/coupons/welcome")
@@ -42,7 +58,9 @@ export default function WelcomePopup() {
 
   const dismiss = () => {
     setVisible(false);
-    sessionStorage.setItem(SESSION_KEY, "1");
+    // Deliberately NOT persisted — a plain dismiss should let the popup
+    // reappear on the next refresh/visit. Only claiming the coupon (below)
+    // permanently stops it from showing again.
   };
 
   const handleSubmit = async (e) => {
@@ -54,7 +72,7 @@ export default function WelcomePopup() {
       const res = await api.post("/coupons/claim-welcome", { email: email.trim() });
       setClaimedCode(res.data.code);
       setStatus("success");
-      sessionStorage.setItem(SESSION_KEY, "1");
+      localStorage.setItem(CLAIMED_KEY, "1");
     } catch (err) {
       setErrorMsg(err.response?.data?.message || "Something went wrong. Please try again.");
       setStatus("error");
@@ -74,7 +92,6 @@ export default function WelcomePopup() {
 
   return (
     <div
-      onClick={dismiss}
       style={{
         position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)",
         backdropFilter: "blur(3px)", zIndex: 100, display: "flex",
@@ -82,54 +99,52 @@ export default function WelcomePopup() {
       }}
     >
       <div
-        onClick={(e) => e.stopPropagation()}
+        className="flex flex-col sm:flex-row w-full max-w-[780px] max-h-[92vh] sm:max-h-none overflow-y-auto sm:overflow-hidden rounded-xl"
         style={{
-          background: "#1A1910", border: "1px solid #2A2820", borderRadius: 12,
-          maxWidth: 780, width: "100%", display: "flex", overflow: "hidden",
+          background: "#1A1910", border: "1px solid #2A2820",
           boxShadow: "0 24px 60px rgba(0,0,0,0.5)",
         }}
       >
-        {/* Decorative side panel — brand gradient, no external image dependency */}
-        <div
-          style={{
-            flex: "0 0 42%", display: "flex", flexDirection: "column",
-            alignItems: "center", justifyContent: "center", padding: 32,
-            background: "linear-gradient(160deg, #C0202A 0%, #7A1420 55%, #181713 100%)",
-            position: "relative", minHeight: 340,
-          }}
-          className="hidden sm:flex"
-        >
-          <div style={{
-            position: "absolute", inset: 0, opacity: 0.08,
-            backgroundImage: "repeating-linear-gradient(45deg, #F0EBE0 0, #F0EBE0 1px, transparent 1px, transparent 22px)",
-          }} />
-          <Sparkles size={40} stroke="#C9A84C" style={{ marginBottom: 16, position: "relative" }} />
-          <p style={{ fontFamily: "'Playfair Display', serif", fontSize: 40, fontWeight: 800, color: "#F5F0E8", margin: 0, textAlign: "center", position: "relative" }}>
-            {offerLabel}
-          </p>
-          <p style={{ fontSize: 12, color: "#F0EBE0CC", letterSpacing: "0.25em", textTransform: "uppercase", fontFamily: "'Space Mono', monospace", marginTop: 10, textAlign: "center", position: "relative" }}>
-            Off Your First Order
-          </p>
+        {/* Photo panel — top banner on mobile, left side panel on desktop */}
+        <div className="relative w-full h-44 sm:h-auto sm:w-[42%] sm:flex-shrink-0 overflow-hidden">
+          <img
+            src={MODEL_IMAGE_URL}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          {/* Scrim: bottom-up on mobile (banner), diagonal on desktop (tall panel) */}
+          <div
+            className="absolute inset-0 sm:hidden"
+            style={{ background: "linear-gradient(to top, rgba(24,23,19,0.92) 0%, rgba(24,23,19,0.25) 55%, rgba(24,23,19,0.1) 100%)" }}
+          />
+          <div
+            className="absolute inset-0 hidden sm:block"
+            style={{ background: "linear-gradient(165deg, rgba(192,32,42,0.15) 0%, rgba(122,20,32,0.55) 55%, rgba(24,23,19,0.92) 100%)" }}
+          />
+
+          {/* Offer text overlaid on the photo */}
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center sm:justify-center sm:h-full px-4 pb-4 sm:pb-0">
+            <Sparkles size={28} stroke="#C9A84C" className="mb-2 hidden sm:block" />
+            <p style={{ fontFamily: "'Playfair Display', serif", fontSize: 34, fontWeight: 800, color: "#F5F0E8", margin: 0, textAlign: "center" }}>
+              {offerLabel}
+            </p>
+            <p style={{ fontSize: 11, color: "#F0EBE0CC", letterSpacing: "0.25em", textTransform: "uppercase", fontFamily: "'Space Mono', monospace", marginTop: 6, textAlign: "center" }}>
+              Off Your First Order
+            </p>
+          </div>
         </div>
 
         {/* Content */}
-        <div style={{ flex: 1, padding: "36px 32px", position: "relative" }}>
-          <button
-            onClick={dismiss}
-            style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", cursor: "pointer", color: "#6B6550" }}
-          >
-            <X size={18} />
-          </button>
-
+        <div className="flex-1 p-5 sm:p-9" style={{ position: "relative" }}>
           {status !== "success" ? (
             <>
               <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Space Mono', monospace", margin: "0 0 8px" }}>
                 Retroriwaaz
               </p>
-              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, fontWeight: 800, color: "#F5F0E8", margin: "0 0 10px" }}>
+              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 800, color: "#F5F0E8", margin: "0 0 10px" }}>
                 Get {offerLabel} Off, On Us
               </h2>
-              <p style={{ fontSize: 13, color: "#9A9070", lineHeight: 1.6, margin: "0 0 22px" }}>
+              <p style={{ fontSize: 13, color: "#9A9070", lineHeight: 1.6, margin: "0 0 20px" }}>
                 Drop your email and we'll unlock your discount right away — it'll be waiting in your account the moment you sign in.
               </p>
 
@@ -170,7 +185,7 @@ export default function WelcomePopup() {
                 onClick={dismiss}
                 style={{ width: "100%", background: "none", border: "none", color: "#6B6550", fontSize: 12, cursor: "pointer", fontFamily: "monospace", textAlign: "center" }}
               >
-                No thanks, I'll pay full price
+                Maybe Later
               </button>
             </>
           ) : (

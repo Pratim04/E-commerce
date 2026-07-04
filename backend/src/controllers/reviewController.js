@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Review  = require("../models/Review");
 const Product = require("../models/Product");
 const Order   = require("../models/Order");
@@ -5,8 +6,10 @@ const Order   = require("../models/Order");
 // Recalculates and saves a product's average rating + review count.
 // Called any time a review is created, edited, or deleted.
 const recalcProductRating = async (productId) => {
+  const productObjectId = new mongoose.Types.ObjectId(productId);
+
   const stats = await Review.aggregate([
-    { $match: { product: productId } },
+    { $match: { product: productObjectId } },
     { $group: { _id: "$product", avgRating: { $avg: "$rating" }, count: { $sum: 1 } } },
   ]);
 

@@ -6,7 +6,6 @@ import OrderCard from './OrderCard';
 import CancelModal from './CancelModal';
 import TrackModal from './TrackModal';
 
-const API_BASE = "http://localhost:5000";
 const FILTERS = ['All', 'Active', 'Delivered', 'Cancelled'];
 const ACTIVE_STATUSES = ['placed', 'confirmed', 'processing', 'shipped'];
 const MAX_SUGGESTIONS = 5;

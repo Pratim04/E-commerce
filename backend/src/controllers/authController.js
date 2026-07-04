@@ -132,8 +132,8 @@ const forgotPassword = async (req, res) => {
     user.resetPasswordExpire = Date.now() + 15 * 60 * 1000; // 15 minutes
     await user.save();
 
-    // Reset URL (frontend page — create this later)
-    const resetUrl = `http://localhost:3000/reset-password/${resetToken}`;
+    // Reset URL — points at the frontend's reset-password page
+    const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password/${resetToken}`;
 
     // Send email
     const transporter = nodemailer.createTransport({

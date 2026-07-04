@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/CustomProductCard/ProductCard";
 import ProductFilters from "../components/Filter/ProductFilters";
 import { useSearch } from "../hooks/useSearch";
-import axios from "axios";
+import api from "../services/api";
 
 const productTypes = ["All", "Customized", "Non-Customized"];
 
@@ -23,7 +23,7 @@ export default function AllProducts() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/admin/public/products");
+        const res = await api.get("/admin/public/products");
         setProducts(res.data.products);
       } catch (err) {
         setError("Failed to load products.");

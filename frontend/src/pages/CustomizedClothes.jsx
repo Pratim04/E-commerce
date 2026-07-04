@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ProductCard from "../components/CustomProductCard/ProductCard";
 import ProductFilters from "../components/Filter/ProductFilters";
-import axios from "axios";
+import api from "../services/api";
 
 export default function CustomizedClothes() {
   const [products, setProducts]                 = useState([]);
@@ -17,7 +17,7 @@ export default function CustomizedClothes() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/admin/public/products");
+        const res = await api.get("/admin/public/products");
         // Filter only Customized products
         setProducts(res.data.products.filter(p => p.type === "Customized"));
       } catch (err) {

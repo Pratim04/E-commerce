@@ -5,6 +5,7 @@
 import React, { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Lock, Eye, EyeOff } from "lucide-react";
+import api from "../services/api";
 
 export default function ResetPasswordPage() {
   const { token } = useParams();
@@ -37,23 +38,12 @@ export default function ResetPasswordPage() {
     setServerError("");
 
     try {
-      const res = await fetch(`http://localhost:5000/api/auth/reset-password/${token}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setServerError(data.message || "Something went wrong. Please try again.");
-        return;
-      }
+      await api.post(`/auth/reset-password/${token}`, { password });
 
       setSuccess(true);
       setTimeout(() => navigate("/login"), 3000);
     } catch (err) {
-      setServerError("Could not connect to server. Please try again.");
+      setServerError(err.response?.data?.message || "Could not connect to server. Please try again.");
     } finally {
       setLoading(false);
     }

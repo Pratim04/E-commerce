@@ -87,7 +87,7 @@ const uploadImage = async (req, res) => {
 // GET all public products
 const getPublicProducts = async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
+    const products = await Product.find({ inStock: true }).sort({ createdAt: -1 });
     res.json({ products });
   } catch (error) {
     res.status(500).json({ message: "Server error." });
@@ -97,7 +97,7 @@ const getPublicProducts = async (req, res) => {
 // GET single public product
 const getPublicProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({ _id: req.params.id, inStock: true });
     if (!product) return res.status(404).json({ message: "Product not found." });
     res.json({ product });
   } catch (error) {

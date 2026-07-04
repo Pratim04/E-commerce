@@ -1,4 +1,6 @@
 const Order   = require("../models/Order");
+const Coupon  = require("../models/Coupon");
+const CouponClaim = require("../models/CouponClaim");
 const crypto  = require("crypto");
 const sendEmail = require("../utils/sendEmail");
 const { orderConfirmationEmail, shippedEmail } = require("../utils/orderEmailTemplates");
@@ -9,13 +11,41 @@ const generateOrderNumber = () => {
   return "RR" + Date.now().toString().slice(-8).toUpperCase();
 };
 
+// ── Helper: record that a coupon was actually used on a confirmed order.
+// Increments the coupon's global usedCount (enforces admin's usageLimit) and,
+// if this user/email previously claimed it (e.g. via the welcome popup),
+// marks that claim as used (enforces perUserLimit). Safe no-op if no coupon
+// code was applied to the order. ─────────────────────────────────────────────
+const applyCouponUsage = async (couponCode, userId, userEmail) => {
+  if (!couponCode) return;
+  try {
+    const coupon = await Coupon.findOneAndUpdate(
+      { code: couponCode.trim().toUpperCase() },
+      { $inc: { usedCount: 1 } },
+      { new: true }
+    );
+    if (!coupon) return;
+
+    await CouponClaim.findOneAndUpdate(
+      {
+        coupon: coupon._id,
+        used: false,
+        $or: [{ user: userId }, { email: (userEmail || "").toLowerCase() }],
+      },
+      { used: true }
+    );
+  } catch (error) {
+    console.error("Failed to apply coupon usage:", error);
+  }
+};
+
 // ── PLACE ORDER ───────────────────────────────────────────────────────────────
 // POST /api/orders
 const placeOrder = async (req, res) => {
   try {
     const {
       items, shippingAddress, paymentMethod,
-      subtotal, deliveryCharge, discount, total,
+      subtotal, deliveryCharge, discount, total, couponCode,
     } = req.body;
 
     if (!items || items.length === 0) {
@@ -33,6 +63,7 @@ const placeOrder = async (req, res) => {
       subtotal,
       deliveryCharge,
       discount,
+      couponCode:     couponCode || "",
       total,
     });
 
@@ -69,6 +100,8 @@ const placeOrder = async (req, res) => {
   }
 
     // COD — order placed directly
+    await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+
     sendEmail(
       order.shippingAddress.email,
       "Your Retroriwaaz order is confirmed",
@@ -114,6 +147,8 @@ const verifyPayment = async (req, res) => {
     );
 
     if (!order) return res.status(404).json({ message: "Order not found." });
+
+    await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
 
     sendEmail(
       order.shippingAddress.email,
