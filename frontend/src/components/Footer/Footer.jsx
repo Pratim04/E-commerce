@@ -1,22 +1,35 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Instagram, Twitter, Facebook, Youtube, Mail, Phone, MapPin, Check } from "lucide-react";
 import BrandLogo from '../../assets/retroriwaaz_logo-1.svg'
 import api from "../../services/api";
 
 const policies = [
-  { label: "Shipping Policy", href: "#shipping" },
-  { label: "Return & Exchange", href: "#returns" },
-  { label: "Payment Policy", href: "#payment" },
-  { label: "Privacy Policy", href: "#privacy" },
-  { label: "Terms of Service", href: "#terms" },
+  { label: "Shipping Policy", href: "/policies#shipping" },
+  { label: "Return & Exchange", href: "/policies#returns" },
+  { label: "Payment Policy", href: "/policies#payment" },
+  { label: "Privacy Policy", href: "/policies#privacy" },
+  { label: "Terms of Service", href: "/policies#terms" },
+];
+
+const quickLinks = [
+  { label: "Customized Clothing", href: "/Customized" },
+  { label: "Ready to Wear", href: "/nonCustomized" },
+  { label: "Shop All", href: "/ShopAll" },
+  { label: "My Orders", href: "/orders" },
+  { label: "My Account", href: "/account" },
 ];
 
 const socials = [
-  { icon: <Instagram size={18} />, href: "#", label: "Instagram" },
-  { icon: <Twitter size={18} />, href: "#", label: "Twitter" },
-  { icon: <Facebook size={18} />, href: "#", label: "Facebook" },
+  { icon: <Instagram size={18} />, href: "https://www.instagram.com/retroriwaaz_ofc?igsh=NXk0MmVvc3R5azd5", label: "Instagram" },
+  { icon: <Facebook size={18} />, href: "https://www.facebook.com/share/1CeAHGrAA9/", label: "Facebook" },
   { icon: <Youtube size={18} />, href: "#", label: "YouTube" },
+  // { icon: <Twitter size={18} />, href: "#", label: "Twitter" },
 ];
+
+// Demo values — override these in .env (REACT_APP_SUPPORT_EMAIL / REACT_APP_SUPPORT_PHONE)
+const SUPPORT_EMAIL = process.env.REACT_APP_SUPPORT_EMAIL || "support@retroriwaaz.com";
+const SUPPORT_PHONE = process.env.REACT_APP_SUPPORT_PHONE || "+91 90000 00000";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -121,14 +134,14 @@ export default function Footer() {
             Quick Links
           </h4>
           <ul className="space-y-3">
-            {["Customized Clothing", "Ready to Wear", "Best Sellers", "My Orders", "My Account"].map((item) => (
-              <li key={item}>
-                <a
-                  href="#"
+            {quickLinks.map((item) => (
+              <li key={item.label}>
+                <Link
+                  to={item.href}
                   className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
                 >
-                  {item}
-                </a>
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -142,12 +155,12 @@ export default function Footer() {
           <ul className="space-y-3">
             {policies.map((p) => (
               <li key={p.label}>
-                <a
-                  href={p.href}
+                <Link
+                  to={p.href}
                   className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
                 >
                   {p.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -161,20 +174,20 @@ export default function Footer() {
           <ul className="space-y-4">
             <li>
               <a
-                href="mailto:hello@retroriwaaz.com"
+                href={`mailto:${SUPPORT_EMAIL}`}
                 className="flex items-start gap-3 font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors group"
               >
                 <Mail size={15} className="mt-0.5 shrink-0 group-hover:text-brand-red" />
-                hello@retroriwaaz.com
+                {SUPPORT_EMAIL}
               </a>
             </li>
             <li>
               <a
-                href="tel:+911800000000"
+                href={`tel:${SUPPORT_PHONE.replace(/\s+/g, "")}`}
                 className="flex items-start gap-3 font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors group"
               >
                 <Phone size={15} className="mt-0.5 shrink-0 group-hover:text-brand-red" />
-                +91 1800-000-0000 (Helpline)
+                {SUPPORT_PHONE} (Helpline)
               </a>
             </li>
             <li>
@@ -188,7 +201,7 @@ export default function Footer() {
           <div className="mt-6 bg-brand-dark border border-brand-border rounded-xl px-4 py-3">
             <p className="font-mono text-[10px] text-brand-gold tracking-widest uppercase mb-1">24/7 Support</p>
             <p className="font-body text-brand-cream text-sm font-semibold">
-              1800-000-0000
+              {SUPPORT_PHONE}
             </p>
             <p className="font-body text-brand-cream/40 text-xs">Toll-free helpline</p>
           </div>
@@ -199,7 +212,7 @@ export default function Footer() {
       <div className="border-t border-brand-border py-5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
           <p className="font-mono text-brand-cream/30 text-xs tracking-wide">
-            © 2025 Retroriwaaz™. All rights reserved.
+            © 2026 Retroriwaaz™. All rights reserved.
           </p>
           <p className="font-mono text-brand-cream/30 text-xs tracking-wide">
             Made with ❤ in India

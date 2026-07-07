@@ -23,6 +23,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
 import ResetPasswordPage from "./pages/ResetPasswordPage.jsx";
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
+import PoliciesPage from "./pages/PoliciesPage.jsx";
 // import { useAuth } from "./context/AuthContext.js";
 
 import AdminRoute from "./components/AdminRoute";
@@ -60,6 +61,7 @@ const VALID_ROUTE_PATHS = [
   "/admin/subscribers",
   "/verify-email/:token",
   "/checkout",
+  "/policies",
 ];
 
 // Catch-all handler: walks the broken URL up one segment at a time
@@ -170,6 +172,7 @@ function AppInner() {
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         <Route path="/admin/subscribers" element={<AdminRoute><AdminSubscribers /></AdminRoute>} />
         <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+        <Route path="/policies" element={<PoliciesPage />} />
 
         {/* Catch-all — any URL that doesn't match a real route walks up its
             segments to find the nearest valid route. Must stay last:
