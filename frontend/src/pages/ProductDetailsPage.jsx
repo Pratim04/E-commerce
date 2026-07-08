@@ -8,6 +8,7 @@ import SizeSelector from "../components/ProductDetails/SizeSelector";
 import ShareButton from "../components/ProductDetails/ShareButton";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
+import NotifyMeButton from "../components/ProductDetails/NotifyMeButton";
 import { useCartWishlist } from "../context/CartWishlistContext";
 
 export default function ProductDetailsPage() {
@@ -205,13 +206,16 @@ export default function ProductDetailsPage() {
 
           {/* Action buttons */}
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
-            <button
-              onClick={handleAddToCart}
-              disabled={!product.inStock}
-              style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: product.inStock ? "#C0202A" : "#2A2820", color: product.inStock ? "#fff" : "#6B6550", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: product.inStock ? "pointer" : "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
-            >
-              <ShoppingBag size={16} /> {product.inStock ? "Add to Cart" : "Out of Stock"}
-            </button>
+            {product.inStock ? (
+              <button
+                onClick={handleAddToCart}
+                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+              >
+                <ShoppingBag size={16} /> Add to Cart
+              </button>
+            ) : (
+              <NotifyMeButton productId={product._id} />
+            )}
 
             <button
               onClick={() => toggleWishlist({ ...product, id: product._id })}

@@ -9,6 +9,7 @@ import { useCartWishlist } from "../../context/CartWishlistContext";
 import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
+import NotifyMeButton from "../ProductDetails/NotifyMeButton";
 
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
@@ -170,17 +171,21 @@ export default function ProductCard({ product }) {
               ₹{product.originalPrice.toLocaleString()}
             </span>
           </div>
-          <button
-            onClick={handleAddToCart}
-            style={{
-              display: "flex", alignItems: "center", gap: 4,
-              background: "#C0202A", color: "#fff",
-              border: "none", borderRadius: 4,
-              padding: "6px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
-            }}
-          >
-            <ShoppingBag size={12} /> Add
-          </button>
+          {product.inStock ? (
+            <button
+              onClick={handleAddToCart}
+              style={{
+                display: "flex", alignItems: "center", gap: 4,
+                background: "#C0202A", color: "#fff",
+                border: "none", borderRadius: 4,
+                padding: "6px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
+              }}
+            >
+              <ShoppingBag size={12} /> Add
+            </button>
+          ) : (
+            <NotifyMeButton productId={product.id} compact />
+          )}
         </div>
         {cartError && (
           <p style={{ fontSize: 10, color: "#C0202A", margin: "-2px 0 0", textAlign: "right" }}>

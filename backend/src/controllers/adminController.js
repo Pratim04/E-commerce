@@ -1,5 +1,6 @@
 const Product = require("../models/Product");
 const { cloudinary } = require("../config/cloudinary");
+const { sendRestockNotifications } = require("./notifyController");
 
 // GET all products
 const getProducts = async (req, res) => {
@@ -36,12 +37,26 @@ const createProduct = async (req, res) => {
 // PUT update product
 const updateProduct = async (req, res) => {
     try {
+        // Grab the pre-update state so we can detect an out-of-stock → in-stock
+        // transition (that's the moment pending "Notify Me" emails should fire).
+        const before = await Product.findById(req.params.id);
+        if (!before) return res.status(404).json({ message: "Product not found." });
+
         const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
         new: true,
         runValidators: true,
     });
     if (!product)
         return res.status(404).json({ message: "Product not found." });
+
+    const wasOutOfStock = !before.inStock || before.stock <= 0;
+    const isNowInStock = product.inStock && product.stock > 0;
+    if (wasOutOfStock && isNowInStock) {
+        // Fire-and-forget — don't make the admin wait on email sending,
+        // and never let it block/break the product update response.
+        sendRestockNotifications(product);
+    }
+
     res.json({ message: "Product updated successfully.", product });
     } catch (error) {
         res.status(500).json({ message: "Server error.", error: error.message });
@@ -85,9 +100,12 @@ const uploadImage = async (req, res) => {
 // ADD these 2 functions in adminController.js
 
 // GET all public products
+// NOTE: out-of-stock products are intentionally included here — they should
+// still be visible on the storefront (with an "Out of Stock" / "Notify Me"
+// state on the frontend), not disappear from listings.
 const getPublicProducts = async (req, res) => {
   try {
-    const products = await Product.find({ inStock: true }).sort({ createdAt: -1 });
+    const products = await Product.find().sort({ createdAt: -1 });
     res.json({ products });
   } catch (error) {
     res.status(500).json({ message: "Server error." });
@@ -95,9 +113,10 @@ const getPublicProducts = async (req, res) => {
 };
 
 // GET single public product
+// Same reasoning as above — don't 404 an out-of-stock product's detail page.
 const getPublicProduct = async (req, res) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, inStock: true });
+    const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found." });
     res.json({ product });
   } catch (error) {
