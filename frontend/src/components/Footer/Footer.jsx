@@ -7,7 +7,7 @@ import api from "../../services/api";
 const policies = [
   { label: "Shipping Policy", href: "/policies#shipping" },
   { label: "Return & Exchange", href: "/policies#returns" },
-  { label: "Payment Policy", href: "/policies#payment" },
+  { label: "About Us", href: "/about" },
   { label: "Privacy Policy", href: "/policies#privacy" },
   { label: "Terms of Service", href: "/policies#terms" },
 ];
