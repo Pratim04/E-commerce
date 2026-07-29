@@ -25,8 +25,7 @@ const CLAIMED_KEY = "welcomeCouponClaimed";
 // Recommended: a portrait-orientation shot (roughly 4:5 or 3:4), since it
 // gets used as a tall left-hand panel on desktop and a short top banner on
 // mobile — a portrait crop looks reasonable in both.
-import MODEL_IMAGE_URL from "../../assets/IMG_2983.jpg";
-<img src={MODEL_IMAGE_URL} alt="Model"/>
+const MODEL_IMAGE_URL = "https://res.cloudinary.com/dhl2abjq0/image/upload/v1785366449/IMG_2983_dc2imh.jpg";
 
 export default function WelcomePopup() {
   const { user, loading: authLoading } = useAuth();
