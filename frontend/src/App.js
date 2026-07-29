@@ -6,10 +6,12 @@ import {
   useCartWishlist,
 } from "./context/CartWishlistContext";
 import { AuthProvider } from "./context/AuthContext.js";
+import { LaunchLockProvider } from "./context/LaunchLockcontext.js";
 
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
 import WelcomePopup from "./components/WelcomePopup/WelcomePopup";
+// import LaunchBanner from "./components/LaunchBanner/LaunchBanner";
 
 import HomePage from "./pages/HomePage.jsx";
 import Customized from "./pages/CustomizedClothes.jsx";
@@ -138,6 +140,7 @@ function AppInner() {
 
   return (
     <div className="min-h-screen bg-brand-dark text-brand-cream">
+      {/* <LaunchBanner /> */}
       {/* const { user, isLoggedIn } = useAuth(); */}
       <Navbar
         cartCount={totalCartItems}
@@ -193,7 +196,9 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <CartWishlistProvider>
-            <AppInner />
+            <LaunchLockProvider>
+              <AppInner />
+            </LaunchLockProvider>
           </CartWishlistProvider>
         </AuthProvider>
       </BrowserRouter>

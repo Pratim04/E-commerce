@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
+import { useLaunchLock } from "../context/LaunchLockcontext";
 import api from "../services/api";
 
 const EMPTY_ADDRESS = {
@@ -14,6 +15,7 @@ const EMPTY_ADDRESS = {
 export default function CheckoutPage() {
     const navigate = useNavigate();
     const { cartItems, subtotal, deliveryCharge, discount, total, clearCart, appliedCoupon, removeCoupon } = useCartWishlist();
+    const { locked } = useLaunchLock();
 
     const [address, setAddress] = useState(EMPTY_ADDRESS);
     const [paymentMethod, setPaymentMethod] = useState("razorpay");
@@ -394,12 +396,17 @@ export default function CheckoutPage() {
                             </div>
 
                             <div style={{ padding: "16px 20px" }}>
+                                {locked && (
+                                    <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", textAlign: "center", margin: "0 0 10px" }}>
+                                        We're launching soon — orders aren't open yet.
+                                    </p>
+                                )}
                                 <button
                                     onClick={handlePlaceOrder}
-                                    disabled={loading}
-                                    style={{ width: "100%", padding: "14px 0", borderRadius: 4, border: "none", background: loading ? "#3A3528" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 800, cursor: loading ? "not-allowed" : "pointer", fontFamily: "monospace", letterSpacing: "0.05em", textTransform: "uppercase", transition: "background 0.15s" }}
+                                    disabled={loading || locked}
+                                    style={{ width: "100%", padding: "14px 0", borderRadius: 4, border: "none", background: (loading || locked) ? "#3A3528" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 800, cursor: (loading || locked) ? "not-allowed" : "pointer", fontFamily: "monospace", letterSpacing: "0.05em", textTransform: "uppercase", transition: "background 0.15s" }}
                                 >
-                                    {loading ? "Processing..." : paymentMethod === "razorpay" ? `Pay ₹${total.toLocaleString()}` : "Place Order"}
+                                    {locked ? "Launching Soon" : loading ? "Processing..." : paymentMethod === "razorpay" ? `Pay ₹${total.toLocaleString()}` : "Place Order"}
                                 </button>
                             </div>
                         </div>

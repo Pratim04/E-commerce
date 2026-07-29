@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Heart, Trash2, ArrowLeft, X, ShoppingBag } from "lucide-react";
 import UndoSnackbar from "../components/WishList/UndoSnackbar";
 import { useCartWishlist } from "../context/CartWishlistContext";
+import { useLaunchLock } from "../context/LaunchLockcontext";
 import { useNavigate } from "react-router-dom";
 import StarRating from "../components/WishList/StarRating";
 import BadgePill from "../components/WishList/BadgePill";
@@ -9,6 +10,7 @@ import BadgePill from "../components/WishList/BadgePill";
 // Inline wishlist card that uses context directly
 function WishlistCard({ product }) {
   const { addToCart, removeFromWishlist } = useCartWishlist();
+  const { locked } = useLaunchLock();
   const [selectedSize, setSelectedSize] = useState("");
   const [justAdded, setJustAdded]       = useState(false);
   const [cartError, setCartError]       = useState("");
@@ -108,10 +110,10 @@ function WishlistCard({ product }) {
 
         <button
           onClick={handleMoveToCart}
-          disabled={!selectedSize}
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", padding: "9px 0", borderRadius: 4, border: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", cursor: selectedSize ? "pointer" : "not-allowed", transition: "background 0.2s", background: justAdded ? "#2ECC71" : selectedSize ? "#C0202A" : "#2A2820", color: justAdded ? "#111" : selectedSize ? "#fff" : "#4A4535" }}
+          disabled={!selectedSize || locked}
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", padding: "9px 0", borderRadius: 4, border: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", cursor: (selectedSize && !locked) ? "pointer" : "not-allowed", transition: "background 0.2s", background: locked ? "#2A2820" : justAdded ? "#2ECC71" : selectedSize ? "#C0202A" : "#2A2820", color: locked ? "#6B6550" : justAdded ? "#111" : selectedSize ? "#fff" : "#4A4535" }}
         >
-          {justAdded ? <>✓ Added to Cart</> : <><ShoppingBag size={14} />{selectedSize ? "Move to Cart" : "Select a Size"}</>}
+          {locked ? "Launching Soon" : justAdded ? <>✓ Added to Cart</> : <><ShoppingBag size={14} />{selectedSize ? "Move to Cart" : "Select a Size"}</>}
         </button>
         {cartError && (
           <p style={{ fontSize: 11, color: "#C0202A", margin: "6px 0 0", textAlign: "center" }}>{cartError}</p>

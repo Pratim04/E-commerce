@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useCartWishlist } from "../../context/CartWishlistContext";
+import { useLaunchLock } from "../../context/LaunchLockcontext";
 import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
@@ -13,6 +14,7 @@ import NotifyMeButton from "../ProductDetails/NotifyMeButton";
 
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
+  const { locked } = useLaunchLock();
   const navigate = useNavigate();
   const [cartError, setCartError] = useState("");
 
@@ -171,7 +173,21 @@ export default function ProductCard({ product }) {
               ₹{product.originalPrice.toLocaleString()}
             </span>
           </div>
-          {product.inStock ? (
+          {locked ? (
+            <button
+              disabled
+              title="Orders open soon"
+              style={{
+                display: "flex", alignItems: "center", gap: 4,
+                background: "#2A2820", color: "#6B6550",
+                border: "1px solid #3A3528", borderRadius: 4,
+                padding: "6px 10px", fontSize: 10, fontWeight: 600,
+                cursor: "not-allowed", fontFamily: "monospace",
+              }}
+            >
+              Coming Soon
+            </button>
+          ) : product.inStock ? (
             <button
               onClick={handleAddToCart}
               style={{

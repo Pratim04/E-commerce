@@ -5,6 +5,7 @@ import {
   XCircle, Truck, RefreshCw, Download, Package,
 } from 'lucide-react';
 import { useCartWishlist } from '../../context/CartWishlistContext';
+import { useLaunchLock } from '../../context/LaunchLockcontext';
 import api from '../../services/api';
 
 const STATUS_COLORS = {
@@ -21,11 +22,20 @@ const formatDate = (d) =>
 
 const Divider = () => <div className="w-full h-px" style={{ backgroundColor: '#2A2820' }} />;
 
-const ActionBtn = ({ icon: Icon, label, onClick, color = '#C8C4BC', bg = '#2A2820', border = '#3A3830' }) => (
+const ActionBtn = ({ icon: Icon, label, onClick, color = '#C8C4BC', bg = '#2A2820', border = '#3A3830', disabled = false }) => (
   <button
-    onClick={onClick}
+    onClick={disabled ? undefined : onClick}
+    disabled={disabled}
     className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-semibold tracking-widest uppercase transition-all duration-200 hover:opacity-80"
-    style={{ backgroundColor: bg, border: `1px solid ${border}`, color, fontFamily: "'Space Mono', monospace", whiteSpace: 'nowrap' }}
+    style={{
+      backgroundColor: disabled ? '#1F1E16' : bg,
+      border: `1px solid ${disabled ? '#2A2820' : border}`,
+      color: disabled ? '#5A5548' : color,
+      fontFamily: "'Space Mono', monospace",
+      whiteSpace: 'nowrap',
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      opacity: disabled ? 0.7 : 1,
+    }}
   >
     <Icon size={12} />
     {label}
@@ -37,6 +47,7 @@ const OrderCard = ({ order, onCancel, onTrack }) => {
   const [buyingAgain, setBuyingAgain] = useState(false);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
   const { addToCart } = useCartWishlist();
+  const { locked } = useLaunchLock();
   const navigate = useNavigate();
   const status = order.orderStatus;
   const statusStyle = STATUS_COLORS[status] || STATUS_COLORS.placed;
@@ -172,7 +183,7 @@ const OrderCard = ({ order, onCancel, onTrack }) => {
         {canCancel && <ActionBtn icon={XCircle} label="Cancel" onClick={e => { e.stopPropagation(); onCancel(order); }} color="#C0202A" border="#C0202A40" bg="#C0202A18" />}
         {canReturn && <ActionBtn icon={RefreshCw} label="Return / Exchange" onClick={() => {}} color="#C9A84C" border="#C9A84C40" bg="#C9A84C18" />}
         <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} color="#9A9690" border="#3A3830" bg="#2A2820" />
-        <ActionBtn icon={ShoppingCart} label={buyingAgain ? "Adding..." : "Buy Again"} onClick={handleBuyAgain} color="#9A9690" border="#3A3830" bg="#2A2820" />
+        <ActionBtn icon={ShoppingCart} label={locked ? "Launching Soon" : buyingAgain ? "Adding..." : "Buy Again"} onClick={handleBuyAgain} color="#9A9690" border="#3A3830" bg="#2A2820" disabled={locked} />
         {canReview && (
           <ActionBtn
             icon={Star}

@@ -2,13 +2,15 @@ import React from "react";
 
 const items = [
   "✦ Authentic Fashion Sense",
-  "✦ Free Shipping on Orders Above ₹999",
-  "✦ Customized Unique Clothing",
+  "✦ Comming Soon",
+  // "✦ Free Shipping on Orders Above ₹999",
+  // "✦ Customized Unique Clothing",
   "✦ 100% Original Designs",
-  "✦ Easy Returns & Exchange",
-  "✦ COD Available",
-  "✦ Handcrafted with Love",
-  "✦ Express Delivery Available",
+  // "✦ Easy Returns & Exchange",
+  // "✦ COD Available",
+  // "✦ Handcrafted with Love",
+  // "✦ Express Delivery Available",
+  
 ];
 
 // Duplicate for seamless loop

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Tag, X, CheckCircle } from "lucide-react";
+import { useLaunchLock } from "../../context/LaunchLockcontext";
 
 export default function CartSummary({
   subtotal,
@@ -16,6 +17,7 @@ export default function CartSummary({
 }) {
   const [couponMsg, setCouponMsg] = useState(null);
   const [applying, setApplying] = useState(false);
+  const { locked } = useLaunchLock();
 
   const handleApply = async () => {
     setApplying(true);
@@ -116,14 +118,18 @@ export default function CartSummary({
       <div style={{ padding: "0 24px 24px" }}>
         <button
           onClick={onCheckout}
+          disabled={locked}
+          title={locked ? "Orders open soon" : undefined}
           style={{
             width: "100%", padding: "13px 0", borderRadius: 999,
-            background: "#C0202A", color: "#fff", border: "none",
-            fontSize: 14, fontWeight: 700, cursor: "pointer",
+            background: locked ? "#2A2820" : "#C0202A",
+            color: locked ? "#6B6550" : "#fff",
+            border: locked ? "1px solid #3A3528" : "none",
+            fontSize: 14, fontWeight: 700, cursor: locked ? "not-allowed" : "pointer",
             letterSpacing: "0.06em", textTransform: "uppercase",
           }}
         >
-          Proceed to Checkout
+          {locked ? "Launching Soon" : "Proceed to Checkout"}
         </button>
       </div>
     </div>

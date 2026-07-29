@@ -2,6 +2,7 @@ const express = require("express");
 const router  = express.Router();
 const { protect }    = require("../middleware/authMiddleware");
 const { adminOnly }  = require("../middleware/adminMiddleware");
+const { requireUnlocked } = require("../middleware/launchLockMiddleware");
 const {
   placeOrder,
   verifyPayment,
@@ -14,8 +15,8 @@ const {
 } = require("../controllers/orderController");
 
 // ── USER ROUTES (must be logged in) ─────────────────────────────────
-router.post("/",                protect, placeOrder);
-router.post("/verify-payment",  protect, verifyPayment);
+router.post("/",                protect, requireUnlocked, placeOrder);
+router.post("/verify-payment",  protect, requireUnlocked, verifyPayment);
 router.get("/my",               protect, getMyOrders);
 router.get("/:id",              protect, getOrder);
 router.put("/:id/cancel",       protect, cancelOrder);

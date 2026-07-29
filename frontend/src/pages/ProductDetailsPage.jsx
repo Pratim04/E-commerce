@@ -10,6 +10,7 @@ import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
 import NotifyMeButton from "../components/ProductDetails/NotifyMeButton";
 import { useCartWishlist } from "../context/CartWishlistContext";
+import { useLaunchLock } from "../context/LaunchLockcontext";
 
 export default function ProductDetailsPage() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function ProductDetailsPage() {
   const { id }   = useParams();
 
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
+  const { locked } = useLaunchLock();
 
   const [product, setProduct]       = useState(null);
   const [loading, setLoading]       = useState(true);
@@ -206,7 +208,15 @@ export default function ProductDetailsPage() {
 
           {/* Action buttons */}
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
-            {product.inStock ? (
+            {locked ? (
+              <button
+                disabled
+                title="Orders open soon"
+                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "1px solid #2A2820", background: "#1A1910", color: "#6B6550", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+              >
+                Launching Soon
+              </button>
+            ) : product.inStock ? (
               <button
                 onClick={handleAddToCart}
                 style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "monospace", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
