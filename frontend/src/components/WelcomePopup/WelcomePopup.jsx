@@ -25,7 +25,8 @@ const CLAIMED_KEY = "welcomeCouponClaimed";
 // Recommended: a portrait-orientation shot (roughly 4:5 or 3:4), since it
 // gets used as a tall left-hand panel on desktop and a short top banner on
 // mobile — a portrait crop looks reasonable in both.
-const MODEL_IMAGE_URL = "../../assets/IMG_2983.jpg";
+import MODEL_IMAGE_URL from "../../assets/IMG_2983.jpg";
+<img src={MODEL_IMAGE_URL} alt="Model"/>
 
 export default function WelcomePopup() {
   const { user, loading: authLoading } = useAuth();
