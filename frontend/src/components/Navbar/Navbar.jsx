@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Menu, Search, Heart, ShoppingBag, X } from "lucide-react";
-import BurgerMenu from "./BurgerMenu";
 import { useMenu } from "../../hooks/useMenu";
 import { useSearch } from "../../hooks/useSearch";
-import BrandLogo from "../../assets/retroriwaaz_logo-1.svg";
-import { Link, useNavigate } from "react-router-dom";
-import Cart from "../Cart/CartMenu";
-import LoginButton from "../Auth/LoginButton";
 import { useAuth } from "../../context/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
+import BrandLogo from "../../assets/retroriwaaz_logo-1.svg";
+import BurgerMenu from "./BurgerMenu";
+import Cart from "../Cart/CartMenu";
 import api from "../../services/api";
+// import LoginButton from "../Auth/LoginButton";
 
 const MAX_SUGGESTIONS = 5;
 
@@ -153,9 +153,9 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
               </button>
 
               {/* Login — only shows for logged-out users. Navigates to /login page */}
-              {!isLoggedIn && (
+              {/* {!isLoggedIn && (
                 <LoginButton onClick={() => navigate("/login")} />
-              )}
+              )} */}
 
               {/* Wishlist */}
               <Link

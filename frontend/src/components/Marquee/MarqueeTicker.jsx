@@ -1,17 +1,31 @@
 import React from "react";
+import { useLaunchLock } from "../../context/LaunchLockcontext";
 
-const items = [
-  "✦ Authentic Fashion Sense",
-  "✦ Comming Soon",
-  // "✦ Free Shipping on Orders Above ₹999",
-  // "✦ Customized Unique Clothing",
-  "✦ 100% Original Designs",
-  // "✦ Easy Returns & Exchange",
-  // "✦ COD Available",
-  // "✦ Handcrafted with Love",
-  // "✦ Express Delivery Available",
+
+const handleMarquee = (locked) => {
   
-];
+  if (locked) {
+    return [
+      "✦ Authentic Fashion Sense",
+      "✦ Coming Soon",
+      "✦ 100% Original Designs",
+      "✦ Launching Soon",
+    ];
+  } else {
+    return [
+      "✦ Authentic Fashion Sense",
+      "✦ Free Shipping on Orders Above ₹999",
+      "✦ Customized Unique Clothing",
+      "✦ 100% Original Designs",
+      "✦ Easy Returns & Exchange",
+      "✦ COD Available",
+      "✦ Handcrafted with Love",
+      "✦ Express Delivery Available",
+    ];
+  }
+};
+
+const items = handleMarquee();
 
 // Duplicate for seamless loop
 const ticker = [...items, ...items];
@@ -20,7 +34,7 @@ export default function MarqueeTicker() {
   return (
     <div
       className="relative overflow-hidden border-t border-b border-brand-border"
-      style={{ background: "#C9A84C"}}
+      style={{ background: "#C9A84C" }}
       aria-label="Promotional announcements"
     >
       <div className="flex animate-marquee whitespace-nowrap py-2.5">
