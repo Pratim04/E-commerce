@@ -1,7 +1,6 @@
 import React from "react";
 import { useLaunchLock } from "../../context/LaunchLockcontext";
 
-
 const handleMarquee = (locked) => {
   
   if (locked) {
@@ -25,12 +24,15 @@ const handleMarquee = (locked) => {
   }
 };
 
-const items = handleMarquee();
-
-// Duplicate for seamless loop
-const ticker = [...items, ...items];
-
 export default function MarqueeTicker() {
+  
+  
+  const { locked } = useLaunchLock();
+  const items = handleMarquee(locked);
+  
+  // Duplicate for seamless loop
+  const ticker = [...items, ...items];
+  
   return (
     <div
       className="relative overflow-hidden border-t border-b border-brand-border"
