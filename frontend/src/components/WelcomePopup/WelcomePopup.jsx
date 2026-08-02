@@ -189,7 +189,7 @@ export default function WelcomePopup() {
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
             style={{
-              objectPosition: "center 150%",
+              objectPosition: "center 100%",
               transform: "scale(1)",
             }}
           />
