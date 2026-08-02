@@ -111,7 +111,7 @@ export default function Footer() {
             {/* <span className="font-display font-black text-brand-red text-2xl tracking-widest">RETRO</span> */}
             {/* <span className="font-display font-black text-brand-cream text-2xl tracking-widest">RIWAAZ</span> */}
             <a href="#">
-              <img src="/static/media/retroriwaaz_logo-1.105f21b984e6f1304a9701c840c9b0e3.svg" alt="RetroRiwaaz" class="h-10 sm:h-12 md:h-14 w-auto object-contain max-w-[140px] sm:max-w-none"/>
+              <img src="/static/media/retroriwaaz_logo-1.105f21b984e6f1304a9701c840c9b0e3.svg" alt="RetroRiwaaz" className="h-10 sm:h-12 md:h-14 w-auto object-contain max-w-[140px] sm:max-w-none"/>
             </a>
           </div>
           <p className="font-body text-brand-cream/50 text-sm leading-relaxed mb-5">

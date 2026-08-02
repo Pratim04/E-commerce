@@ -7,6 +7,11 @@ const sendEmail = require("../utils/sendEmail");
 const { orderConfirmationEmail, shippedEmail } = require("../utils/orderEmailTemplates");
 const generateInvoice = require("../utils/generateInvoice");
 const { isExpired, isUsageExhausted, computeDiscount } = require("../utils/couponHelpers");
+const razorpay = require("../config/razorpay"); // FIX: shared, validated Razorpay
+                                                  // instance instead of creating a
+                                                  // new one inline on every order —
+                                                  // logs mode + fails loudly at boot
+                                                  // if keys are missing/misconfigured.
 
 // ── Delivery rule — must match frontend CartWishlistContext so previews
 // shown at checkout match what the server actually charges. ─────────────────
@@ -215,12 +220,6 @@ const placeOrder = async (req, res) => {
     // If Razorpay — create Razorpay order
     if (paymentMethod === "razorpay") {
       try {
-        const Razorpay = require("razorpay");
-        const razorpay = new Razorpay({
-          key_id:     process.env.RAZORPAY_KEY_ID,
-          key_secret: process.env.RAZORPAY_KEY_SECRET,
-        });
-
         const razorpayOrder = await razorpay.orders.create({
           amount:   Math.round(total * 100), // paise
           currency: "INR",
@@ -236,7 +235,13 @@ const placeOrder = async (req, res) => {
           razorpayOrderId: razorpayOrder.id,
         });
       } catch (err) {
-        console.error("Razorpay error:", err.message);
+        // FIX: log the full error object, not just err.message.
+        // Razorpay's SDK puts the actual reason in err.error.description
+        // and err.statusCode — err.message alone is often just "Unauthorized"
+        // whether the problem is a wrong secret, a live/test key mismatch,
+        // or something else entirely. This makes the real cause visible in
+        // Render logs on the very next failed attempt.
+        console.error("Razorpay error:", JSON.stringify(err, Object.getOwnPropertyNames(err), 2));
         // Razorpay order creation failed immediately — this order will never
         // be paid, so give the stock back and mark it cancelled rather than
         // leaving a phantom "placed" order holding inventory forever.
