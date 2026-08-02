@@ -256,10 +256,10 @@ export default function CheckoutPage() {
                     </div>
                 )}
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 24, alignItems: "start" }}>
+                <div className="checkout-layout" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 24, alignItems: "start" }}>
 
                     {/* ── LEFT COLUMN ─────────────────────────────────────── */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                    <div className="checkout-left" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 
                         {/* Delivery Address */}
                         <CheckSection icon={<MapPin size={14} />} title="Delivery Address">
@@ -269,7 +269,7 @@ export default function CheckoutPage() {
                                 </p>
                             ) : (
                                 <>
-                                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                                    <div className="checkout-address-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 14 }}>
                                         <Field label="Full Name" span={2}>
                                             <input type="text" value={address.fullName} onChange={e => updateAddress("fullName", e.target.value)} placeholder="Arjun Mehta" style={inputStyle} />
                                         </Field>
@@ -375,7 +375,7 @@ export default function CheckoutPage() {
                     </div>
 
                     {/* ── RIGHT COLUMN — Order Summary ─────────────────────── */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 16, position: "sticky", top: 110 }}>
+                    <div className="checkout-summary" style={{ display: "flex", flexDirection: "column", gap: 16, position: "static" }}>
                         <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
                             <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210" }}>
                                 <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>Order Summary</p>
@@ -437,6 +437,20 @@ export default function CheckoutPage() {
 
                 </div>
             </div>
+
+            <style>{`
+                /* Address form: 1 column on small phones, 2 columns from 480px up */
+                @media (min-width: 480px) {
+                    .checkout-address-grid { grid-template-columns: 1fr 1fr !important; }
+                }
+
+                /* Main layout: stacked on mobile/tablet, side-by-side with
+                   sticky order summary from 900px up (roughly tablet-landscape+) */
+                @media (min-width: 900px) {
+                    .checkout-layout { grid-template-columns: 1fr 380px !important; }
+                    .checkout-summary { position: sticky !important; top: 110px !important; }
+                }
+            `}</style>
         </div>
     );
 }

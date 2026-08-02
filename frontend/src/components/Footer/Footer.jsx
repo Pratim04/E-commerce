@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Instagram, Twitter, Facebook, Youtube, Mail, Phone, MapPin, Check } from "lucide-react";
-import BrandLogo from '../../assets/LOGO/retroriwaaz_logo-1.svg'
+import BrandLogo from '../../assets/LOGO/retroriwaazMain.svg';
 import api from "../../services/api";
 
 const policies = [
@@ -111,7 +111,7 @@ export default function Footer() {
             {/* <span className="font-display font-black text-brand-red text-2xl tracking-widest">RETRO</span> */}
             {/* <span className="font-display font-black text-brand-cream text-2xl tracking-widest">RIWAAZ</span> */}
             <a href="#">
-              <img src="/static/media/retroriwaaz_logo-1.105f21b984e6f1304a9701c840c9b0e3.svg" alt="RetroRiwaaz" className="h-10 sm:h-12 md:h-14 w-auto object-contain max-w-[140px] sm:max-w-none"/>
+              <img src={BrandLogo} alt="RetroRiwaaz" className="h-10 sm:h-12 md:h-14 w-auto object-contain max-w-[140px] sm:max-w-none"/>
             </a>
           </div>
           <p className="font-body text-brand-cream/50 text-sm leading-relaxed mb-5">
@@ -215,7 +215,7 @@ export default function Footer() {
       <div className="border-t border-brand-border py-5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
           <p className="font-mono text-brand-cream/30 text-xs tracking-wide">
-            © 2026 Retroriwaaz™. All rights reserved.
+            © 2026 Retroriwaaz. All rights reserved.
           </p>
           <p className="font-mono text-brand-cream/30 text-xs tracking-wide">
             Made with ❤ in India
