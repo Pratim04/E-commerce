@@ -228,7 +228,7 @@ export default function AdminOrders() {
 
                                     {/* Expanded detail */}
                                     {isOpen && (
-                                        <div style={{ borderTop: "1px solid #2A2820", padding: "20px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+                                        <div className="admin-order-detail-grid" style={{ borderTop: "1px solid #2A2820", padding: "20px", display: "grid", gridTemplateColumns: "1fr", gap: 24 }}>
 
                                             {/* Items */}
                                             <div>
@@ -388,6 +388,12 @@ export default function AdminOrders() {
                     </div>
                 </div>
             )}
+
+            <style>{`
+                @media (min-width: 700px) {
+                    .admin-order-detail-grid { grid-template-columns: 1fr 1fr !important; }
+                }
+            `}</style>
         </div>
     );
 }

@@ -223,7 +223,7 @@ export default function AdminProductForm() {
                 <input type="text" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Heritage Linen Shirt" style={inputStyle} />
               </Field>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
                 <Field label="Category">
                   <select value={form.category} onChange={e => update("category", e.target.value)} style={inputStyle}>
                     <option value="">Select category</option>
@@ -244,7 +244,7 @@ export default function AdminProductForm() {
 
             {/* ── PRICING ────────────────────────────────────────── */}
             <Section title="Pricing">
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
                 <Field label="MRP (Original Price ₹)">
                   <input type="number" value={form.originalPrice} onChange={e => update("originalPrice", e.target.value)} placeholder="e.g. 2999" style={inputStyle} />
                 </Field>
@@ -261,7 +261,7 @@ export default function AdminProductForm() {
 
             {/* ── STOCK ──────────────────────────────────────────── */}
             <Section title="Stock">
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
                 <Field label="Quantity in Stock">
                   <input type="number" value={form.stock} onChange={e => update("stock", e.target.value)} placeholder="e.g. 50" style={inputStyle} />
                 </Field>
@@ -402,7 +402,12 @@ export default function AdminProductForm() {
                 You can select multiple images at once. First image will be the main product image.
               </p>
 
-              <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+              <style>{`
+                @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                @media (min-width: 480px) {
+                  .admin-form-grid { grid-template-columns: 1fr 1fr !important; }
+                }
+              `}</style>
             </Section>
 
             {/* ── BADGE ──────────────────────────────────────────── */}

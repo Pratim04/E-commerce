@@ -103,7 +103,7 @@ export default function AdminSubscribers() {
                 ) : (
                     <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
                         {/* Table header */}
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 180px 100px", padding: "12px 20px", borderBottom: "1px solid #2A2820", fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", color: "#6B6550", fontFamily: "monospace" }}>
+                        <div className="subscribers-header" style={{ display: "none", gridTemplateColumns: "1fr 180px 100px", padding: "12px 20px", borderBottom: "1px solid #2A2820", fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", color: "#6B6550", fontFamily: "monospace" }}>
                             <span>Email</span>
                             <span>Subscribed On</span>
                             <span style={{ textAlign: "right" }}>Action</span>
@@ -112,7 +112,8 @@ export default function AdminSubscribers() {
                         {filtered.map((s) => (
                             <div
                                 key={s._id}
-                                style={{ display: "grid", gridTemplateColumns: "1fr 180px 100px", alignItems: "center", padding: "14px 20px", borderBottom: "1px solid #2A2820" }}
+                                className="subscribers-row"
+                                style={{ display: "grid", gridTemplateColumns: "1fr", gap: 6, alignItems: "start", padding: "14px 20px", borderBottom: "1px solid #2A2820" }}
                             >
                                 <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#F0EBE0" }}>
                                     <Mail size={13} style={{ color: "#C9A84C" }} />
@@ -133,6 +134,13 @@ export default function AdminSubscribers() {
                     </div>
                 )}
             </div>
+
+            <style>{`
+                @media (min-width: 640px) {
+                    .subscribers-header { display: grid !important; }
+                    .subscribers-row { grid-template-columns: 1fr 180px 100px !important; align-items: center !important; gap: 0 !important; }
+                }
+            `}</style>
         </div>
     );
 }

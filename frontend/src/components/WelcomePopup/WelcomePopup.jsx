@@ -23,7 +23,7 @@ import React, { useState, useEffect } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
-import MODEL_IMAGE_URL from "../../assets/WlcomePopUp/WelcomePopUp2.png";
+import MODEL_IMAGE_URL from "../../assets/WlcomePopUp/WelcomPopUp2.png";
 
 const CLAIMED_KEY = "welcomeCouponClaimed";
 
@@ -112,7 +112,7 @@ export default function WelcomePopup() {
           setTimeout(() => setVisible(true), 1200);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => { cancelled = true; };
   }, [user, authLoading]);
@@ -188,6 +188,10 @@ export default function WelcomePopup() {
             src={MODEL_IMAGE_URL}
             alt=""
             className="absolute inset-0 w-full h-full object-cover"
+            style={{
+              objectPosition: "center 25%",
+              transform: "scale(1.1)",
+            }}
           />
           <HangTag offerLabel={offerLabel} />
 
