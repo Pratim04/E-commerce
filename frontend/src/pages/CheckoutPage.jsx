@@ -91,7 +91,7 @@ export default function CheckoutPage() {
 
         const options = {
             key: process.env.REACT_APP_RAZORPAY_KEY_ID,
-            amount: amount * 100,
+            amount: Math.round(amount * 100),
             currency: "INR",
             name: "RetroRiwaaz",
             description: "Heritage Clothing Order",
@@ -158,7 +158,7 @@ export default function CheckoutPage() {
 
         const orderPayload = {
             items: cartItems.map(item => ({
-                product: item._id || item.id,
+                product: item.productId || item.id,
                 name: item.name,
                 image: item.image || item.images?.[0] || "",
                 price: item.price,

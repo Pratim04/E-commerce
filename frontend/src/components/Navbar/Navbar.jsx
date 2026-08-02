@@ -4,7 +4,7 @@ import { useMenu } from "../../hooks/useMenu";
 import { useSearch } from "../../hooks/useSearch";
 import { useAuth } from "../../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
-import BrandLogo from "../../assets/retroriwaaz_logo-1.svg";
+import BrandLogo from "../../assets/LOGO/retroriwaaz_logo-1.svg";
 import BurgerMenu from "./BurgerMenu";
 import Cart from "../Cart/CartMenu";
 import api from "../../services/api";

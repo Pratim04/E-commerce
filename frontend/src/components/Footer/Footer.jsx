@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Instagram, Twitter, Facebook, Youtube, Mail, Phone, MapPin, Check } from "lucide-react";
-import BrandLogo from '../../assets/retroriwaaz_logo-1.svg'
+import BrandLogo from '../../assets/LOGO/retroriwaaz_logo-1.svg'
 import api from "../../services/api";
 
 const policies = [

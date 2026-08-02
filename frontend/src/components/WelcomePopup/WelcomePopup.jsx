@@ -23,7 +23,7 @@ import React, { useState, useEffect } from "react";
 import { CheckCircle2, Copy } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
-import MODEL_IMAGE_URL from "../../assets/IMG_2983.jpg";
+import MODEL_IMAGE_URL from "../../assets/WlcomePopUp/IMG_2983.jpg";
 
 const CLAIMED_KEY = "welcomeCouponClaimed";
 

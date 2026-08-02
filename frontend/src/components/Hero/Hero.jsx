@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
+import SlideOne from "../../assets/HeroBanner/SLideOne.jpeg";
+import SlideTwo from "../../assets/HeroBanner/SLideTwo.jpeg";
+import SlideThree from "../../assets/HeroBanner/SLideThree.jpeg";
 
 // Placeholder poster slides — replace image URLs with actual brand photos
 const slides = [
   {
     id: 1,
-    bg: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80",
+    bg: SlideOne,
+    // bg: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80",
     tagline: "Wear Your Story",
     sub: "Custom clothing crafted for the fearless.",
     cta: "Shop Customized",
@@ -13,7 +17,8 @@ const slides = [
   },
   {
     id: 2,
-    bg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
+    bg: SlideTwo,
+    // bg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
     tagline: "Define the Streets",
     sub: "Curated drops. Limited runs. Always original.",
     cta: "Shop Non Customized",
@@ -21,7 +26,8 @@ const slides = [
   },
   {
     id: 3,
-    bg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
+    bg: SlideThree,
+    // bg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
     tagline: "Bold. Raw. Retroriwaaz.",
     sub: "Fashion rooted in culture, made for today.",
     cta: "Shop All",
