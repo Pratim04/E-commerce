@@ -191,10 +191,14 @@ const placeOrder = async (req, res) => {
     try {
       order = await Order.create({
         user:           req.user._id,
+        orderNumber:    generateOrderNumber(), // FIX: was never being generated/passed,
+                                                // which throws a Mongoose ValidationError
+                                                // if the Order schema requires it —
+                                                // that's what was causing this 500.
         items,
         shippingAddress,
         paymentMethod,
-        paymentStatus:  paymentMethod === "cod" ? "pending" : "pending",
+        paymentStatus:  "pending",
         orderStatus:    "placed",
         subtotal,
         deliveryCharge,
@@ -260,6 +264,10 @@ const placeOrder = async (req, res) => {
       orderId: order._id,
     });
   } catch (error) {
+    console.error("placeOrder failed:", error); // FIX: log full error server-side
+                                                  // so future 500s show up in Render
+                                                  // logs immediately, not just in the
+                                                  // JSON response.
     res.status(500).json({ message: "Server error.", error: error.message });
   }
 };
@@ -305,6 +313,7 @@ const verifyPayment = async (req, res) => {
 
     res.json({ message: "Payment verified. Order confirmed!", order });
   } catch (error) {
+    console.error("verifyPayment failed:", error);
     res.status(500).json({ message: "Server error.", error: error.message });
   }
 };

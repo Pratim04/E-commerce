@@ -46,9 +46,13 @@ export default function CheckoutPage() {
         fetchAddress();
     }, []);
 
-    // ── Save address to profile ────────────────────────────────────────
-    const persistAddress = async () => {
-        if (!saveAddress) return;
+    // ── Save address to profile (single source of truth) ──────────────
+    // FIX #2: persistAddress and handleSaveNow used to duplicate the same
+    // api.put(...) + confirmation logic. Consolidated into one function.
+    // Pass { force: true } to bypass the "save this address" checkbox
+    // (used by the manual "Save Now" button).
+    const persistAddress = async ({ force = false } = {}) => {
+        if (!force && !saveAddress) return;
         try {
             await api.put("/auth/address", address);
             setAddressSaved(true);
@@ -58,16 +62,7 @@ export default function CheckoutPage() {
         }
     };
 
-    // ── Save address manually (Save button) ───────────────────────────
-    const handleSaveNow = async () => {
-        try {
-            await api.put("/auth/address", address);
-            setAddressSaved(true);
-            setTimeout(() => setAddressSaved(false), 3000);
-        } catch (err) {
-            console.error("Failed to save address:", err);
-        }
-    };
+    const handleSaveNow = () => persistAddress({ force: true });
 
     // ── Razorpay ──────────────────────────────────────────────────────
     const loadRazorpayScript = () =>
@@ -158,11 +153,24 @@ export default function CheckoutPage() {
 
         const orderPayload = {
             items: cartItems.map(item => ({
-                product: item.productId || item.id,
+                // FIX #1: cart items store the Mongo ObjectId as `_id`
+                // (that's what your Product/Cart documents use), not
+                // `productId` or `id`. The old fallback chain
+                // (item.productId || item.id) evaluated to undefined for
+                // most items, which is exactly what was causing the
+                // POST /api/orders 400 — the backend's required `product`
+                // field failed validation. Added `_id` to the chain.
+                product: item.productId || item._id || item.id,
                 name: item.name,
                 image: item.image || item.images?.[0] || "",
                 price: item.price,
                 quantity: item.quantity,
+                // FIX #3: size/color are optional variants — some
+                // products (accessories, home decor) won't have them.
+                // Left as-is here since that's correct behavior, but
+                // flagging: make sure these are NOT `required: true`
+                // on the backend Order schema, or this will silently
+                // reproduce the same 400 for those product types.
                 size: item.selectedSize || item.size,
                 color: item.color,
             })),
@@ -180,6 +188,16 @@ export default function CheckoutPage() {
             const res = await api.post("/orders", orderPayload);
 
             if (paymentMethod === "razorpay") {
+                // FIX #4: if order creation succeeds (200) but the
+                // backend's Razorpay order-creation call silently failed,
+                // razorpayOrderId can come back undefined. Opening the
+                // Razorpay modal with a bad order_id fails confusingly.
+                // Guard against it explicitly.
+                if (!res.data.razorpayOrderId) {
+                    setError("Could not initiate payment. Please try again.");
+                    setLoading(false);
+                    return;
+                }
                 await handleRazorpayPayment(res.data.razorpayOrderId, total);
             } else {
                 await persistAddress();
