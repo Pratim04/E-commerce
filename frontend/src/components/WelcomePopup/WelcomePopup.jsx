@@ -17,7 +17,7 @@ import MODEL_IMAGE_URL from "../../assets/WlcomePopUp/WelcomePopUp3POT.png";
 const DISMISSED_KEY = "welcomePopupDismissed";
 
 // Tune this if the photo's subject sits off-center — "x% y%".
-const IMAGE_FOCAL_POINT = "78% 0%";
+const IMAGE_FOCAL_POINT = "78% 15%";
 
 const C = {
   hairline: "#2A2820",
@@ -45,6 +45,7 @@ export default function WelcomePopup() {
 
   const goToLogin = () => {
     sessionStorage.setItem(DISMISSED_KEY, "1");
+    setVisible(false);
     navigate("/login");
   };
 
