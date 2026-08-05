@@ -5,8 +5,8 @@ import { Link } from "react-router-dom";
 const menuItems = [
   { label: "Home", href: "/" },
   { label: "All Products", href: "/shopAll" },
-  { label: "Customized Clothing", href: "/customized", badge: "New" },
-  { label: "Non-Customized Clothing", href: "/nonCustomized" },
+  { label: "Retroriwaaz Originals", href: "/customized", badge: "New" },
+  { label: "Chic & Casuals", href: "/nonCustomized" },
   // { label: "Best Sellers", href: "#best-sellers", badge: "Hot" },
   { label: "My Orders", href: "/orders" },
   { label: "My Account", href: "/account" },

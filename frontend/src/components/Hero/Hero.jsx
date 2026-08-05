@@ -16,26 +16,26 @@ const slides = [
     id: 1,
     MobileBg: MobileSlideOne,
     DesktopBg: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80",
-    tagline: "Wear Your Story",
+    tagline: "Jeans",
     sub: "Custom clothing crafted for the fearless.",
-    cta: "Shop Customized",
+    cta: "Retroriwaaz Originals",
     href: "/customized",
   },
   {
     id: 2,
     MobileBg: MobileSlideTwo,
     DesktopBg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
-    tagline: "Define the Streets",
-    sub: "Curated drops. Limited runs. Always original.",
-    cta: "Shop Non Customized",
+    tagline: "Jeans",
+    sub: "Made for uncommon personalities",
+    cta: "Chic & Casuals",
     href: "/nonCustomized",
   },
   {
     id: 3,
     MobileBg: MobileSlideThree,
     DesktopBg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
-    tagline: "Bold. Raw. Retroriwaaz.",
-    sub: "Fashion rooted in culture, made for today.",
+    tagline: "Jeans",
+    sub: "Your vibe. Your denim.",
     cta: "Shop All",
     href: "/ShopAll",
   },
@@ -76,7 +76,7 @@ export default function Hero() {
           />
         </picture>
 
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/40 to-black/50"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/30"></div>
       </div>
 
       {/* Content */}
@@ -85,9 +85,9 @@ export default function Hero() {
           className={`transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
         >
           {/* Eyebrow */}
-          <p className="font-mono text-brand-gold text-xs sm:text-sm tracking-[0.25em] uppercase mb-4">
-            Retroriwaaz™ · Season 2025
-          </p>
+          {/* <p className="font-mono text-brand-gold text-xs sm:text-sm tracking-[0.25em] uppercase mb-4">
+            Retroriwaaz
+          </p> */}
 
           {/* Headline */}
           <h1

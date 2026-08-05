@@ -14,9 +14,10 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ["'Playfair Display'", "serif"],
+        display: ["'Cormorant Garamond'", "serif"],
         body: ["'Inter'", "sans-serif"],
         mono: ["'Space Mono'", "monospace"],
+        cormorant: ["'Cormorant Garamond'", "serif"],
       },
       animation: {
         marquee: "marquee 30s linear infinite",

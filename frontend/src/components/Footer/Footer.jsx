@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Instagram, Twitter, Facebook, Youtube, Mail, Phone, MapPin, Check } from "lucide-react";
-import BrandLogo from '../../assets/LOGO/retroriwaazMain.svg';
+import BrandLogo from '../../assets/LOGO/retroriwaazFooter.svg';
 import api from "../../services/api";
 
 const policies = [
@@ -13,8 +13,8 @@ const policies = [
 ];
 
 const quickLinks = [
-  { label: "Customized Clothing", href: "/Customized" },
-  { label: "Ready to Wear", href: "/nonCustomized" },
+  { label: "Retroriwaaz Originals", href: "/Customized" },
+  { label: "Chic & Casuals", href: "/nonCustomized" },
   { label: "Shop All", href: "/ShopAll" },
   { label: "My Orders", href: "/orders" },
   { label: "My Account", href: "/account" },
@@ -111,7 +111,7 @@ export default function Footer() {
             {/* <span className="font-display font-black text-brand-red text-2xl tracking-widest">RETRO</span> */}
             {/* <span className="font-display font-black text-brand-cream text-2xl tracking-widest">RIWAAZ</span> */}
             <a href="#">
-              <img src={BrandLogo} alt="RetroRiwaaz" className="h-10 sm:h-12 md:h-14 w-auto object-contain max-w-[140px] sm:max-w-none"/>
+              <img src={BrandLogo} alt="RetroRiwaaz" className="h-6 sm:h-8 md:h-10 w-auto object-contain"/>
             </a>
           </div>
           <p className="font-body text-brand-cream/50 text-sm leading-relaxed mb-5">

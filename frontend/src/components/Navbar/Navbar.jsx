@@ -130,7 +130,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                 <img
                   src={BrandLogo}
                   alt="RetroRiwaaz"
-                  className="h-10 sm:h-12 md:h-14 w-auto object-contain max-w-[140px] sm:max-w-none"
+                  className="h-14 sm:h-12 md:h-14 w-auto object-contain max-w-[180px] sm:max-w-none"
                 />
               </a>
             </div>

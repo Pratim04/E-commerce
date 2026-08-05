@@ -115,7 +115,7 @@ export default function WelcomePopup() {
               marginBottom: 12,
             }}
           >
-            Login to Get 15% Off
+            Login to Get 10% Off
           </button>
 
           <button
@@ -123,7 +123,7 @@ export default function WelcomePopup() {
             className="rr-maybe"
             style={{ width: "100%", background: "none", border: "none", color: "#E8E2D4", fontSize: 12, cursor: "pointer", fontFamily: "monospace", transition: "color 0.15s", textAlign: "center" }}
           >
-            Maybe Later
+            Nah, I,ll pay full price
           </button>
         </div>
       </div>

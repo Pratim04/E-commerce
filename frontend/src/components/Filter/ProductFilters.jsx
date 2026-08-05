@@ -156,7 +156,7 @@ export default function ProductFilters({
           </div>
 
           {/* Color filter */}
-          <div>
+          {/* <div>
             <p style={{ fontSize: 11, color: "#C9A84C", letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 10px" }}>
               Color
             </p>
@@ -176,7 +176,7 @@ export default function ProductFilters({
                 />
               ))}
             </div>
-          </div>
+          </div> */}
 
           {/* Price range filter */}
           <div>

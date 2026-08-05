@@ -36,7 +36,7 @@ export default function MarqueeTicker() {
   return (
     <div
       className="relative overflow-hidden border-t border-b border-brand-border"
-      style={{ background: "#C9A84C" }}
+      style={{ background: "#ffffff" }}
       aria-label="Promotional announcements"
     >
       <div className="flex animate-marquee whitespace-nowrap py-2.5">
