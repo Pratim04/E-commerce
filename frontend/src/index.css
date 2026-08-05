@@ -1,11 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap");
 
+/* @import "tailwindcss"; */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ============================
-   Global Reset
+  Global Reset
 ============================ */
 
 *,
@@ -66,7 +67,7 @@ button {
 }
 
 /* ============================
-   Focus
+  Focus
 ============================ */
 
 :focus-visible {
@@ -75,7 +76,7 @@ button {
 }
 
 /* ============================
-   Scrollbar
+  Scrollbar
 ============================ */
 
 ::-webkit-scrollbar {
@@ -96,15 +97,15 @@ button {
 }
 
 /* ============================
-   Burger Menu
+  Burger Menu
 ============================ */
 
 .drawer-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   z-index: 40;
 }
 
@@ -134,7 +135,7 @@ button {
 }
 
 /* ============================
-   Hero Overlay
+  Hero Overlay
 ============================ */
 
 .hero-overlay {
@@ -148,7 +149,7 @@ button {
 }
 
 /* ============================
-   Gold Underline
+  Gold Underline
 ============================ */
 
 .gold-underline {
@@ -176,7 +177,7 @@ button {
 }
 
 /* ============================
-   Category Cards
+  Category Cards
 ============================ */
 
 .category-card {
@@ -194,32 +195,34 @@ button {
 }
 
 /* ============================
-   Glass Effect (Optional)
+  Glass Effect (Optional)
 ============================ */
 
 .glass {
   background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* ============================
-   Luxury Gold Gradient
+  Luxury Gold Gradient
 ============================ */
 
 .gold-text {
   background: linear-gradient(90deg, #f5d06f, #c9a84c, #a67c2e);
 
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 /* ============================
-   Fade Utility
+  Fade Utility
 ============================ */
 
 .fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
 }
 

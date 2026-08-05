@@ -1,15 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
-import SlideOne from "../../assets/HeroBanner/SLideOne.jpeg";
-import SlideTwo from "../../assets/HeroBanner/SLideTwo.jpeg";
-import SlideThree from "../../assets/HeroBanner/SLideThree.jpeg";
+
+import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.PNG";
+// import DesktopSlideOne from "../../assets/HeroBanner/SlideShowB/Desktop/";
+
+import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.PNG";
+// import DesktopSlideTwo from "../../assets/HeroBanner/SlideShowB/Desktop/";
+
+import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThree.PNG";
+// import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/";
 
 // Placeholder poster slides — replace image URLs with actual brand photos
 const slides = [
   {
     id: 1,
-    bg: SlideOne,
-    // bg: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80",
+    MobileBg: MobileSlideOne,
+    DesktopBg: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80",
     tagline: "Wear Your Story",
     sub: "Custom clothing crafted for the fearless.",
     cta: "Shop Customized",
@@ -17,8 +23,8 @@ const slides = [
   },
   {
     id: 2,
-    bg: SlideTwo,
-    // bg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
+    MobileBg: MobileSlideTwo,
+    DesktopBg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
     tagline: "Define the Streets",
     sub: "Curated drops. Limited runs. Always original.",
     cta: "Shop Non Customized",
@@ -26,8 +32,8 @@ const slides = [
   },
   {
     id: 3,
-    bg: SlideThree,
-    // bg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
+    MobileBg: MobileSlideThree,
+    DesktopBg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
     tagline: "Bold. Raw. Retroriwaaz.",
     sub: "Fashion rooted in culture, made for today.",
     cta: "Shop All",
@@ -59,16 +65,18 @@ export default function Hero() {
       aria-label="Hero banner"
     >
       {/* Background image */}
-      <div
-        className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}
-      >
-        <img
-          src={slide.bg}
-          alt=""
-          className="w-full h-full object-cover object-top"
-          aria-hidden="true"
-        />
-        <div className="hero-overlay absolute inset-0" />
+      <div className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}>
+        <picture>
+          <source media="(max-width: 767px)" srcSet={slide.MobileBg} />
+          <img
+            src={slide.DesktopBg}
+            alt=""
+            className="w-full h-full object-cover object-top"
+            aria-hidden="true"
+          />
+        </picture>
+
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/40 to-black/50"></div>
       </div>
 
       {/* Content */}
@@ -116,9 +124,8 @@ export default function Hero() {
             key={i}
             onClick={() => setCurrent(i)}
             aria-label={`Slide ${i + 1}`}
-            className={`h-1 rounded-full transition-all duration-300 ${
-              i === current ? "w-8 bg-brand-red" : "w-2 bg-brand-cream/30"
-            }`}
+            className={`h-1 rounded-full transition-all duration-300 ${i === current ? "w-8 bg-brand-red" : "w-2 bg-brand-cream/30"
+              }`}
           />
         ))}
       </div>

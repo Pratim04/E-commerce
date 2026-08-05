@@ -12,12 +12,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import MODEL_IMAGE_URL from "../../assets/WlcomePopUp/WelcomePopUp3POT.png";
+import MODEL_IMAGE_URL from "../../assets/WelcomePopUp/WelcomePopUp3POT.png";
 
 const DISMISSED_KEY = "welcomePopupDismissed";
 
 // Tune this if the photo's subject sits off-center — "x% y%".
-const IMAGE_FOCAL_POINT = "78% 15%";
+const IMAGE_FOCAL_POINT = "70% 70%";
 
 const C = {
   hairline: "#2A2820",
