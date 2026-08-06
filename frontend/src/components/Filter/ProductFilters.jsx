@@ -35,7 +35,7 @@ export default function ProductFilters({
       {extraFilters}
 
       {/* ── Category Pills ───────────────────────────────────────────── */}
-      <div
+      {/* <div
         style={{
           display: "flex", gap: 8, overflowX: "auto",
           paddingBottom: 8, marginBottom: 20, scrollbarWidth: "none",
@@ -58,7 +58,7 @@ export default function ProductFilters({
             {cat === "All" ? "All Pieces" : cat}
           </button>
         ))}
-      </div>
+      </div> */}
 
       {/* ── Toolbar: Filter toggle + result count + sort ─────────────── */}
       <div
@@ -74,7 +74,7 @@ export default function ProductFilters({
               display: "flex", alignItems: "center", gap: 6,
               padding: "7px 14px", borderRadius: 4,
               border: "1px solid #6C6D6E",
-              background: filterOpen ? "#6C6D6E" : "transparent",
+              background: filterOpen ? "#2A2A2A" : "transparent",
               color: "#6C6D6E", fontSize: 13, cursor: "pointer",
             }}
           >

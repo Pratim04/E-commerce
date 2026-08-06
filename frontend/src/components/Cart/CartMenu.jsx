@@ -2,7 +2,7 @@ import React from "react";
 import { X, ShoppingBag } from "lucide-react";
 import CartItem from "./CartItem";
 import CartSummary from "./CartSummary";
-import { useNavigate,Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function CartDrawer({ isOpen, onClose, cart }) {
   const navigate = useNavigate();
@@ -41,9 +41,8 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
 
       {/* Drawer */}
       <div
-        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"
+          }`}
         style={{
           width: "min(360px, 100vw)",
           background: "#1D1D1D",
@@ -58,8 +57,8 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
           padding: "20px 24px", borderBottom: "1px solid #6C6D6E", flexShrink: 0,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <h2 style={{ fontFamily: "serif", color: "#C0202A", fontSize: 20, fontWeight: 700, margin: 0, letterSpacing: "0.05em" }}>
-              YOUR CART
+            <h2 className="font-display text-brand-cream text-xl font-bold tracking-wider m-0">              
+              CART
             </h2>
             {totalItems > 0 && (
               <span style={{

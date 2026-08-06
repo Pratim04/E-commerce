@@ -14,9 +14,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ["'Prata'", "serif"],
-        body: ["'Alegreya SC'", "serif"],
-        mono: ["'Alegreya SC'", "serif"],
+        display: ["'Bodoni Moda'", "serif"],
+        body: ["'Space Mono'", "monospace"],
+        mono: ["'Space Mono'", "monospace"],
       },
       animation: {
         marquee: "marquee 30s linear infinite",

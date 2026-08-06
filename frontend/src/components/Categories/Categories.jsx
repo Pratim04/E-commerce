@@ -35,7 +35,7 @@ export default function Categories() {
   return (
     <section
       id="categories"
-      className="py-1 sm:py-2 px-4 sm:px-6 max-w-7xl mx-auto"
+      className="py-1 sm:py-2 px-4 sm:px-6 max-w-7xl mx-auto pb-7 sm:pb-14"
       aria-labelledby="categories-heading"
     >
       {/* Section header */}

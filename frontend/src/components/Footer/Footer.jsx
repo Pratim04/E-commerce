@@ -111,7 +111,7 @@ export default function Footer() {
             {/* <span className="font-display font-black text-brand-red text-2xl tracking-widest">RETRO</span> */}
             {/* <span className="font-display font-black text-brand-cream text-2xl tracking-widest">RIWAAZ</span> */}
             <a href="#">
-              <img src={BrandLogo} alt="RetroRiwaaz" className="h-6 sm:h-8 md:h-10 w-auto object-contain"/>
+              <img src={BrandLogo} alt="RetroRiwaaz" className="h-6 sm:h-8 md:h-10 w-auto object-contain" />
             </a>
           </div>
           <p className="font-body text-brand-cream/50 text-sm leading-relaxed mb-5">
@@ -131,44 +131,47 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Quick links */}
-        <div>
-          <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
-            Quick Links
-          </h4>
-          <ul className="space-y-3">
-            {quickLinks.map((item) => (
-              <li key={item.label}>
-                <Link
-                  to={item.href}
-                  className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <div className="grid grid-cols-2 gap-6 lg:contents">
 
-        {/* Policies */}
-        <div>
-          <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
-            Policies
-          </h4>
-          <ul className="space-y-3">
-            {policies.map((p) => (
-              <li key={p.label}>
-                <Link
-                  to={p.href}
-                  className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
-                >
-                  {p.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+          {/* Quick links */}
+          <div>
+            <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
+              Quick Links
+            </h4>
+            <ul className="space-y-3">
+              {quickLinks.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.href}
+                    className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
+          {/* Policies */}
+          <div>
+            <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
+              Policies
+            </h4>
+            <ul className="space-y-3">
+              {policies.map((p) => (
+                <li key={p.label}>
+                  <Link
+                    to={p.href}
+                    className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
+                  >
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+        </div>
         {/* Contact */}
         <div>
           <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
@@ -201,13 +204,13 @@ export default function Footer() {
             </li>
           </ul>
 
-          <div className="mt-6 bg-brand-dark border border-brand-border rounded-xl px-4 py-3">
+          {/* <div className="mt-6 bg-brand-dark border border-brand-border rounded-xl px-4 py-3">
             <p className="font-mono text-[10px] text-brand-gold tracking-widest uppercase mb-1">24/7 Support</p>
             <p className="font-body text-brand-cream text-sm font-semibold">
               {SUPPORT_PHONE}
             </p>
             <p className="font-body text-brand-cream/40 text-xs">Toll-free helpline</p>
-          </div>
+          </div> */}
         </div>
       </div>
 

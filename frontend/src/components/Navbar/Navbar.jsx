@@ -3,7 +3,7 @@ import { Menu, Search, Heart, ShoppingBag, X } from "lucide-react";
 import { useMenu } from "../../hooks/useMenu";
 import { useSearch } from "../../hooks/useSearch";
 import { useAuth } from "../../context/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import BrandLogo from "../../assets/LOGO/retroriwaazMain.svg";
 import BurgerMenu from "./BurgerMenu";
 import Cart from "../Cart/CartMenu";
@@ -18,7 +18,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
   const { isOpen, setIsOpen } = useMenu();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [hovered, setHovered] = useState(false);
   const [CartOpen, SetCartOpen] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
@@ -26,7 +26,17 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
   const searchBoxRef = useRef(null);
   const searchToggleRef = useRef(null);
   const navigate = useNavigate();
-
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
+  const active = isHomePage
+  ? (scrolled || searchOpen || hovered)
+  : true;
+  
+  const iconColor = active
+  ? "text-brand-cream"
+  : "text-black";
+  const [searchQuery, setSearchQuery] = useState("");
+  
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
@@ -103,11 +113,10 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
       <Cart isOpen={CartOpen} onClose={() => SetCartOpen(false)} cart={cart} />
 
       <header
-        className={`fixed top-0 left-0 right-0 z-30 transition-all duration-300 ${
-          scrolled || searchOpen
-            ? "bg-brand-dark/95 backdrop-blur-md shadow-lg shadow-black/40 border-b border-brand-border"
-            : "bg-transparent"
-        }`}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className={`fixed top-9 left-0 right-0 z-30 transition-all duration-300 ${active ? "bg-brand-dark" : "bg-transparent"
+          }`}
       >
         {/* Main Nav Row — 3-column flex, no absolute positioning */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -117,10 +126,8 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
             <div className="flex-1 flex items-center">
               <button
                 onClick={() => setIsOpen(true)}
-                className="p-3 rounded hover:bg-brand-muted transition-colors text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-red"
-                aria-label="Open menu"
-              >
-                <Menu size={26} />
+                className={`p-3 rounded ${iconColor} focus:outline-none focus:ring-2 focus:ring-brand-red`}              >
+                <Menu size={26} strokeWidth={1} />
               </button>
             </div>
 
@@ -130,7 +137,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                 <img
                   src={BrandLogo}
                   alt="RetroRiwaaz"
-                  className="h-14 sm:h-12 md:h-14 w-auto object-contain max-w-[180px] sm:max-w-none"
+                  className="h-7 md:h-14 w-auto object-contain"
                 />
               </a>
             </div>
@@ -146,10 +153,8 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                   setSearchQuery("");
                   setActiveIndex(-1);
                 }}
-                className="p-2 sm:p-3 rounded hover:bg-brand-muted transition-colors text-brand-cream"
-                aria-label="Search"
-              >
-                {searchOpen ? <X size={22} /> : <Search size={22} />}
+                className={`p-2 sm:p-3 rounded  ${iconColor}`} aria-label="Search">
+                {searchOpen ? <X size={22} strokeWidth={1} /> : <Search size={22} strokeWidth={1} />}
               </button>
 
               {/* Login — only shows for logged-out users. Navigates to /login page */}
@@ -160,10 +165,9 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
               {/* Wishlist */}
               <Link
                 to="/wishlist"
-                className="relative p-2 sm:p-3 rounded hover:bg-brand-muted transition-colors text-brand-cream"
-                aria-label={`Wishlist (${wishlistCount} items)`}
+                className={`relative p-2 sm:p-3 rounded  ${iconColor}`} aria-label={`Wishlist (${wishlistCount} items)`}
               >
-                <Heart size={22} />
+                <Heart size={22} strokeWidth={1} />
                 {wishlistCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-red text-white text-[10px] flex items-center justify-center font-mono font-bold">
                     {wishlistCount}
@@ -174,10 +178,9 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
               {/* Cart */}
               <button
                 onClick={() => SetCartOpen(true)}
-                className="relative p-2 sm:p-3 rounded hover:bg-brand-muted transition-colors text-brand-cream"
-                aria-label={`Cart (${cartCount} items)`}
+                className={`relative p-2 sm:p-3 rounded  ${iconColor}`}
               >
-                <ShoppingBag size={22} />
+                <ShoppingBag size={22} strokeWidth={1} />
                 {cartCount > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-red text-white text-[10px] flex items-center justify-center font-mono font-bold">
                     {cartCount}
@@ -191,9 +194,8 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
         {/* Search Bar Dropdown — with live product suggestions */}
         <div
           ref={searchBoxRef}
-          className={`transition-all duration-300 ease-in-out overflow-hidden ${
-            searchOpen ? "max-h-[28rem] opacity-100" : "max-h-0 opacity-0"
-          } bg-brand-dark/95 backdrop-blur-md border-t border-brand-border`}
+          className={`transition-all duration-300 ease-in-out overflow-hidden ${searchOpen ? "max-h-[28rem] opacity-100" : "max-h-0 opacity-0"
+            } bg-brand-dark/95 backdrop-blur-md border-t border-brand-border`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-2">
             <div className="relative">
@@ -236,9 +238,8 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                         type="button"
                         onClick={() => goToProduct(product)}
                         onMouseEnter={() => setActiveIndex(i)}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
-                          activeIndex === i ? "bg-brand-muted" : "hover:bg-brand-muted"
-                        }`}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${activeIndex === i ? "bg-brand-muted" : "hover:bg-brand-muted"
+                          }`}
                       >
                         <img
                           src={product.images?.[0] || ""}
@@ -255,7 +256,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                     <button
                       type="button"
                       onClick={submitSearch}
-                      className="w-full px-3 py-2.5 text-center text-[11px] tracking-widest uppercase font-mono text-brand-red hover:bg-brand-muted transition-colors border-t border-brand-border"
+                      className="w-full px-3 py-2.5 text-center text-[11px] tracking-widest uppercase font-mono text-brand-red  border-t border-brand-border"
                     >
                       View all results for "{searchQuery.trim()}"
                     </button>

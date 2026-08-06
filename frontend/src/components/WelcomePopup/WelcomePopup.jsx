@@ -24,7 +24,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
-import MODEL_IMAGE_URL from "../../assets/WelcomePopUp/WelcomePopUp3POT.png";
+import MODEL_IMAGE_URL from "../../assets/WelcomePopUp/WelcomePopUp3POTTest.png";
 
 const SEEN_KEY = "welcomePopupSeen";
 
@@ -75,10 +75,12 @@ function HangTag({ offerLabel }) {
           }}
         />
         <div style={{ textAlign: "center", lineHeight: 1.05 }}>
-          <div style={{ fontFamily: "'Prata', serif", fontWeight: 800, fontSize: 18, color: "#2A1E08" }}>
-            {offerLabel}
+          <div className="font-display font-extrabold text-[18px]" style={{ color: "#2A1E08" }}>            {offerLabel}
           </div>
-          <div style={{ fontFamily: "'Alegreya SC', serif", fontSize: 8, letterSpacing: "0.14em", color: "#5A4614", marginTop: 1 }}>
+          <div
+            className="font-body text-[8px] tracking-[0.14em] mt-px"
+            style={{ color: "#5A4614" }}
+          >
             OFF
           </div>
         </div>
@@ -173,7 +175,7 @@ export default function WelcomePopup() {
           }}
         />
 
-        <HangTag offerLabel={offerLabel} />
+        {/* <HangTag offerLabel={offerLabel} /> */}
 
         {/* Button + dismiss link float directly on the photo, no scrim */}
         <div

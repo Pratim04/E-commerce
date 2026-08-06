@@ -153,7 +153,7 @@ export default function WishlistPage() {
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
                 <Heart size={22} fill="#C0202A" stroke="#C0202A" />
-                <h1 style={{ fontSize: "clamp(24px, 4vw, 40px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>My Wishlist</h1>
+                <h1 style={{ fontSize: "clamp(24px, 4vw, 40px)", fontWeight: 200, margin: 0, letterSpacing: "-0.02em" }}>My Wishlist</h1>
               </div>
               <p style={{ fontSize: 13, color: "#6C6D6E", margin: 0 }}>
                 {wishlistItems.length === 0

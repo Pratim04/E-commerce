@@ -60,7 +60,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative w-full overflow-hidden h-[calc(100svh-80px)] md:h-screen"
+      className="relative w-full overflow-hidden h-[calc(100svh-57px)] md:h-screen"
     >
       <div className="absolute inset-0">
         {/* Background image */}
@@ -80,7 +80,7 @@ export default function Hero() {
 
         {/* Content — absolutely positioned inside the fixed-height wrapper
             so it can never stretch the section taller than one screen */}
-        <div className="absolute inset-0 flex flex-col justify-end pb-16 sm:pb-36 px-6 sm:px-12 max-w-7xl mx-auto">
+        <div className="absolute inset-0 flex flex-col justify-end pb-10 sm:pb-12 px-6 sm:px-12 max-w-7xl mx-auto">
           <div
             className={`transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
           >
@@ -91,7 +91,7 @@ export default function Hero() {
 
             {/* Headline */}
             <h1
-              className="font-display font-black text-brand-cream leading-none mb-4"
+              className="font-display font-black text-brand-cream leading-none mb-0"
               style={{ fontSize: "clamp(2.5rem, 8vw, 7rem)" }}
             >
               {slide.tagline.split(" ").map((word, i) => (
@@ -102,7 +102,7 @@ export default function Hero() {
             </h1>
 
             {/* Sub */}
-            <p className="font-body text-brand-cream/70 text-base sm:text-lg max-w-lg mb-8">
+            <p className="font-body text-brand-cream/70 text-base sm:text-lg max-w-lg mb-0 ">
               {slide.sub}
             </p>
 

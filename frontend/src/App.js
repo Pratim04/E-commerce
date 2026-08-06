@@ -1,6 +1,13 @@
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import React, { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useNavigate, useLocation, matchPath } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+  matchPath,
+} from "react-router-dom";
 import {
   CartWishlistProvider,
   useCartWishlist,
@@ -11,6 +18,7 @@ import { LaunchLockProvider } from "./context/LaunchLockcontext.js";
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
 import WelcomePopup from "./components/WelcomePopup/WelcomePopup";
+import MarqueeTicker from "./components/Marquee/MarqueeTicker.jsx";
 // import LaunchBanner from "./components/LaunchBanner/LaunchBanner";
 
 import HomePage from "./pages/HomePage.jsx";
@@ -38,7 +46,6 @@ import AdminCoupons from "./pages/admin/AdminCoupons";
 import AdminSubscribers from "./pages/admin/AdminSubscribers.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CheckoutPage from "./pages/CheckoutPage";
-
 
 // Single source of truth for valid route paths — used both to render <Route>
 // elements below AND to check which URLs are real for the catch-all handler.
@@ -82,7 +89,7 @@ function NotFoundRedirect() {
     for (let i = segments.length - 1; i >= 1; i--) {
       const candidate = "/" + segments.slice(0, i).join("/");
       const isValid = VALID_ROUTE_PATHS.some((path) =>
-        matchPath({ path, end: true }, candidate)
+        matchPath({ path, end: true }, candidate),
       );
       if (isValid) {
         target = candidate;
@@ -142,12 +149,16 @@ function AppInner() {
     <div className="min-h-screen bg-brand-dark text-brand-cream">
       {/* <LaunchBanner /> */}
       {/* const { user, isLoggedIn } = useAuth(); */}
-      <Navbar
-        cartCount={totalCartItems}
-        wishlistCount={totalWishlistItems}
-        cart={cart}
-      />
 
+      {/* Promotional ticker */}
+      <div className="fixed top-0 left-0 right-0 z-50">
+        <MarqueeTicker/>
+          <Navbar
+            cartCount={totalCartItems}
+            wishlistCount={totalWishlistItems}
+            cart={cart}
+          />
+      </div>
       <WelcomePopup />
 
       {/* {isLoggedIn && user && !user.isVerified && (
@@ -163,20 +174,90 @@ function AppInner() {
         <Route path="/Customized" element={<Customized />} />
         <Route path="/nonCustomized" element={<NonCustomized />} />
         <Route path="/wishlist" element={<Wishlist />} />
-        <Route path="/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
-        <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <MyOrders />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          }
+        />
         {/* <Route path="/help" element={<Help />} /> */}
         <Route path="/product/:id" element={<ProductDetailsPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-        <Route path="/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
-        <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
-        <Route path="/admin/products/new" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
-        <Route path="/admin/products/:id/edit" element={<AdminRoute><AdminProductForm /></AdminRoute>} />
-        <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
-        <Route path="/admin/coupons" element={<AdminRoute><AdminCoupons /></AdminRoute>} />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminHome />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/products"
+          element={
+            <AdminRoute>
+              <AdminProducts />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/products/new"
+          element={
+            <AdminRoute>
+              <AdminProductForm />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/products/:id/edit"
+          element={
+            <AdminRoute>
+              <AdminProductForm />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/orders"
+          element={
+            <AdminRoute>
+              <AdminOrders />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/coupons"
+          element={
+            <AdminRoute>
+              <AdminCoupons />
+            </AdminRoute>
+          }
+        />
         <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
-        <Route path="/admin/subscribers" element={<AdminRoute><AdminSubscribers /></AdminRoute>} />
-        <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
+        <Route
+          path="/admin/subscribers"
+          element={
+            <AdminRoute>
+              <AdminSubscribers />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/policies" element={<PoliciesPage />} />
         <Route path="/about" element={<AboutPage />} />
 
