@@ -111,7 +111,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
       >
         {/* Main Nav Row — 3-column flex, no absolute positioning */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center h-20 md:h-24">
+          <div className="flex items-center h-16 md:h-20">
 
             {/* Left: Burger — flex: 1 pushes center logo to true middle */}
             <div className="flex-1 flex items-center">

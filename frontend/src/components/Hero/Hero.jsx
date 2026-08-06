@@ -60,7 +60,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative w-full h-[82vh] md:h-screen overflow-hidden"
+      className="relative w-full overflow-hidden h-[calc(100svh-80px)] md:h-screen"
     >
       <div className="absolute inset-0">
         {/* Background image */}

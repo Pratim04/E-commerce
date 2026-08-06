@@ -5,29 +5,29 @@ import { Link } from "react-router-dom";
 const categories = [
   {
     id: "customized",
-    label: "Customized",
-    tag: "Made For You",
-    icon: <Sparkles size={18} className="text-brand-gold" />,
-    description:
-      "Design your own fit. Pick fabric, print, silhouette — we craft it exactly the way you imagined.",
+    label: "Retroriwaaz Originals",
+    // tag: "Made For You",
+    // icon: <Sparkles size={18} className="text-brand-gold" />,
+    // description:
+    //   "Design your own fit. Pick fabric, print, silhouette — we craft it exactly the way you imagined.",
     href: "/customized",
     image:
       "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80",
     accent: "#500006",
-    ctaLabel: "Start Customizing",
+    // ctaLabel: "Start Customizing",
   },
   {
     id: "non-customized",
-    label: "Ready to Wear",
-    tag: "Drop Collection",
-    icon: <Package size={18} className="text-brand-gold" />,
-    description:
-      "Exclusive drops. Limited quantities. Street-rooted styles you won't find anywhere else.",
+    label: "Chic & Casuals",
+    // tag: "Drop Collection",
+    // icon: <Package size={18} className="text-brand-gold" />,
+    // description:
+    //   "Exclusive drops. Limited quantities. Street-rooted styles you won't find anywhere else.",
     href: "/nonCustomized",
     image:
       "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&q=80",
     accent: "#FCFFFC",
-    ctaLabel: "Browse Collection",
+    // ctaLabel: "Browse Collection",
   },
 ];
 
@@ -35,11 +35,11 @@ export default function Categories() {
   return (
     <section
       id="categories"
-      className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto"
+      className="py-1 sm:py-2 px-4 sm:px-6 max-w-7xl mx-auto"
       aria-labelledby="categories-heading"
     >
       {/* Section header */}
-      <div className="text-center mb-12 sm:mb-16">
+      {/* <div className="text-center mb-10 sm:mb-16">
         <p className="font-mono text-brand-gold text-xs tracking-[0.3em] uppercase mb-3">
           What Are You Looking For?
         </p>
@@ -49,7 +49,7 @@ export default function Categories() {
         >
           Shop by <span className="text-brand-red">Style</span>
         </h2>
-      </div>
+      </div> */}
 
       {/* Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
@@ -99,13 +99,13 @@ export default function Categories() {
               </p>
 
               {/* CTA pill */}
-              <span className="inline-flex items-center gap-2 bg-brand-dark/80 border border-brand-border text-brand-cream text-sm font-body font-semibold px-5 py-2.5 rounded-full group-hover:bg-brand-red group-hover:border-brand-red transition-all duration-300">
+              {/* <span className="inline-flex items-center gap-2 bg-brand-dark/80 border border-brand-border text-brand-cream text-sm font-body font-semibold px-5 py-2.5 rounded-full group-hover:bg-brand-red group-hover:border-brand-red transition-all duration-300">
                 {cat.ctaLabel}
                 <ArrowUpRight
                   size={15}
                   className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                 />
-              </span>
+              </span> */}
             </div>
           </Link>
         ))}
