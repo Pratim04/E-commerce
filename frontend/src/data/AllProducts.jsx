@@ -49,7 +49,7 @@ export default function AllProducts() {
     <div
       style={{
         display: "flex", gap: 8, marginBottom: 16,
-        borderBottom: "1px solid #2A2820", paddingBottom: 16,
+        borderBottom: "1px solid #6C6D6E", paddingBottom: 16,
       }}
     >
       {productTypes.map(type => (
@@ -59,11 +59,11 @@ export default function AllProducts() {
           style={{
             padding: "8px 18px", borderRadius: 4, border: "1px solid",
             fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
-            fontFamily: "monospace", textTransform: "uppercase", letterSpacing: "0.08em",
+            fontFamily: "'Alegreya SC', serif", textTransform: "uppercase", letterSpacing: "0.08em",
             transition: "all 0.15s",
             background:  selectedType === type ? "#C0202A" : "transparent",
-            borderColor: selectedType === type ? "#C0202A" : "#2A2820",
-            color:       selectedType === type ? "#fff" : "#9A9070",
+            borderColor: selectedType === type ? "#C0202A" : "#6C6D6E",
+            color:       selectedType === type ? "#fff" : "#6C6D6E",
           }}
         >
           {type}
@@ -74,18 +74,18 @@ export default function AllProducts() {
 
   // ── Render ────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
 
       {/* Page Header */}
-      <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, color: "#C9A84C", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             The Full Range · Customized & Everyday
           </p>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#F0EBE0" }}>
+          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
             All Products
           </h1>
-          <p style={{ fontSize: 14, color: "#6B6550", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
             Browse our complete collection — brand-crafted exclusives and everyday essentials, all in one place.
           </p>
         </div>
@@ -115,11 +115,11 @@ export default function AllProducts() {
 
         {/* Product Grid — same ProductCard component, combined data */}
         {filteredProducts.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "80px 20px", color: "#4A4535" }}>
+          <div style={{ textAlign: "center", padding: "80px 20px", color: "#6C6D6E" }}>
             <p style={{ fontSize: 16, margin: "0 0 12px" }}>No products match your filters.</p>
             <button
               onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); }}
-              style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}
+              style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}
             >
               Clear all filters
             </button>

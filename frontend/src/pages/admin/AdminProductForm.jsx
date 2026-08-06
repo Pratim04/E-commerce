@@ -169,7 +169,7 @@ export default function AdminProductForm() {
 
   if (fetching) {
     return (
-      <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#6B6550", fontFamily: "monospace", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", display: "flex", alignItems: "center", justifyContent: "center" }}>
         Loading product...
       </div>
     );
@@ -180,18 +180,18 @@ export default function AdminProductForm() {
     : 0;
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
 
       {/* Header */}
-      <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
         <div style={{ maxWidth: 800, margin: "0 auto" }}>
           <button
             onClick={() => navigate("/admin/products")}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
           >
             <ChevronLeft size={14} /> Back to Products
           </button>
-          <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             Admin · {isEdit ? "Edit Product" : "Add Product"}
           </p>
           <h1 style={{ fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
@@ -253,7 +253,7 @@ export default function AdminProductForm() {
                 </Field>
               </div>
               {discount > 0 && (
-                <p style={{ fontSize: 12, color: "#2ECC71", fontFamily: "monospace", marginTop: 4 }}>
+                <p style={{ fontSize: 12, color: "#2ECC71", fontFamily: "'Alegreya SC', serif", marginTop: 4 }}>
                   ✓ {discount}% discount will show on product card
                 </p>
               )}
@@ -274,10 +274,10 @@ export default function AdminProductForm() {
                         onClick={() => update("inStock", val)}
                         style={{
                           flex: 1, padding: "10px 0", borderRadius: 4, border: "1px solid",
-                          fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "monospace",
+                          fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
                           background: form.inStock === val ? (val ? "#0A2A0A" : "#2A0A0A") : "transparent",
-                          borderColor: form.inStock === val ? (val ? "#2ECC71" : "#C0202A") : "#2A2820",
-                          color: form.inStock === val ? (val ? "#2ECC71" : "#C0202A") : "#6B6550",
+                          borderColor: form.inStock === val ? (val ? "#2ECC71" : "#C0202A") : "#6C6D6E",
+                          color: form.inStock === val ? (val ? "#2ECC71" : "#C0202A") : "#6C6D6E",
                         }}
                       >
                         {val ? "In Stock" : "Out of Stock"}
@@ -298,10 +298,10 @@ export default function AdminProductForm() {
                     onClick={() => toggleSize(size)}
                     style={{
                       width: 48, height: 48, borderRadius: 4, border: "1px solid",
-                      fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "monospace",
+                      fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
                       background: form.sizes.includes(size) ? "#C0202A" : "transparent",
-                      borderColor: form.sizes.includes(size) ? "#C0202A" : "#2A2820",
-                      color: form.sizes.includes(size) ? "#fff" : "#6B6550",
+                      borderColor: form.sizes.includes(size) ? "#C0202A" : "#6C6D6E",
+                      color: form.sizes.includes(size) ? "#fff" : "#6C6D6E",
                     }}
                   >
                     {size}
@@ -316,7 +316,7 @@ export default function AdminProductForm() {
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   {form.colors.map((c, i) => (
                     <div key={i} style={{ position: "relative" }}>
-                      <div style={{ width: 36, height: 36, borderRadius: "50%", background: c, border: "2px solid #2A2820" }} />
+                      <div style={{ width: 36, height: 36, borderRadius: "50%", background: c, border: "2px solid #6C6D6E" }} />
                       <button
                         type="button"
                         onClick={() => removeColor(c)}
@@ -332,7 +332,7 @@ export default function AdminProductForm() {
                   <button
                     type="button"
                     onClick={addColor}
-                    style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", border: "1px solid #2A2820", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C9A84C", cursor: "pointer", fontFamily: "monospace" }}
+                    style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", border: "1px solid #6C6D6E", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#FCFFFC", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
                   >
                     <Plus size={13} /> Add Color
                   </button>
@@ -351,7 +351,7 @@ export default function AdminProductForm() {
                       <img
                         src={img}
                         alt={`Product ${i + 1}`}
-                        style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6, border: "1px solid #2A2820" }}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6, border: "1px solid #6C6D6E" }}
                       />
                       <button
                         type="button"
@@ -361,7 +361,7 @@ export default function AdminProductForm() {
                         <X size={11} stroke="#fff" />
                       </button>
                       {i === 0 && (
-                        <span style={{ position: "absolute", bottom: 4, left: 4, fontSize: 9, background: "#C9A84C", color: "#111", padding: "1px 5px", borderRadius: 3, fontFamily: "monospace", fontWeight: 700 }}>
+                        <span style={{ position: "absolute", bottom: 4, left: 4, fontSize: 9, background: "#500006", color: "#FCFFFC", padding: "1px 5px", borderRadius: 3, fontFamily: "'Alegreya SC', serif", fontWeight: 700 }}>
                           MAIN
                         </span>
                       )}
@@ -385,20 +385,20 @@ export default function AdminProductForm() {
                 disabled={uploading}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                  width: "100%", padding: "20px", border: "2px dashed #2A2820", borderRadius: 6,
+                  width: "100%", padding: "20px", border: "2px dashed #6C6D6E", borderRadius: 6,
                   background: "transparent", cursor: uploading ? "not-allowed" : "pointer",
-                  color: uploading ? "#4A4535" : "#9A9070", fontSize: 13, fontFamily: "monospace",
+                  color: uploading ? "#6C6D6E" : "#6C6D6E", fontSize: 13, fontFamily: "'Alegreya SC', serif",
                   transition: "border-color 0.2s",
                 }}
-                onMouseEnter={e => !uploading && (e.currentTarget.style.borderColor = "#C9A84C")}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = "#2A2820")}
+                onMouseEnter={e => !uploading && (e.currentTarget.style.borderColor = "#FCFFFC")}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = "#6C6D6E")}
               >
                 {uploading
                   ? <><Loader size={16} style={{ animation: "spin 1s linear infinite" }} /> Uploading...</>
                   : <><Upload size={16} /> Click to upload images (JPG, PNG, WebP)</>
                 }
               </button>
-              <p style={{ fontSize: 11, color: "#4A4535", fontFamily: "monospace", marginTop: 6 }}>
+              <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", marginTop: 6 }}>
                 You can select multiple images at once. First image will be the main product image.
               </p>
 
@@ -420,10 +420,10 @@ export default function AdminProductForm() {
                     onClick={() => update("badge", b)}
                     style={{
                       padding: "7px 16px", borderRadius: 4, border: "1px solid",
-                      fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "monospace",
-                      background: form.badge === b ? "#C9A84C22" : "transparent",
-                      borderColor: form.badge === b ? "#C9A84C" : "#2A2820",
-                      color: form.badge === b ? "#C9A84C" : "#6B6550",
+                      fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
+                      background: form.badge === b ? "#6C6D6E22" : "transparent",
+                      borderColor: form.badge === b ? "#FCFFFC" : "#6C6D6E",
+                      color: form.badge === b ? "#FCFFFC" : "#6C6D6E",
                     }}
                   >
                     {b === "" ? "None" : b}
@@ -435,18 +435,18 @@ export default function AdminProductForm() {
           </div>
 
           {/* Submit */}
-          <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid #2A2820", display: "flex", gap: 12, justifyContent: "flex-end" }}>
+          <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid #6C6D6E", display: "flex", gap: 12, justifyContent: "flex-end" }}>
             <button
               type="button"
               onClick={() => navigate("/admin/products")}
-              style={{ padding: "12px 24px", borderRadius: 4, border: "1px solid #2A2820", background: "transparent", color: "#6B6550", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "monospace" }}
+              style={{ padding: "12px 24px", borderRadius: 4, border: "1px solid #6C6D6E", background: "transparent", color: "#6C6D6E", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || uploading}
-              style={{ padding: "12px 32px", borderRadius: 4, border: "none", background: loading ? "#6B6550" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontFamily: "monospace" }}
+              style={{ padding: "12px 32px", borderRadius: 4, border: "none", background: loading ? "#6C6D6E" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontFamily: "'Alegreya SC', serif" }}
             >
               {loading ? "Saving..." : isEdit ? "Save Changes" : "Add Product"}
             </button>
@@ -460,9 +460,9 @@ export default function AdminProductForm() {
 
 function Section({ title, children }) {
   return (
-    <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
-      <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210" }}>
-        <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
+    <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, overflow: "hidden" }}>
+      <div style={{ padding: "14px 20px", borderBottom: "1px solid #6C6D6E", background: "#141210" }}>
+        <p style={{ fontSize: 11, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
           {title}
         </p>
       </div>
@@ -476,7 +476,7 @@ function Section({ title, children }) {
 function Field({ label, children }) {
   return (
     <div>
-      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>
+      <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>
         {label}
       </label>
       {children}
@@ -485,7 +485,7 @@ function Field({ label, children }) {
 }
 
 const inputStyle = {
-  width: "100%", background: "#181713", border: "1px solid #2A2820",
-  borderRadius: 4, padding: "10px 12px", fontSize: 13, color: "#F0EBE0",
-  outline: "none", boxSizing: "border-box", fontFamily: "sans-serif",
+  width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E",
+  borderRadius: 4, padding: "10px 12px", fontSize: 13, color: "#FCFFFC",
+  outline: "none", boxSizing: "border-box", fontFamily: "'Alegreya SC', serif",
 };

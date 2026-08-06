@@ -2,7 +2,7 @@ import React from 'react';
 
 const ACCENT_MAP = {
   kurta:  '#C0202A',
-  shirt:  '#C9A84C',
+  shirt:  '#FCFFFC',
   jacket: '#5B8C5A',
   set:    '#C0202A',
 };

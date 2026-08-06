@@ -21,12 +21,12 @@ const EMPTY_FORM = {
 };
 
 const inputStyle = {
-  width: "100%", background: "#111008", border: "1px solid #2A2820", borderRadius: 4,
-  padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", boxSizing: "border-box",
-  fontFamily: "monospace",
+  width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
+  padding: "10px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
+  fontFamily: "'Alegreya SC', serif",
 };
 
-const labelStyle = { fontSize: 11, color: "#6B6550", fontFamily: "monospace", marginBottom: 6, display: "block", letterSpacing: "0.05em" };
+const labelStyle = { fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", marginBottom: 6, display: "block", letterSpacing: "0.05em" };
 
 export default function AdminCoupons() {
   const navigate = useNavigate();
@@ -137,20 +137,20 @@ export default function AdminCoupons() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
 
       {/* Header */}
-      <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <button
             onClick={() => navigate("/admin")}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
           >
             <ChevronLeft size={14} /> Back to Admin
           </button>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
             <div>
-              <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+              <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
                 Admin · Coupon Management
               </p>
               <h1 style={{ fontSize: "clamp(24px, 4vw, 38px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
@@ -159,7 +159,7 @@ export default function AdminCoupons() {
             </div>
             <button
               onClick={() => setShowForm(true)}
-              style={{ display: "flex", alignItems: "center", gap: 8, background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "monospace" }}
+              style={{ display: "flex", alignItems: "center", gap: 8, background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
             >
               <Plus size={16} /> Add Coupon
             </button>
@@ -171,11 +171,11 @@ export default function AdminCoupons() {
 
         {/* Create form */}
         {showForm && (
-          <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, padding: 24, marginBottom: 24, position: "relative" }}>
-            <button onClick={resetForm} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", cursor: "pointer", color: "#6B6550" }}>
+          <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: 24, marginBottom: 24, position: "relative" }}>
+            <button onClick={resetForm} style={{ position: "absolute", top: 16, right: 16, background: "none", border: "none", cursor: "pointer", color: "#6C6D6E" }}>
               <X size={18} />
             </button>
-            <h2 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 20px", color: "#C9A84C" }}>New Coupon</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 20px", color: "#FCFFFC" }}>New Coupon</h2>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
               <div>
@@ -231,7 +231,7 @@ export default function AdminCoupons() {
 
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 20, cursor: "pointer" }}>
               <input type="checkbox" checked={form.isWelcomeCoupon} onChange={e => handleChange("isWelcomeCoupon", e.target.checked)} />
-              <span style={{ fontSize: 12, color: "#C9A84C", fontFamily: "monospace" }}>
+              <span style={{ fontSize: 12, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
                 Use as the "Welcome" popup coupon shown to new visitors
               </span>
             </label>
@@ -246,13 +246,13 @@ export default function AdminCoupons() {
               <button
                 onClick={handleCreate}
                 disabled={saving}
-                style={{ background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "monospace", opacity: saving ? 0.6 : 1 }}
+                style={{ background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif", opacity: saving ? 0.6 : 1 }}
               >
                 {saving ? "Saving..." : "Create Coupon"}
               </button>
               <button
                 onClick={resetForm}
-                style={{ background: "none", color: "#6B6550", border: "1px solid #2A2820", borderRadius: 4, padding: "10px 24px", fontSize: 13, cursor: "pointer", fontFamily: "monospace" }}
+                style={{ background: "none", color: "#6C6D6E", border: "1px solid #6C6D6E", borderRadius: 4, padding: "10px 24px", fontSize: 13, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
               >
                 Cancel
               </button>
@@ -267,39 +267,39 @@ export default function AdminCoupons() {
         )}
 
         {loading ? (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#6B6550", fontFamily: "monospace" }}>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
             Loading coupons...
           </div>
         ) : coupons.length === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 0" }}>
-            <p style={{ color: "#4A4535", fontSize: 15 }}>No coupons yet. Create your first one above.</p>
+            <p style={{ color: "#6C6D6E", fontSize: 15 }}>No coupons yet. Create your first one above.</p>
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {coupons.map(coupon => (
               <div
                 key={coupon._id}
-                style={{ background: "#1A1910", border: coupon.isWelcomeCoupon ? "1px solid #C9A84C66" : "1px solid #2A2820", borderRadius: 8, padding: "16px 20px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}
+                style={{ background: "#1D1D1D", border: coupon.isWelcomeCoupon ? "1px solid #6C6D6E66" : "1px solid #6C6D6E", borderRadius: 8, padding: "16px 20px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}
               >
                 {/* Icon */}
                 <div style={{ width: 44, height: 44, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  {coupon.isWelcomeCoupon ? <Gift size={18} stroke="#C9A84C" /> : <Tag size={18} stroke="#C0202A" />}
+                  {coupon.isWelcomeCoupon ? <Gift size={18} stroke="#FCFFFC" /> : <Tag size={18} stroke="#C0202A" />}
                 </div>
 
                 {/* Info */}
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <p style={{ fontSize: 14, fontWeight: 700, color: "#F0EBE0", margin: 0, fontFamily: "monospace", letterSpacing: "0.04em" }}>
+                    <p style={{ fontSize: 14, fontWeight: 700, color: "#FCFFFC", margin: 0, fontFamily: "'Alegreya SC', serif", letterSpacing: "0.04em" }}>
                       {coupon.code}
                     </p>
                     {coupon.isWelcomeCoupon && (
-                      <span style={{ fontSize: 10, padding: "2px 8px", borderRadius: 3, background: "#C9A84C22", color: "#C9A84C", fontFamily: "monospace", border: "1px solid #C9A84C44" }}>
+                      <span style={{ fontSize: 10, padding: "2px 8px", borderRadius: 3, background: "#6C6D6E22", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", border: "1px solid #6C6D6E44" }}>
                         WELCOME POPUP
                       </span>
                     )}
                   </div>
-                  <p style={{ fontSize: 12, color: "#6B6550", margin: "3px 0 0" }}>{coupon.name}</p>
-                  <p style={{ fontSize: 11, color: "#4A4535", margin: "3px 0 0", fontFamily: "monospace" }}>
+                  <p style={{ fontSize: 12, color: "#6C6D6E", margin: "3px 0 0" }}>{coupon.name}</p>
+                  <p style={{ fontSize: 11, color: "#6C6D6E", margin: "3px 0 0", fontFamily: "'Alegreya SC', serif" }}>
                     {coupon.discountType === "percentage" ? `${coupon.discountValue}% off` : `₹${coupon.discountValue} off`}
                     {coupon.minOrderValue > 0 && ` · Min ₹${coupon.minOrderValue}`}
                     {coupon.usageLimit > 0 && ` · ${coupon.usedCount}/${coupon.usageLimit} used`}
@@ -311,7 +311,7 @@ export default function AdminCoupons() {
                 <button
                   onClick={() => handleSetWelcome(coupon)}
                   disabled={toggling === coupon._id}
-                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "1px solid #2A2820", borderRadius: 4, padding: "7px 12px", cursor: "pointer", fontSize: 11, fontFamily: "monospace", color: coupon.isWelcomeCoupon ? "#C9A84C" : "#6B6550" }}
+                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "1px solid #6C6D6E", borderRadius: 4, padding: "7px 12px", cursor: "pointer", fontSize: 11, fontFamily: "'Alegreya SC', serif", color: coupon.isWelcomeCoupon ? "#FCFFFC" : "#6C6D6E" }}
                 >
                   <Gift size={13} /> {coupon.isWelcomeCoupon ? "Welcome coupon" : "Make welcome"}
                 </button>
@@ -320,7 +320,7 @@ export default function AdminCoupons() {
                 <button
                   onClick={() => handleToggleActive(coupon)}
                   disabled={toggling === coupon._id}
-                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontFamily: "monospace", color: coupon.isActive ? "#2ECC71" : "#C0202A" }}
+                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontFamily: "'Alegreya SC', serif", color: coupon.isActive ? "#2ECC71" : "#C0202A" }}
                 >
                   {coupon.isActive
                     ? <><ToggleRight size={20} stroke="#2ECC71" /> Active</>
@@ -332,7 +332,7 @@ export default function AdminCoupons() {
                 <button
                   onClick={() => handleDelete(coupon._id)}
                   disabled={deleting === coupon._id}
-                  style={{ display: "flex", alignItems: "center", gap: 6, background: "#2A0A0A", border: "1px solid #C0202A33", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C0202A", cursor: "pointer", fontFamily: "monospace" }}
+                  style={{ display: "flex", alignItems: "center", gap: 6, background: "#2A0A0A", border: "1px solid #C0202A33", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C0202A", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
                 >
                   <Trash2 size={13} /> {deleting === coupon._id ? "..." : "Delete"}
                 </button>

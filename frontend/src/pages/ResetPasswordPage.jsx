@@ -53,9 +53,9 @@ export default function ResetPasswordPage() {
     <div
       style={{
         minHeight: "100vh",
-        background: "#181713",
-        color: "#F0EBE0",
-        fontFamily: "sans-serif",
+        background: "#1D1D1D",
+        color: "#FCFFFC",
+        fontFamily: "'Alegreya SC', serif",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -66,28 +66,28 @@ export default function ResetPasswordPage() {
 
         {/* Brand eyebrow */}
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <p style={{ fontSize: 11, color: "#C9A84C", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             Retroriwaaz
           </p>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
             Reset Password
           </h1>
-          <p style={{ fontSize: 13, color: "#6B6550", marginTop: 8, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: "#6C6D6E", marginTop: 8, lineHeight: 1.5 }}>
             Enter your new password below.
           </p>
         </div>
 
         {/* Card */}
-        <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, padding: "28px 24px" }}>
+        <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: "28px 24px" }}>
 
           {/* Success state */}
           {success ? (
             <div style={{ textAlign: "center", padding: "12px 0" }}>
               <div style={{ fontSize: 36, marginBottom: 12 }}>✓</div>
-              <p style={{ fontSize: 15, fontWeight: 700, color: "#F0EBE0", marginBottom: 8 }}>
+              <p style={{ fontSize: 15, fontWeight: 700, color: "#FCFFFC", marginBottom: 8 }}>
                 Password Reset Successful!
               </p>
-              <p style={{ fontSize: 13, color: "#6B6550", lineHeight: 1.6 }}>
+              <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6 }}>
                 Redirecting you to login in 3 seconds...
               </p>
             </div>
@@ -105,27 +105,27 @@ export default function ResetPasswordPage() {
 
                 {/* New Password */}
                 <div>
-                  <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                  <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
                     New Password
                   </label>
                   <div style={{ position: "relative" }}>
-                    <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                    <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                     <input
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={e => { setPassword(e.target.value); setErrors(p => ({ ...p, password: undefined })); }}
                       placeholder="••••••••"
                       style={{
-                        width: "100%", background: "#181713",
-                        border: `1px solid ${errors.password ? "#C0202A" : "#2A2820"}`,
+                        width: "100%", background: "#1D1D1D",
+                        border: `1px solid ${errors.password ? "#C0202A" : "#6C6D6E"}`,
                         borderRadius: 4, padding: "10px 38px 10px 38px",
-                        fontSize: 13, color: "#F0EBE0", outline: "none", boxSizing: "border-box",
+                        fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
                       }}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(s => !s)}
-                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}
+                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}
                     >
                       {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
@@ -135,27 +135,27 @@ export default function ResetPasswordPage() {
 
                 {/* Confirm Password */}
                 <div>
-                  <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                  <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
                     Confirm Password
                   </label>
                   <div style={{ position: "relative" }}>
-                    <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                    <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                     <input
                       type={showConfirm ? "text" : "password"}
                       value={confirmPassword}
                       onChange={e => { setConfirm(e.target.value); setErrors(p => ({ ...p, confirmPassword: undefined })); }}
                       placeholder="••••••••"
                       style={{
-                        width: "100%", background: "#181713",
-                        border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#2A2820"}`,
+                        width: "100%", background: "#1D1D1D",
+                        border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#6C6D6E"}`,
                         borderRadius: 4, padding: "10px 38px 10px 38px",
-                        fontSize: 13, color: "#F0EBE0", outline: "none", boxSizing: "border-box",
+                        fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
                       }}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm(s => !s)}
-                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}
+                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}
                     >
                       {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
@@ -170,7 +170,7 @@ export default function ResetPasswordPage() {
                 type="submit"
                 disabled={loading}
                 style={{
-                  width: "100%", background: loading ? "#6B6550" : "#C0202A",
+                  width: "100%", background: loading ? "#6C6D6E" : "#C0202A",
                   color: "#fff", border: "none", borderRadius: 4,
                   padding: "12px 16px", fontSize: 13, fontWeight: 700,
                   letterSpacing: "0.03em", cursor: loading ? "not-allowed" : "pointer", marginTop: 22,
@@ -185,7 +185,7 @@ export default function ResetPasswordPage() {
 
         {/* Back to login */}
         <p style={{ textAlign: "center", fontSize: 12, marginTop: 20 }}>
-          <Link to="/login" style={{ color: "#4A4535" }}>← Back to login</Link>
+          <Link to="/login" style={{ color: "#6C6D6E" }}>← Back to login</Link>
         </p>
 
       </div>

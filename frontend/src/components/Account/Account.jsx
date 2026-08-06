@@ -94,36 +94,36 @@ const Account = () => {
 
   if (pageLoading) {
     return (
-      <div style={{ minHeight: "100vh", background: "#181713", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "#4A4535", fontFamily: "monospace", fontSize: 13 }}>Loading account...</p>
+      <div style={{ minHeight: "100vh", background: "#1D1D1D", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <p style={{ color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", fontSize: 13 }}>Loading account...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ backgroundColor: '#181713', minHeight: '100vh' }}>
+    <div style={{ backgroundColor: '#1D1D1D', minHeight: '100vh' }}>
       {/* Page header */}
       <div
         className="px-4 sm:px-6 pt-16 pb-6"
-        style={{ borderBottom: '1px solid #2A2820', backgroundColor: '#141310' }}
+        style={{ borderBottom: '1px solid #6C6D6E', backgroundColor: '#141310' }}
       >
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-8 h-px" style={{ backgroundColor: '#C0202A' }} />
             <span
               className="text-[10px] tracking-[0.35em] uppercase"
-              style={{ color: '#C0202A', fontFamily: "'Space Mono', monospace" }}
+              style={{ color: '#C0202A', fontFamily: "'Alegreya SC', serif" }}
             >
               Account
             </span>
           </div>
           <h1
-            className="text-3xl sm:text-4xl font-bold text-[#F5F0E8]"
-            style={{ fontFamily: "'Playfair Display', serif" }}
+            className="text-3xl sm:text-4xl font-bold text-[#FCFFFC]"
+            style={{ fontFamily: "'Prata', serif" }}
           >
             My Account
           </h1>
-          <p className="text-sm text-[#6B6760] mt-1 flex items-center gap-2">
+          <p className="text-sm text-[#6C6D6E] mt-1 flex items-center gap-2">
             <UserIcon size={13} /> {user.name}
           </p>
         </div>
@@ -131,7 +131,7 @@ const Account = () => {
 
       {/* Success message */}
       {successMsg && (
-        <div style={{ background: "#0A1A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 20px", margin: "16px auto", maxWidth: "768px", fontSize: 13, color: "#2ECC71", fontFamily: "monospace" }}>
+        <div style={{ background: "#0A1A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 20px", margin: "16px auto", maxWidth: "768px", fontSize: 13, color: "#2ECC71", fontFamily: "'Alegreya SC', serif" }}>
           ✓ {successMsg}
         </div>
       )}

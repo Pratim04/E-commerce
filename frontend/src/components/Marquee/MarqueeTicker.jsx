@@ -36,14 +36,14 @@ export default function MarqueeTicker() {
   return (
     <div
       className="relative overflow-hidden border-t border-b border-brand-border"
-      style={{ background: "#ffffff" }}
+      style={{ background: "#500006" }}
       aria-label="Promotional announcements"
     >
       <div className="flex animate-marquee whitespace-nowrap py-2.5">
         {ticker.map((text, i) => (
           <span
             key={i}
-            className="inline-block mx-6 text-brand-dark font-mono text-xs sm:text-sm font-bold tracking-widest uppercase select-none"
+            className="inline-block mx-6 text-brand-cream font-mono text-xs sm:text-sm font-bold tracking-widest uppercase select-none"
           >
             {text}
           </span>

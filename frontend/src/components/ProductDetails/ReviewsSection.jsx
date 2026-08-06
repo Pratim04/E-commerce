@@ -88,7 +88,7 @@ export default function ReviewsSection({ productId }) {
 
   return (
     <div style={{ maxWidth: 1200, margin: "0 auto", padding: "48px 16px" }}>
-      <h2 style={{ fontSize: 22, fontWeight: 800, color: "#F0EBE0", marginBottom: 24 }}>
+      <h2 style={{ fontSize: 22, fontWeight: 800, color: "#FCFFFC", marginBottom: 24 }}>
         Customer Reviews
       </h2>
 
@@ -97,26 +97,26 @@ export default function ReviewsSection({ productId }) {
         {/* Left: average rating + breakdown */}
         <div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 6 }}>
-            <span style={{ fontSize: 40, fontWeight: 800, color: "#F0EBE0" }}>{average.toFixed(1)}</span>
-            <span style={{ fontSize: 13, color: "#6B6550" }}>out of 5</span>
+            <span style={{ fontSize: 40, fontWeight: 800, color: "#FCFFFC" }}>{average.toFixed(1)}</span>
+            <span style={{ fontSize: 13, color: "#6C6D6E" }}>out of 5</span>
           </div>
           <div style={{ display: "flex", gap: 2, marginBottom: 6 }}>
             {[1, 2, 3, 4, 5].map(i => (
-              <Star key={i} size={16} fill={i <= Math.round(average) ? "#C9A84C" : "none"} stroke={i <= Math.round(average) ? "#C9A84C" : "#3A3528"} />
+              <Star key={i} size={16} fill={i <= Math.round(average) ? "#FCFFFC" : "none"} stroke={i <= Math.round(average) ? "#FCFFFC" : "#6C6D6E"} />
             ))}
           </div>
-          <p style={{ fontSize: 12, color: "#6B6550", marginBottom: 20 }}>
+          <p style={{ fontSize: 12, color: "#6C6D6E", marginBottom: 20 }}>
             Based on {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
           </p>
 
           {counts.map(({ star, count }) => (
             <div key={star} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 11, color: "#9A9070", width: 12, fontFamily: "monospace" }}>{star}</span>
-              <Star size={11} fill="#C9A84C" stroke="#C9A84C" />
-              <div style={{ flex: 1, height: 6, background: "#2A2820", borderRadius: 3, overflow: "hidden" }}>
-                <div style={{ width: `${(count / maxCount) * 100}%`, height: "100%", background: "#C9A84C" }} />
+              <span style={{ fontSize: 11, color: "#6C6D6E", width: 12, fontFamily: "'Alegreya SC', serif" }}>{star}</span>
+              <Star size={11} fill="#FCFFFC" stroke="#FCFFFC" />
+              <div style={{ flex: 1, height: 6, background: "#6C6D6E", borderRadius: 3, overflow: "hidden" }}>
+                <div style={{ width: `${(count / maxCount) * 100}%`, height: "100%", background: "#FCFFFC" }} />
               </div>
-              <span style={{ fontSize: 11, color: "#4A4535", width: 18, textAlign: "right", fontFamily: "monospace" }}>{count}</span>
+              <span style={{ fontSize: 11, color: "#6C6D6E", width: 18, textAlign: "right", fontFamily: "'Alegreya SC', serif" }}>{count}</span>
             </div>
           ))}
         </div>
@@ -127,24 +127,24 @@ export default function ReviewsSection({ productId }) {
             <button
               onClick={() => navigate("/login")}
               style={{
-                padding: "10px 20px", borderRadius: 4, border: "1px solid #C9A84C",
-                background: "transparent", color: "#C9A84C", fontSize: 12, fontWeight: 600,
-                fontFamily: "monospace", letterSpacing: "0.05em", cursor: "pointer", marginBottom: 20,
+                padding: "10px 20px", borderRadius: 4, border: "1px solid #FCFFFC",
+                background: "transparent", color: "#FCFFFC", fontSize: 12, fontWeight: 600,
+                fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", cursor: "pointer", marginBottom: 20,
               }}
             >
               Log In to Write a Review
             </button>
           ) : myReview && !editing ? (
             <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 12, color: "#6B6550", marginBottom: 8 }}>
+              <p style={{ fontSize: 12, color: "#6C6D6E", marginBottom: 8 }}>
                 You've already reviewed this product.
               </p>
               <button
                 onClick={() => setEditing(true)}
                 style={{
-                  padding: "8px 16px", borderRadius: 4, border: "1px solid #2A2820",
-                  background: "#1A1910", color: "#C9A84C", fontSize: 12, fontWeight: 600,
-                  fontFamily: "monospace", cursor: "pointer",
+                  padding: "8px 16px", borderRadius: 4, border: "1px solid #6C6D6E",
+                  background: "#1D1D1D", color: "#FCFFFC", fontSize: 12, fontWeight: 600,
+                  fontFamily: "'Alegreya SC', serif", cursor: "pointer",
                 }}
               >
                 Edit Your Review
@@ -164,9 +164,9 @@ export default function ReviewsSection({ productId }) {
           {/* Review list */}
           <div>
             {loading ? (
-              <p style={{ fontSize: 13, color: "#4A4535" }}>Loading reviews...</p>
+              <p style={{ fontSize: 13, color: "#6C6D6E" }}>Loading reviews...</p>
             ) : reviews.length === 0 ? (
-              <p style={{ fontSize: 13, color: "#4A4535" }}>No reviews yet. Be the first to share your thoughts.</p>
+              <p style={{ fontSize: 13, color: "#6C6D6E" }}>No reviews yet. Be the first to share your thoughts.</p>
             ) : (
               reviews.map(review => (
                 <ReviewCard

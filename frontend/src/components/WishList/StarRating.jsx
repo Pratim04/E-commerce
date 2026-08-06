@@ -8,8 +8,8 @@ export default function StarRating({ rating }) {
         <Star
           key={i}
           size={11}
-          fill={i <= Math.round(rating) ? "#C9A84C" : "none"}
-          stroke={i <= Math.round(rating) ? "#C9A84C" : "#4A4535"}
+          fill={i <= Math.round(rating) ? "#FCFFFC" : "none"}
+          stroke={i <= Math.round(rating) ? "#FCFFFC" : "#6C6D6E"}
         />
       ))}
     </div>

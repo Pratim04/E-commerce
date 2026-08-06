@@ -13,7 +13,7 @@ const categories = [
     href: "/customized",
     image:
       "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80",
-    accent: "#C0392B",
+    accent: "#500006",
     ctaLabel: "Start Customizing",
   },
   {
@@ -26,7 +26,7 @@ const categories = [
     href: "/nonCustomized",
     image:
       "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&q=80",
-    accent: "#C9A84C",
+    accent: "#FCFFFC",
     ctaLabel: "Browse Collection",
   },
 ];

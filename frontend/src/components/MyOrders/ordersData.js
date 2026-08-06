@@ -8,7 +8,7 @@ export const ORDER_STATUSES = [
 ];
 
 export const STATUS_COLORS = {
-  Placed:            { bg: '#C9A84C18', border: '#C9A84C40', text: '#C9A84C' },
+  Placed:            { bg: '#6C6D6E18', border: '#6C6D6E40', text: '#FCFFFC' },
   Confirmed:         { bg: '#5B8C5A18', border: '#5B8C5A40', text: '#5B8C5A' },
   Shipped:           { bg: '#4A7FA518', border: '#4A7FA540', text: '#4A7FA5' },
   'Out for Delivery':{ bg: '#7B5EA718', border: '#7B5EA740', text: '#7B5EA7' },

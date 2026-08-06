@@ -5,11 +5,11 @@
 import React from "react";
 
 const patterns = {
-  kurta:    { bg: "#1C1208", lines: "#C9A84C" },
+  kurta:    { bg: "#1C1208", lines: "#FCFFFC" },
   sherwani: { bg: "#0C1208", lines: "#8B6914" },
   shirt:    { bg: "#08100C", lines: "#C0202A" },
   anarkali: { bg: "#120810", lines: "#9B59B6" },
-  jacket:   { bg: "#0C0C08", lines: "#C9A84C" },
+  jacket:   { bg: "#0C0C08", lines: "#FCFFFC" },
   palazzo:  { bg: "#100C08", lines: "#E67E22" },
   suit:     { bg: "#100810", lines: "#C0202A" },
   coord:    { bg: "#081010", lines: "#2ECC71" },

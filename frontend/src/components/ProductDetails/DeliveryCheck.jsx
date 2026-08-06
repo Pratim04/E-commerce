@@ -39,8 +39,8 @@ export default function DeliveryCheck() {
   };
 
   return (
-    <div style={{ marginBottom: 20, padding: 16, background: "#1A1910", border: "1px solid #2A2820", borderRadius: 6 }}>
-      <p style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+    <div style={{ marginBottom: 20, padding: 16, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6 }}>
+      <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
         <Truck size={13} /> Check Delivery
       </p>
 
@@ -54,16 +54,16 @@ export default function DeliveryCheck() {
           onKeyDown={handleKeyDown}
           placeholder="Enter pincode"
           style={{
-            flex: 1, background: "#181713", border: "1px solid #2A2820", borderRadius: 4,
-            padding: "9px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", fontFamily: "monospace",
+            flex: 1, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
+            padding: "9px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", fontFamily: "'Alegreya SC', serif",
           }}
         />
         <button
           onClick={handleCheck}
           disabled={loading}
           style={{
-            padding: "9px 18px", background: "#C9A84C", color: "#181713", border: "none", borderRadius: 4,
-            fontSize: 12, fontWeight: 700, fontFamily: "monospace", cursor: loading ? "not-allowed" : "pointer",
+            padding: "9px 18px", background: "#500006", color: "#FCFFFC", border: "none", borderRadius: 4,
+            fontSize: 12, fontWeight: 700, fontFamily: "'Alegreya SC', serif", cursor: loading ? "not-allowed" : "pointer",
             display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
           }}
         >
@@ -82,7 +82,7 @@ export default function DeliveryCheck() {
             <p style={{ fontSize: 13, color: "#5B8C5A", fontWeight: 700, margin: 0 }}>
               Delivery by {result.estimatedDeliveryMin} – {result.estimatedDeliveryMax}
             </p>
-            <p style={{ fontSize: 12, color: "#6B6550", margin: "4px 0 0" }}>
+            <p style={{ fontSize: 12, color: "#6C6D6E", margin: "4px 0 0" }}>
               Delivering to {result.city}, {result.state}
             </p>
           </div>

@@ -46,7 +46,7 @@ export default function NotifyMeButton({ productId, compact = false }) {
           color: "#5B8C5A",
           fontSize: compact ? 11 : 13,
           fontWeight: 600,
-          fontFamily: "monospace",
+          fontFamily: "'Alegreya SC', serif",
         }}
       >
         <Check size={compact ? 12 : 16} /> {compact ? "Notified" : "We'll email you!"}
@@ -74,11 +74,11 @@ export default function NotifyMeButton({ productId, compact = false }) {
             minWidth: 0,
             padding: compact ? "6px 8px" : "13px 12px",
             borderRadius: 4,
-            border: "1px solid #2A2820",
-            background: "#0F0E0A",
-            color: "#F0EBE0",
+            border: "1px solid #6C6D6E",
+            background: "#1D1D1D",
+            color: "#FCFFFC",
             fontSize: compact ? 11 : 13,
-            fontFamily: "monospace",
+            fontFamily: "'Alegreya SC', serif",
           }}
         />
         <button
@@ -88,11 +88,11 @@ export default function NotifyMeButton({ productId, compact = false }) {
             padding: compact ? "6px 10px" : "13px 16px",
             borderRadius: 4,
             border: "none",
-            background: "#C9A84C",
-            color: "#181713",
+            background: "#500006",
+            color: "#FCFFFC",
             fontSize: compact ? 11 : 13,
             fontWeight: 700,
-            fontFamily: "monospace",
+            fontFamily: "'Alegreya SC', serif",
             cursor: status === "loading" ? "wait" : "pointer",
             whiteSpace: "nowrap",
           }}
@@ -119,12 +119,12 @@ export default function NotifyMeButton({ productId, compact = false }) {
           gap: compact ? 4 : 8,
           padding: compact ? "6px 10px" : "13px 20px",
           borderRadius: 4,
-          border: "1px solid #C9A84C",
+          border: "1px solid #FCFFFC",
           background: "transparent",
-          color: "#C9A84C",
+          color: "#FCFFFC",
           fontSize: compact ? 11 : 13,
           fontWeight: 700,
-          fontFamily: "monospace",
+          fontFamily: "'Alegreya SC', serif",
           cursor: "pointer",
         }}
       >

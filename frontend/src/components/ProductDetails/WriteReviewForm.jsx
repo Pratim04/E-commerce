@@ -97,9 +97,9 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
       <button
         onClick={() => setOpen(true)}
         style={{
-          padding: "10px 20px", borderRadius: 4, border: "1px solid #C9A84C",
-          background: "transparent", color: "#C9A84C", fontSize: 12, fontWeight: 600,
-          fontFamily: "monospace", letterSpacing: "0.05em", cursor: "pointer",
+          padding: "10px 20px", borderRadius: 4, border: "1px solid #FCFFFC",
+          background: "transparent", color: "#FCFFFC", fontSize: 12, fontWeight: 600,
+          fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", cursor: "pointer",
         }}
       >
         Write a Review
@@ -108,14 +108,14 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
   }
 
   return (
-    <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 6, padding: 20, marginBottom: 24 }}>
+    <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6, padding: 20, marginBottom: 24 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0" }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC" }}>
           {isEditing ? "Edit Your Review" : "Write a Review"}
         </span>
         <button
           onClick={() => (isEditing ? onCancelEdit() : resetForm())}
-          style={{ background: "none", border: "none", color: "#6B6550", cursor: "pointer" }}
+          style={{ background: "none", border: "none", color: "#6C6D6E", cursor: "pointer" }}
         >
           <X size={16} />
         </button>
@@ -123,7 +123,7 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
 
       {/* Star rating selector */}
       <div style={{ marginBottom: 14 }}>
-        <p style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>
+        <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>
           Your Rating
         </p>
         <div style={{ display: "flex", gap: 4 }}>
@@ -137,8 +137,8 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
             >
               <Star
                 size={24}
-                fill={i <= (hoverRating || rating) ? "#C9A84C" : "none"}
-                stroke={i <= (hoverRating || rating) ? "#C9A84C" : "#3A3528"}
+                fill={i <= (hoverRating || rating) ? "#FCFFFC" : "none"}
+                stroke={i <= (hoverRating || rating) ? "#FCFFFC" : "#6C6D6E"}
               />
             </button>
           ))}
@@ -153,8 +153,8 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
           onChange={e => setTitle(e.target.value)}
           placeholder="Review title (optional)"
           style={{
-            width: "100%", background: "#181713", border: "1px solid #2A2820", borderRadius: 4,
-            padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", boxSizing: "border-box",
+            width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
+            padding: "10px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
           }}
         />
       </div>
@@ -167,8 +167,8 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
           placeholder="Share your experience with this product..."
           rows={4}
           style={{
-            width: "100%", background: "#181713", border: "1px solid #2A2820", borderRadius: 4,
-            padding: "10px 12px", fontSize: 13, color: "#F0EBE0", outline: "none", resize: "vertical",
+            width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
+            padding: "10px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", resize: "vertical",
             fontFamily: "inherit", boxSizing: "border-box",
           }}
         />
@@ -179,8 +179,8 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
         <label
           style={{
             display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12,
-            color: uploading ? "#4A4535" : "#9A9070",
-            border: "1px dashed #2A2820", borderRadius: 4, padding: "8px 14px",
+            color: uploading ? "#6C6D6E" : "#6C6D6E",
+            border: "1px dashed #6C6D6E", borderRadius: 4, padding: "8px 14px",
             cursor: uploading ? "not-allowed" : "pointer",
           }}
         >
@@ -224,7 +224,7 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
         style={{
           padding: "10px 20px", borderRadius: 4, border: "none",
           background: submitting ? "#7A1620" : "#C0202A", color: "#fff", fontSize: 12, fontWeight: 700,
-          fontFamily: "monospace", letterSpacing: "0.05em",
+          fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em",
           cursor: submitting || uploading ? "not-allowed" : "pointer",
         }}
       >

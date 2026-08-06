@@ -65,20 +65,20 @@ export default function AdminProducts() {
   );
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
 
       {/* Header */}
-      <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <button
             onClick={() => navigate("/admin")}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
           >
             <ChevronLeft size={14} /> Back to Admin
           </button>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
             <div>
-              <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+              <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
                 Admin · Product Management
               </p>
               <h1 style={{ fontSize: "clamp(24px, 4vw, 38px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
@@ -87,7 +87,7 @@ export default function AdminProducts() {
             </div>
             <button
               onClick={() => navigate("/admin/products/new")}
-              style={{ display: "flex", alignItems: "center", gap: 8, background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "monospace" }}
+              style={{ display: "flex", alignItems: "center", gap: 8, background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
             >
               <Plus size={16} /> Add Product
             </button>
@@ -99,13 +99,13 @@ export default function AdminProducts() {
 
         {/* Search */}
         <div style={{ position: "relative", marginBottom: 24 }}>
-          <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+          <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
           <input
             type="text"
             placeholder="Search products..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={{ width: "100%", background: "#1A1910", border: "1px solid #2A2820", borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none", boxSizing: "border-box" }}
+            style={{ width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box" }}
           />
         </div>
 
@@ -118,12 +118,12 @@ export default function AdminProducts() {
 
         {/* Loading */}
         {loading ? (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#6B6550", fontFamily: "monospace" }}>
+          <div style={{ textAlign: "center", padding: "60px 0", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
             Loading products...
           </div>
         ) : filtered.length === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 0" }}>
-            <p style={{ color: "#4A4535", fontSize: 15, marginBottom: 16 }}>
+            <p style={{ color: "#6C6D6E", fontSize: 15, marginBottom: 16 }}>
               {search ? "No products match your search." : "No products yet."}
             </p>
             {!search && (
@@ -140,14 +140,14 @@ export default function AdminProducts() {
             {filtered.map(product => (
               <div
                 key={product._id}
-                style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, padding: "16px 20px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}
+                style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: "16px 20px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}
               >
                 {/* Image */}
-                <div style={{ width: 56, height: 56, borderRadius: 6, overflow: "hidden", background: "#0F0E0A", flexShrink: 0, border: "1px solid #2A2820" }}>
+                <div style={{ width: 56, height: 56, borderRadius: 6, overflow: "hidden", background: "#1D1D1D", flexShrink: 0, border: "1px solid #6C6D6E" }}>
                   {product.images?.[0] ? (
                     <img src={product.images[0]} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
-                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528", fontSize: 10 }}>
+                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontSize: 10 }}>
                       No img
                     </div>
                   )}
@@ -155,15 +155,15 @@ export default function AdminProducts() {
 
                 {/* Info */}
                 <div style={{ flex: 1, minWidth: 160 }}>
-                  <p style={{ fontSize: 14, fontWeight: 600, color: "#F0EBE0", margin: "0 0 3px" }}>{product.name}</p>
-                  <p style={{ fontSize: 11, color: "#6B6550", margin: 0, fontFamily: "monospace" }}>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: "#FCFFFC", margin: "0 0 3px" }}>{product.name}</p>
+                  <p style={{ fontSize: 11, color: "#6C6D6E", margin: 0, fontFamily: "'Alegreya SC', serif" }}>
                     {product.category} · ₹{product.price?.toLocaleString()} · Stock: {product.stock ?? "—"}
                   </p>
                 </div>
 
                 {/* Badge */}
                 {product.badge && (
-                  <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 3, background: "#C9A84C22", color: "#C9A84C", fontFamily: "monospace", border: "1px solid #C9A84C44" }}>
+                  <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 3, background: "#6C6D6E22", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", border: "1px solid #6C6D6E44" }}>
                     {product.badge}
                   </span>
                 )}
@@ -172,7 +172,7 @@ export default function AdminProducts() {
                 <button
                   onClick={() => handleToggleStock(product)}
                   disabled={toggling === product._id}
-                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontFamily: "monospace", color: product.inStock ? "#2ECC71" : "#C0202A" }}
+                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontFamily: "'Alegreya SC', serif", color: product.inStock ? "#2ECC71" : "#C0202A" }}
                 >
                   {product.inStock
                     ? <><ToggleRight size={20} stroke="#2ECC71" /> In Stock</>
@@ -184,14 +184,14 @@ export default function AdminProducts() {
                 <div style={{ display: "flex", gap: 8 }}>
                   <button
                     onClick={() => navigate(`/admin/products/${product._id}/edit`)}
-                    style={{ display: "flex", alignItems: "center", gap: 6, background: "#1A1910", border: "1px solid #2A2820", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C9A84C", cursor: "pointer", fontFamily: "monospace" }}
+                    style={{ display: "flex", alignItems: "center", gap: 6, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#FCFFFC", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
                   >
                     <Edit2 size={13} /> Edit
                   </button>
                   <button
                     onClick={() => handleDelete(product._id)}
                     disabled={deleting === product._id}
-                    style={{ display: "flex", alignItems: "center", gap: 6, background: "#2A0A0A", border: "1px solid #C0202A33", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C0202A", cursor: "pointer", fontFamily: "monospace" }}
+                    style={{ display: "flex", alignItems: "center", gap: 6, background: "#2A0A0A", border: "1px solid #C0202A33", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C0202A", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
                   >
                     <Trash2 size={13} /> {deleting === product._id ? "..." : "Delete"}
                   </button>

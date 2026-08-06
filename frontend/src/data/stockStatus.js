@@ -6,8 +6,8 @@
 // ─── Status label + color definitions ────────────────────────────────────────
 export const STOCK_LABELS = {
   "in-stock":     { label: "In Stock",      color: "#5B8C5A" },
-  "low-stock":    { label: "Low Stock",     color: "#C9A84C" },
-  "out-of-stock": { label: "Out of Stock",  color: "#C0392B" },
+  "low-stock":    { label: "Low Stock",     color: "#FCFFFC" },
+  "out-of-stock": { label: "Out of Stock",  color: "#500006" },
   "pre-order":    { label: "Pre-Order",     color: "#4A7FA5" },
 };
 

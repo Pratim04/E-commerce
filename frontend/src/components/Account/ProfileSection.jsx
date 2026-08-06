@@ -27,17 +27,17 @@ const ProfileSection = ({ user, onSave }) => {
   ];
 
   return (
-    <div style={{ backgroundColor: '#1E1C17', border: '1px solid #2A2820' }}>
+    <div style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
       {/* Section header */}
       <div
         className="flex items-center justify-between px-5 py-4"
-        style={{ borderBottom: '1px solid #2A2820' }}
+        style={{ borderBottom: '1px solid #6C6D6E' }}
       >
         <div className="flex items-center gap-2">
           <User size={15} style={{ color: '#C0202A' }} />
           <span
             className="text-[10px] tracking-[0.25em] uppercase"
-            style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}
+            style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
           >
             Profile Information
           </span>
@@ -46,7 +46,7 @@ const ProfileSection = ({ user, onSave }) => {
           <button
             onClick={() => setEditing(true)}
             className="flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80"
-            style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}
+            style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
           >
             <Edit2 size={12} /> Edit
           </button>
@@ -55,14 +55,14 @@ const ProfileSection = ({ user, onSave }) => {
             <button
               onClick={handleSave}
               className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{ color: '#5B8C5A', fontFamily: "'Space Mono', monospace" }}
+              style={{ color: '#5B8C5A', fontFamily: "'Alegreya SC', serif" }}
             >
               <Check size={13} /> Save
             </button>
             <button
               onClick={handleCancel}
               className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}
+              style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}
             >
               <X size={13} /> Cancel
             </button>
@@ -78,7 +78,7 @@ const ProfileSection = ({ user, onSave }) => {
             <div key={key} className="flex flex-col gap-1.5">
               <label
                 className="text-[10px] tracking-[0.2em] uppercase"
-                style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}
+                style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}
               >
                 {label}
               </label>
@@ -89,18 +89,18 @@ const ProfileSection = ({ user, onSave }) => {
                   onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                   className="w-full px-3 py-2.5 text-sm outline-none transition-colors"
                   style={{
-                    backgroundColor: '#181713',
-                    border: '1px solid #3A3830',
-                    color: '#F5F0E8',
-                    fontFamily: "'Inter', sans-serif",
+                    backgroundColor: '#1D1D1D',
+                    border: '1px solid #6C6D6E',
+                    color: '#FCFFFC',
+                    fontFamily: "'Alegreya SC', serif",
                   }}
-                  onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-                  onBlur={e => (e.target.style.borderColor = '#3A3830')}
+                  onFocus={e => (e.target.style.borderColor = '#FCFFFC')}
+                  onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
                 />
               ) : (
                 <div className="flex items-center gap-2">
-                  <Icon size={14} style={{ color: '#6B6760' }} />
-                  <span className="text-sm" style={{ color: '#F5F0E8' }}>{user[key] || "—"}</span>
+                  <Icon size={14} style={{ color: '#6C6D6E' }} />
+                  <span className="text-sm" style={{ color: '#FCFFFC' }}>{user[key] || "—"}</span>
                 </div>
               )}
             </div>
@@ -108,7 +108,7 @@ const ProfileSection = ({ user, onSave }) => {
         })}
 
         {user.joined && (
-          <p className="text-[10px] mt-1" style={{ color: '#3A3830', fontFamily: "'Space Mono', monospace" }}>
+          <p className="text-[10px] mt-1" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
             Member since {user.joined}
           </p>
         )}

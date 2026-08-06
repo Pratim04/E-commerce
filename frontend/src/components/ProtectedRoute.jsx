@@ -13,7 +13,7 @@ export default function ProtectedRoute({ children }) {
 
     if (loading) {
         return (
-            <div style={{ minHeight: "100vh", background: "#181713", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B6550", fontFamily: "monospace" }}>
+            <div style={{ minHeight: "100vh", background: "#1D1D1D", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
                 Checking access...
             </div>
         );

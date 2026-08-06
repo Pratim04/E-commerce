@@ -5,19 +5,18 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          dark: "#181713",
-          red: "#C0392B",
-          gold: "#C9A84C",
-          cream: "#F5F0E8",
-          muted: "#2E2B25",
-          border: "#3A3630",
+          dark: "#1D1D1D",
+          red: "#500006",
+          gold: "#FCFFFC",
+          cream: "#FCFFFC",
+          muted: "#6C6D6E",
+          border: "#6C6D6E",
         },
       },
       fontFamily: {
-        display: ["'Cormorant Garamond'", "serif"],
-        body: ["'Inter'", "sans-serif"],
-        mono: ["'Space Mono'", "monospace"],
-        cormorant: ["'Cormorant Garamond'", "serif"],
+        display: ["'Prata'", "serif"],
+        body: ["'Alegreya SC'", "serif"],
+        mono: ["'Alegreya SC'", "serif"],
       },
       animation: {
         marquee: "marquee 30s linear infinite",

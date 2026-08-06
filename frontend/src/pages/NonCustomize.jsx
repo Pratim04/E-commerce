@@ -45,16 +45,16 @@ export default function ReadyToWear() {
     });
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
-      <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
+      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, color: "#C9A84C", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             Ready to Wear · Everyday Essentials
           </p>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#F0EBE0" }}>
+          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
             Daily Collection
           </h1>
-          <p style={{ fontSize: 14, color: "#6B6550", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
             Everyday staples built for comfort and style — quality fabrics, clean cuts, ready to wear.
           </p>
         </div>
@@ -68,7 +68,7 @@ export default function ReadyToWear() {
         )}
 
         {loading ? (
-          <div style={{ textAlign: "center", padding: "80px 0", color: "#6B6550", fontFamily: "monospace" }}>
+          <div style={{ textAlign: "center", padding: "80px 0", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
             Loading products...
           </div>
         ) : (
@@ -92,9 +92,9 @@ export default function ReadyToWear() {
             />
 
             {filteredProducts.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "80px 20px", color: "#4A4535" }}>
+              <div style={{ textAlign: "center", padding: "80px 20px", color: "#6C6D6E" }}>
                 <p style={{ fontSize: 16, margin: "0 0 12px" }}>No items match your filters.</p>
-                <button onClick={() => { setSelectedCategory("All"); handleClearAll(); }} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+                <button onClick={() => { setSelectedCategory("All"); handleClearAll(); }} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
                   Clear all filters
                 </button>
               </div>

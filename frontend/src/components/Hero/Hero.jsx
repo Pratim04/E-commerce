@@ -60,74 +60,75 @@ export default function Hero() {
 
   return (
     <section
-      className="relative w-full overflow-hidden"
-      style={{ minHeight: "92vh" }}
-      aria-label="Hero banner"
+      className="relative w-full h-[82vh] md:h-screen overflow-hidden"
     >
-      {/* Background image */}
-      <div className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}>
-        <picture>
-          <source media="(max-width: 767px)" srcSet={slide.MobileBg} />
-          <img
-            src={slide.DesktopBg}
-            alt=""
-            className="w-full h-full object-cover object-top"
-            aria-hidden="true"
-          />
-        </picture>
+      <div className="absolute inset-0">
+        {/* Background image */}
+        <div className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}>
+          <picture className="block w-full h-full">
+            <source media="(max-width: 767px)" srcSet={slide.MobileBg} />
+            <img
+              src={slide.DesktopBg}
+              alt=""
+              className="w-full h-full object-cover object-center"
+              aria-hidden="true"
+            />
+          </picture>
 
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/30"></div>
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 flex flex-col justify-end h-full min-h-screen pb-20 px-6 sm:px-12 max-w-7xl mx-auto">
-        <div
-          className={`transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
-        >
-          {/* Eyebrow */}
-          {/* <p className="font-mono text-brand-gold text-xs sm:text-sm tracking-[0.25em] uppercase mb-4">
-            Retroriwaaz
-          </p> */}
-
-          {/* Headline */}
-          <h1
-            className="font-display font-black text-brand-cream leading-none mb-4"
-            style={{ fontSize: "clamp(2.5rem, 8vw, 7rem)" }}
-          >
-            {slide.tagline.split(" ").map((word, i) => (
-              <span key={i} className={i % 2 === 1 ? "text-brand-red" : ""}>
-                {word}{" "}
-              </span>
-            ))}
-          </h1>
-
-          {/* Sub */}
-          <p className="font-body text-brand-cream/70 text-base sm:text-lg max-w-lg mb-8">
-            {slide.sub}
-          </p>
-
-          {/* CTA */}
-          <a
-            href={slide.href}
-            className="inline-flex items-center gap-3 bg-brand-red hover:bg-red-700 text-white font-body font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all duration-300 hover:gap-5 group focus:outline-none focus:ring-2 focus:ring-brand-gold"
-          >
-            {slide.cta}
-            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-          </a>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/30"></div>
         </div>
-      </div>
 
-      {/* Slide indicators */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrent(i)}
-            aria-label={`Slide ${i + 1}`}
-            className={`h-1 rounded-full transition-all duration-300 ${i === current ? "w-8 bg-brand-red" : "w-2 bg-brand-cream/30"
-              }`}
-          />
-        ))}
+        {/* Content — absolutely positioned inside the fixed-height wrapper
+            so it can never stretch the section taller than one screen */}
+        <div className="absolute inset-0 flex flex-col justify-end pb-16 sm:pb-36 px-6 sm:px-12 max-w-7xl mx-auto">
+          <div
+            className={`transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
+          >
+            {/* Eyebrow */}
+            {/* <p className="font-mono text-brand-gold text-xs sm:text-sm tracking-[0.25em] uppercase mb-4">
+              Retroriwaaz
+            </p> */}
+
+            {/* Headline */}
+            <h1
+              className="font-display font-black text-brand-cream leading-none mb-4"
+              style={{ fontSize: "clamp(2.5rem, 8vw, 7rem)" }}
+            >
+              {slide.tagline.split(" ").map((word, i) => (
+                <span key={i} className={i % 2 === 1 ? "text-brand-red" : ""}>
+                  {word}{" "}
+                </span>
+              ))}
+            </h1>
+
+            {/* Sub */}
+            <p className="font-body text-brand-cream/70 text-base sm:text-lg max-w-lg mb-8">
+              {slide.sub}
+            </p>
+
+            {/* CTA */}
+            {/* <a
+              href={slide.href}
+              className="inline-flex items-center gap-3 bg-brand-red hover:bg-red-700 text-white font-body font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all duration-300 hover:gap-5 group focus:outline-none focus:ring-2 focus:ring-brand-gold"
+            >
+              {slide.cta}
+              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </a> */}
+          </div>
+        </div>
+
+        {/* Slide indicators */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              aria-label={`Slide ${i + 1}`}
+              className={`h-1 rounded-full transition-all duration-300 ${i === current ? "w-8 bg-brand-red" : "w-2 bg-brand-cream/30"
+                }`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

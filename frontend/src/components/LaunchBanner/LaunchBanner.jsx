@@ -8,13 +8,13 @@ export default function LaunchBanner() {
     return (
         <div
             style={{
-                background: "#C9A84C",
-                color: "#181713",
+                background: "#500006",
+                color: "#FCFFFC",
                 textAlign: "center",
                 padding: "8px 12px",
                 fontSize: 12,
                 fontWeight: 700,
-                fontFamily: "monospace",
+                fontFamily: "'Alegreya SC', serif",
                 letterSpacing: "0.04em",
             }}
         >

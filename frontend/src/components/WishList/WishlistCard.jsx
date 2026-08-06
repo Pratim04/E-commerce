@@ -17,8 +17,8 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
   return (
     <div
       style={{
-        background: "#1A1910",
-        border: "1px solid #2A2820",
+        background: "#1D1D1D",
+        border: "1px solid #6C6D6E",
         borderRadius: 6,
         overflow: "hidden",
         display: "flex",
@@ -26,15 +26,15 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
         position: "relative",
         transition: "border-color 0.2s",
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.borderColor = "#C9A84C55")}
-      onMouseLeave={(e) => (e.currentTarget.style.borderColor = "#2A2820")}
+      onMouseEnter={(e) => (e.currentTarget.style.borderColor = "#6C6D6E55")}
+      onMouseLeave={(e) => (e.currentTarget.style.borderColor = "#6C6D6E")}
     >
       {/* Remove button */}
       <button
         onClick={() => onRemove(product.id)}
         style={{
           position: "absolute", top: 8, right: 8, zIndex: 2,
-          background: "#0F0E0Acc", border: "1px solid #2A2820",
+          background: "#0F0E0Acc", border: "1px solid #6C6D6E",
           borderRadius: "50%", width: 28, height: 28,
           display: "flex", alignItems: "center", justifyContent: "center",
           cursor: "pointer",
@@ -46,7 +46,7 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
       {/* Image */}
       <div
         onClick={() => navigate(`/product/${product.id}`)}
-        style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
+        style={{ position: "relative", aspectRatio: "5/6", background: "#1D1D1D" }}>
         {product.images?.[0] ? (
           <img
             src={product.images[0]}
@@ -54,7 +54,7 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
         ) : (
-          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528", fontSize: 11, fontFamily: "monospace" }}>
+          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontSize: 11, fontFamily: "'Alegreya SC', serif" }}>
             No image
           </div>
         )}
@@ -69,7 +69,7 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
           position: "absolute", bottom: 8, right: 8,
           background: "#C0202A", color: "#fff",
           fontSize: 10, fontWeight: 700, padding: "2px 6px",
-          borderRadius: 3, fontFamily: "monospace",
+          borderRadius: 3, fontFamily: "'Alegreya SC', serif",
         }}>
           -{discount}%
         </div>
@@ -85,12 +85,12 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
 
         {/* Category + Name */}
         <div>
-          <p style={{ fontSize: 10, color: "#6B6550", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "monospace", margin: 0 }}>
+          <p style={{ fontSize: 10, color: "#6C6D6E", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "'Alegreya SC', serif", margin: 0 }}>
             {product.category}
           </p>
           <p
             onClick={() => navigate(`/product/${product.id}`)}
-            style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0", margin: "3px 0 0", lineHeight: 1.3 }}>
+            style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC", margin: "3px 0 0", lineHeight: 1.3 }}>
             {product.name}
           </p>
         </div>
@@ -98,25 +98,25 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
         {/* Rating */}
         <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
           <StarRating rating={product.rating} />
-          <span style={{ fontSize: 10, color: "#6B6550" }}>({product.reviews})</span>
+          <span style={{ fontSize: 10, color: "#6C6D6E" }}>({product.reviews})</span>
         </div>
 
         {/* Price */}
         <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: "#F0EBE0" }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: "#FCFFFC" }}>
             ₹{product.price.toLocaleString()}
           </span>
-          <span style={{ fontSize: 11, color: "#4A4535", textDecoration: "line-through" }}>
+          <span style={{ fontSize: 11, color: "#6C6D6E", textDecoration: "line-through" }}>
             ₹{product.originalPrice.toLocaleString()}
           </span>
-          <span style={{ fontSize: 11, color: "#2ECC71", fontFamily: "monospace" }}>
+          <span style={{ fontSize: 11, color: "#2ECC71", fontFamily: "'Alegreya SC', serif" }}>
             Save ₹{(product.originalPrice - product.price).toLocaleString()}
           </span>
         </div>
 
         {/* Size selector */}
         <div>
-          <p style={{ fontSize: 10, color: "#6B6550", margin: "0 0 5px", fontFamily: "monospace", letterSpacing: "0.1em" }}>
+          <p style={{ fontSize: 10, color: "#6C6D6E", margin: "0 0 5px", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em" }}>
             SELECT SIZE
           </p>
           <div style={{ display: "flex", gap: 5 }}>
@@ -126,10 +126,10 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
                 onClick={() => setSelectedSize(s)}
                 style={{
                   width: 34, height: 34, borderRadius: 4, border: "1px solid",
-                  borderColor: selectedSize === s ? "#C9A84C" : "#2A2820",
-                  background: selectedSize === s ? "#C9A84C22" : "transparent",
-                  color: selectedSize === s ? "#C9A84C" : "#6B6550",
-                  fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "monospace",
+                  borderColor: selectedSize === s ? "#FCFFFC" : "#6C6D6E",
+                  background: selectedSize === s ? "#6C6D6E22" : "transparent",
+                  color: selectedSize === s ? "#FCFFFC" : "#6C6D6E",
+                  fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
                 }}
               >
                 {s}
@@ -143,7 +143,7 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
           {product.colors.map((c, i) => (
             <div
               key={i}
-              style={{ width: 12, height: 12, borderRadius: "50%", background: c, border: "1.5px solid #2A2820" }}
+              style={{ width: 12, height: 12, borderRadius: "50%", background: c, border: "1.5px solid #6C6D6E" }}
             />
           ))}
         </div>
@@ -162,8 +162,8 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
               ? "#2ECC71"
               : selectedSize
                 ? "#C0202A"
-                : "#2A2820",
-            color: isAddedToCart ? "#111" : selectedSize ? "#fff" : "#4A4535",
+                : "#6C6D6E",
+            color: isAddedToCart ? "#111" : selectedSize ? "#fff" : "#6C6D6E",
           }}
         >
           {isAddedToCart ? (

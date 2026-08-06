@@ -37,17 +37,17 @@ const CouponsSection = () => {
   const generalOnly = available.filter((c) => !claimedCodes.has(c.code));
 
   return (
-    <div style={{ backgroundColor: '#1E1C17', border: '1px solid #2A2820' }}>
+    <div style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
       {/* Section header */}
       <div
         className="flex items-center justify-between px-5 py-4"
-        style={{ borderBottom: '1px solid #2A2820' }}
+        style={{ borderBottom: '1px solid #6C6D6E' }}
       >
         <div className="flex items-center gap-2">
           <Tag size={15} style={{ color: '#C0202A' }} />
           <span
             className="text-[10px] tracking-[0.25em] uppercase"
-            style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}
+            style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
           >
             Coupons
           </span>
@@ -56,9 +56,9 @@ const CouponsSection = () => {
 
       <div className="px-5 py-5">
         {loading ? (
-          <p style={{ fontSize: 13, color: '#6B6550', fontFamily: 'monospace' }}>Loading coupons...</p>
+          <p style={{ fontSize: 13, color: '#6C6D6E', fontFamily: 'monospace' }}>Loading coupons...</p>
         ) : claimed.length === 0 && generalOnly.length === 0 ? (
-          <p style={{ fontSize: 13, color: '#6B6550' }}>
+          <p style={{ fontSize: 13, color: '#6C6D6E' }}>
             No coupons yet. Keep an eye out for the welcome offer or seasonal sales!
           </p>
         ) : (
@@ -69,24 +69,24 @@ const CouponsSection = () => {
                 key={c.code}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  background: '#111008', border: '1px dashed #C9A84C66', borderRadius: 6,
+                  background: '#1D1D1D', border: '1px dashed #6C6D6E66', borderRadius: 6,
                   padding: '12px 16px', opacity: c.isActive && !c.used ? 1 : 0.5,
                 }}
               >
                 <div className="flex items-center gap-3">
-                  <Gift size={16} stroke="#C9A84C" />
+                  <Gift size={16} stroke="#FCFFFC" />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#C9A84C', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: '#FCFFFC', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
                         {c.code}
                       </span>
                       {c.source === 'welcome_popup' && (
-                        <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 3, background: '#C9A84C22', color: '#C9A84C', fontFamily: 'monospace' }}>
+                        <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 3, background: '#6C6D6E22', color: '#FCFFFC', fontFamily: 'monospace' }}>
                           WELCOME OFFER
                         </span>
                       )}
                     </div>
-                    <p style={{ fontSize: 12, color: '#6B6550', margin: '2px 0 0' }}>
+                    <p style={{ fontSize: 12, color: '#6C6D6E', margin: '2px 0 0' }}>
                       {c.name} · {discountLabel(c)}
                       {c.used && ' · Already used'}
                       {!c.isActive && !c.used && ' · No longer available'}
@@ -96,7 +96,7 @@ const CouponsSection = () => {
                 {c.isActive && !c.used && (
                   <button
                     onClick={() => handleCopy(c.code)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: '1px solid #2A2820', borderRadius: 4, padding: '6px 10px', color: '#C9A84C', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: '1px solid #6C6D6E', borderRadius: 4, padding: '6px 10px', color: '#FCFFFC', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}
                   >
                     {copiedCode === c.code ? <Check size={12} /> : <Copy size={12} />}
                     {copiedCode === c.code ? 'Copied' : 'Copy'}
@@ -111,17 +111,17 @@ const CouponsSection = () => {
                 key={c.code}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  background: '#111008', border: '1px solid #2A2820', borderRadius: 6,
+                  background: '#1D1D1D', border: '1px solid #6C6D6E', borderRadius: 6,
                   padding: '12px 16px',
                 }}
               >
                 <div className="flex items-center gap-3">
                   <Tag size={16} stroke="#C0202A" />
                   <div>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: '#F0EBE0', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: '#FCFFFC', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
                       {c.code}
                     </span>
-                    <p style={{ fontSize: 12, color: '#6B6550', margin: '2px 0 0' }}>
+                    <p style={{ fontSize: 12, color: '#6C6D6E', margin: '2px 0 0' }}>
                       {c.name} · {discountLabel(c)}
                       {c.minOrderValue > 0 && ` · Min order ₹${c.minOrderValue}`}
                     </p>
@@ -129,7 +129,7 @@ const CouponsSection = () => {
                 </div>
                 <button
                   onClick={() => handleCopy(c.code)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: '1px solid #2A2820', borderRadius: 4, padding: '6px 10px', color: '#C9A84C', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: '1px solid #6C6D6E', borderRadius: 4, padding: '6px 10px', color: '#FCFFFC', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}
                 >
                   {copiedCode === c.code ? <Check size={12} /> : <Copy size={12} />}
                   {copiedCode === c.code ? 'Copied' : 'Copy'}

@@ -213,9 +213,9 @@ export default function CheckoutPage() {
 
     if (cartItems.length === 0) {
         return (
-            <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#6B6550", fontFamily: "monospace", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
+            <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
                 <p style={{ fontSize: 14 }}>Your cart is empty.</p>
-                <button onClick={() => navigate("/ShopAll")} style={{ background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 24px", fontFamily: "monospace", fontSize: 12, cursor: "pointer" }}>
+                <button onClick={() => navigate("/ShopAll")} style={{ background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 24px", fontFamily: "'Alegreya SC', serif", fontSize: 12, cursor: "pointer" }}>
                     Shop Now
                 </button>
             </div>
@@ -223,15 +223,15 @@ export default function CheckoutPage() {
     }
 
     return (
-        <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#181713", color: "#F0EBE0", fontFamily: "sans-serif" }}>
+        <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
 
             {/* Header */}
-            <div style={{ borderBottom: "1px solid #2A2820", padding: "48px 24px 28px", background: "#111008" }}>
+            <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
                 <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-                    <button onClick={() => navigate(-1)} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6B6550", fontSize: 12, fontFamily: "monospace", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}>
+                    <button onClick={() => navigate(-1)} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}>
                         <ChevronLeft size={14} /> Back
                     </button>
-                    <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+                    <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
                         Secure Checkout
                     </p>
                     <h1 style={{ fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
@@ -244,14 +244,14 @@ export default function CheckoutPage() {
             <div style={{ maxWidth: 1100, margin: "0 auto", padding: "32px 16px" }}>
 
                 {error && (
-                    <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#C0202A", fontFamily: "monospace" }}>
+                    <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#C0202A", fontFamily: "'Alegreya SC', serif" }}>
                         {error}
                     </div>
                 )}
 
                 {/* Address saved confirmation */}
                 {addressSaved && (
-                    <div style={{ background: "#0A1A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#2ECC71", fontFamily: "monospace" }}>
+                    <div style={{ background: "#0A1A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 14px", marginBottom: 24, fontSize: 13, color: "#2ECC71", fontFamily: "'Alegreya SC', serif" }}>
                         ✓ Address saved to your profile
                     </div>
                 )}
@@ -264,7 +264,7 @@ export default function CheckoutPage() {
                         {/* Delivery Address */}
                         <CheckSection icon={<MapPin size={14} />} title="Delivery Address">
                             {addressLoading ? (
-                                <p style={{ fontSize: 12, color: "#4A4535", fontFamily: "monospace", margin: 0 }}>
+                                <p style={{ fontSize: 12, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", margin: 0 }}>
                                     Loading saved address...
                                 </p>
                             ) : (
@@ -300,23 +300,23 @@ export default function CheckoutPage() {
                                     </div>
 
                                     {/* Save address controls */}
-                                    <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid #2A2820", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+                                    <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid #6C6D6E", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
                                         {/* Checkbox */}
                                         <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
                                             <div
                                                 onClick={() => setSaveAddress(s => !s)}
                                                 style={{
-                                                    width: 16, height: 16, borderRadius: 3, border: `1.5px solid ${saveAddress ? "#C9A84C" : "#3A3528"}`,
-                                                    background: saveAddress ? "#C9A84C22" : "transparent",
+                                                    width: 16, height: 16, borderRadius: 3, border: `1.5px solid ${saveAddress ? "#FCFFFC" : "#6C6D6E"}`,
+                                                    background: saveAddress ? "#6C6D6E22" : "transparent",
                                                     display: "flex", alignItems: "center", justifyContent: "center",
                                                     cursor: "pointer", flexShrink: 0,
                                                 }}
                                             >
-                                                {saveAddress && <span style={{ fontSize: 10, color: "#C9A84C", lineHeight: 1 }}>✓</span>}
+                                                {saveAddress && <span style={{ fontSize: 10, color: "#FCFFFC", lineHeight: 1 }}>✓</span>}
                                             </div>
                                             <span
                                                 onClick={() => setSaveAddress(s => !s)}
-                                                style={{ fontSize: 12, color: "#9A9070", fontFamily: "monospace", cursor: "pointer" }}
+                                                style={{ fontSize: 12, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", cursor: "pointer" }}
                                             >
                                                 Save this address for future orders
                                             </span>
@@ -327,9 +327,9 @@ export default function CheckoutPage() {
                                             onClick={handleSaveNow}
                                             style={{
                                                 display: "inline-flex", alignItems: "center", gap: 6,
-                                                background: "transparent", border: "1px solid #2A2820",
+                                                background: "transparent", border: "1px solid #6C6D6E",
                                                 borderRadius: 4, padding: "6px 12px",
-                                                fontSize: 11, color: "#9A9070", fontFamily: "monospace",
+                                                fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif",
                                                 cursor: "pointer", letterSpacing: "0.05em",
                                             }}
                                         >
@@ -348,25 +348,25 @@ export default function CheckoutPage() {
                         {/* Payment Method */}
                         <CheckSection icon={<CreditCard size={14} />} title="Payment Method">
                             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                                <label onClick={() => setPaymentMethod("razorpay")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#2A2820"}`, background: paymentMethod === "razorpay" ? "#1E0A0A" : "#111008", transition: "all 0.15s" }}>
-                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#3A3528" : "#3A3528"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                                <label onClick={() => setPaymentMethod("razorpay")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "razorpay" ? "#C0202A" : "#6C6D6E"}`, background: paymentMethod === "razorpay" ? "#1E0A0A" : "#1D1D1D", transition: "all 0.15s" }}>
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "razorpay" ? "#6C6D6E" : "#6C6D6E"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                                         {paymentMethod === "razorpay" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C0202A" }} />}
                                     </div>
-                                    <CreditCard size={16} stroke={paymentMethod === "razorpay" ? "#C0202A" : "#6B6550"} />
+                                    <CreditCard size={16} stroke={paymentMethod === "razorpay" ? "#C0202A" : "#6C6D6E"} />
                                     <div>
-                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "razorpay" ? "#F0EBE0" : "#6B6550" }}>Pay Online</p>
-                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>UPI, Cards, Net Banking via Razorpay</p>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "razorpay" ? "#FCFFFC" : "#6C6D6E" }}>Pay Online</p>
+                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>UPI, Cards, Net Banking via Razorpay</p>
                                     </div>
                                 </label>
 
-                                <label onClick={() => setPaymentMethod("cod")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "cod" ? "#C9A84C" : "#2A2820"}`, background: paymentMethod === "cod" ? "#1A1508" : "#111008", transition: "all 0.15s" }}>
-                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "cod" ? "#C9A84C" : "#3A3528"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                                        {paymentMethod === "cod" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#C9A84C" }} />}
+                                <label onClick={() => setPaymentMethod("cod")} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 6, cursor: "pointer", border: `1px solid ${paymentMethod === "cod" ? "#FCFFFC" : "#6C6D6E"}`, background: paymentMethod === "cod" ? "#1D1D1D" : "#1D1D1D", transition: "all 0.15s" }}>
+                                    <div style={{ width: 18, height: 18, borderRadius: "50%", border: `2px solid ${paymentMethod === "cod" ? "#FCFFFC" : "#6C6D6E"}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                                        {paymentMethod === "cod" && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#500006" }} />}
                                     </div>
-                                    <Truck size={16} stroke={paymentMethod === "cod" ? "#C9A84C" : "#6B6550"} />
+                                    <Truck size={16} stroke={paymentMethod === "cod" ? "#FCFFFC" : "#6C6D6E"} />
                                     <div>
-                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "cod" ? "#F0EBE0" : "#6B6550" }}>Cash on Delivery</p>
-                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>Pay when your order arrives</p>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: paymentMethod === "cod" ? "#FCFFFC" : "#6C6D6E" }}>Cash on Delivery</p>
+                                        <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>Pay when your order arrives</p>
                                     </div>
                                 </label>
                             </div>
@@ -376,53 +376,53 @@ export default function CheckoutPage() {
 
                     {/* ── RIGHT COLUMN — Order Summary ─────────────────────── */}
                     <div className="checkout-summary" style={{ display: "flex", flexDirection: "column", gap: 16, position: "static" }}>
-                        <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
-                            <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210" }}>
-                                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>Order Summary</p>
+                        <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, overflow: "hidden" }}>
+                            <div style={{ padding: "14px 20px", borderBottom: "1px solid #6C6D6E", background: "#141210" }}>
+                                <p style={{ fontSize: 11, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>Order Summary</p>
                             </div>
 
-                            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12, borderBottom: "1px solid #2A2820", maxHeight: 280, overflowY: "auto" }}>
+                            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 12, borderBottom: "1px solid #6C6D6E", maxHeight: 280, overflowY: "auto" }}>
                                 {cartItems.map((item, i) => (
                                     <div key={i} style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                                        <div style={{ width: 52, height: 52, borderRadius: 4, overflow: "hidden", background: "#0F0E0A", border: "1px solid #2A2820", flexShrink: 0 }}>
+                                        <div style={{ width: 52, height: 52, borderRadius: 4, overflow: "hidden", background: "#1D1D1D", border: "1px solid #6C6D6E", flexShrink: 0 }}>
                                             {(item.image || item.images?.[0]) && (
                                                 <img src={item.image || item.images[0]} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                                             )}
                                         </div>
                                         <div style={{ flex: 1, minWidth: 0 }}>
-                                            <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#F0EBE0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</p>
-                                            <p style={{ margin: "3px 0 0", fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>
+                                            <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#FCFFFC", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</p>
+                                            <p style={{ margin: "3px 0 0", fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
                                                 {(item.selectedSize || item.size) && `Size: ${item.selectedSize || item.size}`}
                                             </p>
-                                            <p style={{ margin: "2px 0 0", fontSize: 11, color: "#9A9070", fontFamily: "monospace" }}>Qty: {item.quantity}</p>
+                                            <p style={{ margin: "2px 0 0", fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>Qty: {item.quantity}</p>
                                         </div>
-                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#C9A84C", fontFamily: "monospace", flexShrink: 0 }}>
+                                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", flexShrink: 0 }}>
                                             ₹{(item.price * item.quantity).toLocaleString()}
                                         </p>
                                     </div>
                                 ))}
                             </div>
 
-                            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 10, borderBottom: "1px solid #2A2820" }}>
+                            <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 10, borderBottom: "1px solid #6C6D6E" }}>
                                 <PriceLine label="Subtotal" value={`₹${subtotal.toLocaleString()}`} />
-                                <PriceLine label="Delivery" value={deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`} valueColor={deliveryCharge === 0 ? "#2ECC71" : "#F0EBE0"} />
+                                <PriceLine label="Delivery" value={deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`} valueColor={deliveryCharge === 0 ? "#2ECC71" : "#FCFFFC"} />
                                 {discount > 0 && <PriceLine label="Discount" value={`-₹${discount.toLocaleString()}`} valueColor="#2ECC71" />}
-                                <div style={{ borderTop: "1px solid #2A2820", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                    <span style={{ fontSize: 13, fontWeight: 700, color: "#F0EBE0" }}>Total</span>
-                                    <span style={{ fontSize: 18, fontWeight: 800, color: "#C9A84C", fontFamily: "monospace" }}>₹{total.toLocaleString()}</span>
+                                <div style={{ borderTop: "1px solid #6C6D6E", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                    <span style={{ fontSize: 13, fontWeight: 700, color: "#FCFFFC" }}>Total</span>
+                                    <span style={{ fontSize: 18, fontWeight: 800, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>₹{total.toLocaleString()}</span>
                                 </div>
                             </div>
 
                             <div style={{ padding: "16px 20px" }}>
                                 {locked && (
-                                    <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", textAlign: "center", margin: "0 0 10px" }}>
+                                    <p style={{ fontSize: 11, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", textAlign: "center", margin: "0 0 10px" }}>
                                         We're launching soon — orders aren't open yet.
                                     </p>
                                 )}
                                 <button
                                     onClick={handlePlaceOrder}
                                     disabled={loading || locked}
-                                    style={{ width: "100%", padding: "14px 0", borderRadius: 4, border: "none", background: (loading || locked) ? "#3A3528" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 800, cursor: (loading || locked) ? "not-allowed" : "pointer", fontFamily: "monospace", letterSpacing: "0.05em", textTransform: "uppercase", transition: "background 0.15s" }}
+                                    style={{ width: "100%", padding: "14px 0", borderRadius: 4, border: "none", background: (loading || locked) ? "#6C6D6E" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 800, cursor: (loading || locked) ? "not-allowed" : "pointer", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", textTransform: "uppercase", transition: "background 0.15s" }}
                                 >
                                     {locked ? "Launching Soon" : loading ? "Processing..." : paymentMethod === "razorpay" ? `Pay ₹${total.toLocaleString()}` : "Place Order"}
                                 </button>
@@ -430,8 +430,8 @@ export default function CheckoutPage() {
                         </div>
 
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 0" }}>
-                            <ShieldCheck size={14} stroke="#6B6550" />
-                            <p style={{ margin: 0, fontSize: 11, color: "#6B6550", fontFamily: "monospace" }}>Secure & encrypted checkout</p>
+                            <ShieldCheck size={14} stroke="#6C6D6E" />
+                            <p style={{ margin: 0, fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>Secure & encrypted checkout</p>
                         </div>
                     </div>
 
@@ -457,10 +457,10 @@ export default function CheckoutPage() {
 
 function CheckSection({ icon, title, children }) {
     return (
-        <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, overflow: "hidden" }}>
-            <div style={{ padding: "14px 20px", borderBottom: "1px solid #2A2820", background: "#141210", display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ color: "#C9A84C" }}>{icon}</span>
-                <p style={{ fontSize: 11, color: "#C9A84C", fontFamily: "monospace", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>{title}</p>
+        <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, overflow: "hidden" }}>
+            <div style={{ padding: "14px 20px", borderBottom: "1px solid #6C6D6E", background: "#141210", display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ color: "#FCFFFC" }}>{icon}</span>
+                <p style={{ fontSize: 11, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>{title}</p>
             </div>
             <div style={{ padding: "20px" }}>{children}</div>
         </div>
@@ -470,23 +470,23 @@ function CheckSection({ icon, title, children }) {
 function Field({ label, children, span }) {
     return (
         <div style={{ gridColumn: span === 2 ? "1 / -1" : undefined }}>
-            <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>{label}</label>
+            <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>{label}</label>
             {children}
         </div>
     );
 }
 
-function PriceLine({ label, value, valueColor = "#F0EBE0" }) {
+function PriceLine({ label, value, valueColor = "#FCFFFC" }) {
     return (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 12, color: "#6B6550", fontFamily: "monospace" }}>{label}</span>
-            <span style={{ fontSize: 12, color: valueColor, fontFamily: "monospace" }}>{value}</span>
+            <span style={{ fontSize: 12, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>{label}</span>
+            <span style={{ fontSize: 12, color: valueColor, fontFamily: "'Alegreya SC', serif" }}>{value}</span>
         </div>
     );
 }
 
 const inputStyle = {
-    width: "100%", background: "#181713", border: "1px solid #2A2820",
-    borderRadius: 4, padding: "10px 12px", fontSize: 13, color: "#F0EBE0",
-    outline: "none", boxSizing: "border-box", fontFamily: "sans-serif",
+    width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E",
+    borderRadius: 4, padding: "10px 12px", fontSize: 13, color: "#FCFFFC",
+    outline: "none", boxSizing: "border-box", fontFamily: "'Alegreya SC', serif",
 };

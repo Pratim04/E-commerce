@@ -47,8 +47,8 @@ export default function ProductCard({ product }) {
     <div
       onClick={goToDetails}
       style={{
-        background: "#1A1910",
-        border: "1px solid #2A2820",
+        background: "#1D1D1D",
+        border: "1px solid #6C6D6E",
         borderRadius: 6,
         overflow: "hidden",
         display: "flex",
@@ -56,11 +56,11 @@ export default function ProductCard({ product }) {
         cursor: "pointer",
         transition: "border-color 0.2s",
       }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = "#C9A84C55")}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = "#2A2820")}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = "#6C6D6E55")}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = "#6C6D6E")}
     >
       {/* Image */}
-      <div style={{ position: "relative", aspectRatio: "5/6", background: "#0F0E0A" }}>
+      <div style={{ position: "relative", aspectRatio: "5/6", background: "#1D1D1D" }}>
         {product.images?.[0] ? (
           <img
             src={product.images[0]}
@@ -68,7 +68,7 @@ export default function ProductCard({ product }) {
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
         ) : (
-          <div style={{ width: "100%", height: "100%", background: "#0F0E0A", display: "flex", alignItems: "center", justifyContent: "center", color: "#3A3528", fontSize: 11, fontFamily: "monospace" }}>
+          <div style={{ width: "100%", height: "100%", background: "#1D1D1D", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontSize: 11, fontFamily: "'Alegreya SC', serif" }}>
             No image
           </div>
         )}
@@ -80,8 +80,8 @@ export default function ProductCard({ product }) {
             style={{
               fontSize: 9, fontWeight: 700, letterSpacing: "0.08em",
               padding: "2px 6px", borderRadius: 3,
-              background: "#181410", border: "1px solid #3A3528",
-              color: "#C9A84C", fontFamily: "monospace",
+              background: "#1D1D1D", border: "1px solid #6C6D6E",
+              color: "#FCFFFC", fontFamily: "'Alegreya SC', serif",
             }}
           >
             EXCLUSIVE
@@ -94,7 +94,7 @@ export default function ProductCard({ product }) {
             position: "absolute", top: 8, right: 8,
             background: "#C0202A", color: "#fff",
             fontSize: 10, fontWeight: 700,
-            padding: "2px 6px", borderRadius: 3, fontFamily: "monospace",
+            padding: "2px 6px", borderRadius: 3, fontFamily: "'Alegreya SC', serif",
           }}
         >
           -{discount}%
@@ -106,7 +106,7 @@ export default function ProductCard({ product }) {
           title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           style={{
             position: "absolute", bottom: 8, right: 8,
-            background: "#0F0E0A", border: "1px solid #2A2820",
+            background: "#1D1D1D", border: "1px solid #6C6D6E",
             borderRadius: "50%", width: 30, height: 30,
             display: "flex", alignItems: "center", justifyContent: "center",
             cursor: "pointer",
@@ -115,7 +115,7 @@ export default function ProductCard({ product }) {
           <Heart
             size={14}
             fill={wishlisted ? "#C0202A" : "none"}
-            stroke={wishlisted ? "#C0202A" : "#6B6550"}
+            stroke={wishlisted ? "#C0202A" : "#6C6D6E"}
           />
         </button>
 
@@ -126,7 +126,7 @@ export default function ProductCard({ product }) {
               key={i}
               style={{
                 width: 11, height: 11, borderRadius: "50%",
-                background: c, border: "1.5px solid #2A2820",
+                background: c, border: "1.5px solid #6C6D6E",
               }}
             />
           ))}
@@ -136,17 +136,17 @@ export default function ProductCard({ product }) {
       {/* Info */}
       <div style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
         <div>
-          <p style={{ fontSize: 10, color: "#6B6550", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "monospace", margin: 0 }}>
+          <p style={{ fontSize: 10, color: "#6C6D6E", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "'Alegreya SC', serif", margin: 0 }}>
             {product.category}
           </p>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "#F0EBE0", margin: "2px 0 0", lineHeight: 1.3 }}>
+          <p style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC", margin: "2px 0 0", lineHeight: 1.3 }}>
             {product.name}
           </p>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
           <StarRating rating={product.rating} />
-          <span style={{ fontSize: 10, color: "#6B6550" }}>({product.reviews})</span>
+          <span style={{ fontSize: 10, color: "#6C6D6E" }}>({product.reviews})</span>
         </div>
 
         <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
@@ -155,8 +155,8 @@ export default function ProductCard({ product }) {
               key={s}
               style={{
                 fontSize: 10, padding: "1px 5px",
-                border: "1px solid #2A2820", borderRadius: 3,
-                color: "#9A9070", fontFamily: "monospace",
+                border: "1px solid #6C6D6E", borderRadius: 3,
+                color: "#6C6D6E", fontFamily: "'Alegreya SC', serif",
               }}
             >
               {s}
@@ -166,10 +166,10 @@ export default function ProductCard({ product }) {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: 4 }}>
           <div>
-            <span style={{ fontSize: 15, fontWeight: 700, color: "#F0EBE0" }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: "#FCFFFC" }}>
               ₹{product.price.toLocaleString()}
             </span>
-            <span style={{ fontSize: 11, color: "#4A4535", textDecoration: "line-through", marginLeft: 5 }}>
+            <span style={{ fontSize: 11, color: "#6C6D6E", textDecoration: "line-through", marginLeft: 5 }}>
               ₹{product.originalPrice.toLocaleString()}
             </span>
           </div>
@@ -179,10 +179,10 @@ export default function ProductCard({ product }) {
               title="Orders open soon"
               style={{
                 display: "flex", alignItems: "center", gap: 4,
-                background: "#2A2820", color: "#6B6550",
-                border: "1px solid #3A3528", borderRadius: 4,
+                background: "#6C6D6E", color: "#6C6D6E",
+                border: "1px solid #6C6D6E", borderRadius: 4,
                 padding: "6px 10px", fontSize: 10, fontWeight: 600,
-                cursor: "not-allowed", fontFamily: "monospace",
+                cursor: "not-allowed", fontFamily: "'Alegreya SC', serif",
               }}
             >
               Coming Soon

@@ -1,261 +1,110 @@
-/* @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap"); */
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap");
-
-/* @import "tailwindcss"; */
+@import url('https://fonts.googleapis.com/css2?family=Prata&family=Alegreya+SC:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ============================
-  Global Reset
-============================ */
-
-*,
-*::before,
-*::after {
+* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+body {
+  background-color: #1D1D1D;
+  color: #FCFFFC;
+  font-family: 'Alegreya SC', serif;
+  overflow-x: hidden;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-body {
-  background: #181713;
-  color: #f5f0e8;
-  font-family: "Cormorant Garamond", serif;
-  overflow-x: hidden;
-
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* ============================
-   Images
-============================ */
-
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-/* ============================
-   Links & Buttons
-============================ */
-
-a {
-  color: inherit;
-  text-decoration: none;
-  transition: color 0.25s ease;
-}
-
-button {
-  transition: all 0.25s ease;
-  cursor: pointer;
-}
-
-/* ============================
-   Selection
-============================ */
-
-::selection {
-  background: #c9a84c;
-  color: #181713;
-}
-
-/* ============================
-  Focus
-============================ */
-
-:focus-visible {
-  outline: 2px solid #c9a84c;
-  outline-offset: 2px;
-}
-
-/* ============================
-  Scrollbar
-============================ */
-
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #181713;
+  background: #1D1D1D;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #c9a84c, #a67c2e);
-  border-radius: 999px;
+  background: #500006;
+  border-radius: 3px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #e5c76b, #c9a84c);
-}
-
-/* ============================
-  Burger Menu
-============================ */
-
+/* Burger menu drawer */
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgba(0,0,0,0.7);
   z-index: 40;
+  backdrop-filter: blur(4px);
 }
 
 .drawer {
   position: fixed;
   top: 0;
   left: 0;
-
+  height: 100%;
   width: 300px;
-  max-width: 90vw;
-  height: 100vh;
-
-  background: #1e1b16;
-
-  border-right: 1px solid #3a3630;
-
-  transform: translateX(-100%);
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-
-  box-shadow: 20px 0 60px rgba(0, 0, 0, 0.45);
-
+  background: #1D1D1D;
   z-index: 50;
+  transform: translateX(-100%);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  border-right: 1px solid #6C6D6E;
 }
 
 .drawer.open {
   transform: translateX(0);
 }
 
-/* ============================
-  Hero Overlay
-============================ */
-
+/* Hero gradient overlay */
 .hero-overlay {
   background: linear-gradient(
-    180deg,
-    rgba(24, 23, 19, 0.18) 0%,
-    rgba(24, 23, 19, 0.08) 35%,
-    rgba(24, 23, 19, 0.55) 70%,
-    rgba(24, 23, 19, 1) 100%
+    to bottom,
+    rgba(29,29,29,0.3) 0%,
+    rgba(29,29,29,0.1) 40%,
+    rgba(29,29,29,0.7) 80%,
+    rgba(29,29,29,1) 100%
   );
 }
 
-/* ============================
-  Gold Underline
-============================ */
-
+/* Gold underline effect */
 .gold-underline {
   position: relative;
-  display: inline-block;
 }
-
 .gold-underline::after {
-  content: "";
+  content: '';
   position: absolute;
-
-  left: 0;
   bottom: -4px;
-
+  left: 0;
   width: 0;
   height: 2px;
-
-  background: #c9a84c;
-
+  background: #FCFFFC;
   transition: width 0.3s ease;
 }
-
 .gold-underline:hover::after {
   width: 100%;
 }
 
-/* ============================
-  Category Cards
-============================ */
-
+/* Category card hover */
 .category-card {
   overflow: hidden;
-  border-radius: 14px;
 }
-
 .category-card img {
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
+  transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
 }
-
 .category-card:hover img {
   transform: scale(1.08);
 }
 
-/* ============================
-  Glass Effect (Optional)
-============================ */
-
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* ============================
-  Luxury Gold Gradient
-============================ */
-
-.gold-text {
-  background: linear-gradient(90deg, #f5d06f, #c9a84c, #a67c2e);
-
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* ============================
-  Fade Utility
-============================ */
-
-.fade-bottom {
-  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
-}
-
-/* ============================
-  Animations
-============================ */
-
-.smooth-transition {
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.hover-lift:hover {
-  transform: translateY(-3px);
-}
-
-/* ============================
-  Reduced Motion
-============================ */
-
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none;
   }
-
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-
   .category-card img {
-    transform: none !important;
+    transition: none;
   }
 }

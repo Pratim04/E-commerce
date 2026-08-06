@@ -20,21 +20,21 @@ const EmptyState = ({ hasFilter }) => (
         </radialGradient>
       </defs>
       <circle cx="80" cy="80" r="70" fill="url(#eg)" />
-      <rect x="38" y="48" width="84" height="80" rx="4" fill="#252018" stroke="#3A3830" strokeWidth="1.5" />
-      <line x1="52" y1="70" x2="108" y2="70" stroke="#3A3830" strokeWidth="1.5" />
-      <line x1="52" y1="84" x2="90"  y2="84" stroke="#3A3830" strokeWidth="1.5" />
-      <line x1="52" y1="98" x2="80"  y2="98" stroke="#3A3830" strokeWidth="1.5" />
-      <circle cx="80" cy="40" r="14" fill="#1E1C17" stroke="#C0202A" strokeWidth="1.5" strokeOpacity="0.5" />
-      <path d="M73 40 L78 45 L87 35" stroke="#C9A84C" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <rect x="38" y="48" width="84" height="80" rx="4" fill="#252018" stroke="#6C6D6E" strokeWidth="1.5" />
+      <line x1="52" y1="70" x2="108" y2="70" stroke="#6C6D6E" strokeWidth="1.5" />
+      <line x1="52" y1="84" x2="90"  y2="84" stroke="#6C6D6E" strokeWidth="1.5" />
+      <line x1="52" y1="98" x2="80"  y2="98" stroke="#6C6D6E" strokeWidth="1.5" />
+      <circle cx="80" cy="40" r="14" fill="#1D1D1D" stroke="#C0202A" strokeWidth="1.5" strokeOpacity="0.5" />
+      <path d="M73 40 L78 45 L87 35" stroke="#FCFFFC" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
-    <h3 className="text-xl font-bold text-[#F5F0E8] mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
+    <h3 className="text-xl font-bold text-[#FCFFFC] mb-2" style={{ fontFamily: "'Prata', serif" }}>
       {hasFilter ? 'No orders found' : 'No orders yet'}
     </h3>
-    <p className="text-sm text-[#6B6760] mb-6 max-w-xs leading-relaxed">
+    <p className="text-sm text-[#6C6D6E] mb-6 max-w-xs leading-relaxed">
       {hasFilter ? 'Try a different filter or search term.' : "You haven't placed any orders yet. Start exploring our collection!"}
     </p>
     {!hasFilter && (
-      <a href="/" className="px-6 py-3 text-xs font-semibold tracking-widest uppercase transition-opacity hover:opacity-90" style={{ backgroundColor: '#C0202A', color: '#fff', fontFamily: "'Space Mono', monospace" }}>
+      <a href="/" className="px-6 py-3 text-xs font-semibold tracking-widest uppercase transition-opacity hover:opacity-90" style={{ backgroundColor: '#C0202A', color: '#fff', fontFamily: "'Alegreya SC', serif" }}>
         Shop Now
       </a>
     )}
@@ -139,49 +139,49 @@ const MyOrders = () => {
 
   if (loading) {
     return (
-      <div style={{ backgroundColor: '#181713', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>Loading your orders...</p>
+      <div style={{ backgroundColor: '#1D1D1D', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>Loading your orders...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ backgroundColor: '#181713', minHeight: '100vh' }}>
-      <div className="px-4 sm:px-6 pt-16 pb-6" style={{ borderBottom: '1px solid #2A2820', backgroundColor: '#141310' }}>
+    <div style={{ backgroundColor: '#1D1D1D', minHeight: '100vh' }}>
+      <div className="px-4 sm:px-6 pt-16 pb-6" style={{ borderBottom: '1px solid #6C6D6E', backgroundColor: '#141310' }}>
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-8 h-px" style={{ backgroundColor: '#C0202A' }} />
-            <span className="text-[10px] tracking-[0.35em] uppercase" style={{ color: '#C0202A', fontFamily: "'Space Mono', monospace" }}>Account</span>
+            <span className="text-[10px] tracking-[0.35em] uppercase" style={{ color: '#C0202A', fontFamily: "'Alegreya SC', serif" }}>Account</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#F5F0E8]" style={{ fontFamily: "'Playfair Display', serif" }}>My Orders</h1>
-          <p className="text-sm text-[#6B6760] mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} placed</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#FCFFFC]" style={{ fontFamily: "'Prata', serif" }}>My Orders</h1>
+          <p className="text-sm text-[#6C6D6E] mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} placed</p>
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-5 sticky top-0 z-20" style={{ backgroundColor: '#181713', borderBottom: '1px solid #2A2820' }}>
+      <div className="px-4 sm:px-6 py-5 sticky top-0 z-20" style={{ backgroundColor: '#1D1D1D', borderBottom: '1px solid #6C6D6E' }}>
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1" ref={searchBoxRef}>
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }} />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#6C6D6E' }} />
             <input
               type="text"
               placeholder="Search by order ID or product name..."
               value={search}
               onChange={e => { setSearch(e.target.value); setActiveIndex(-1); }}
-              onFocus={e => { setSearchFocused(true); e.target.style.borderColor = '#C9A84C'; }}
-              onBlur={e => (e.target.style.borderColor = '#3A3830')}
+              onFocus={e => { setSearchFocused(true); e.target.style.borderColor = '#FCFFFC'; }}
+              onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
               onKeyDown={handleSearchKeyDown}
               className="w-full pl-9 pr-9 py-2.5 text-sm outline-none transition-colors"
-              style={{ backgroundColor: '#1E1C17', border: '1px solid #3A3830', color: '#F5F0E8', fontFamily: "'Inter', sans-serif" }}
+              style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E', color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
             />
             {search && (
-              <button onClick={() => { setSearch(''); setActiveIndex(-1); }} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }}><X size={14} /></button>
+              <button onClick={() => { setSearch(''); setActiveIndex(-1); }} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6C6D6E' }}><X size={14} /></button>
             )}
 
             {/* Live suggestions dropdown */}
             {showSuggestions && (
-              <div className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden" style={{ backgroundColor: '#1E1C17', border: '1px solid #3A3830' }}>
+              <div className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden" style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
                 {suggestions.length === 0 ? (
-                  <p className="px-4 py-3 text-xs" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+                  <p className="px-4 py-3 text-xs" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
                     No orders match "{search.trim()}".
                   </p>
                 ) : (
@@ -196,24 +196,24 @@ const MyOrders = () => {
                         onClick={() => jumpToOrder(order)}
                         onMouseEnter={() => setActiveIndex(i)}
                         className="w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors"
-                        style={{ backgroundColor: activeIndex === i ? '#2A2820' : 'transparent' }}
+                        style={{ backgroundColor: activeIndex === i ? '#6C6D6E' : 'transparent' }}
                       >
-                        <div className="flex-shrink-0 flex items-center justify-center overflow-hidden" style={{ width: 40, height: 40, backgroundColor: '#181713', border: '1px solid #2A2820' }}>
+                        <div className="flex-shrink-0 flex items-center justify-center overflow-hidden" style={{ width: 40, height: 40, backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
                           {firstItem.image ? (
                             <img src={firstItem.image} alt={firstItem.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           ) : (
-                            <Package size={16} style={{ color: '#3A3830' }} />
+                            <Package size={16} style={{ color: '#6C6D6E' }} />
                           )}
                         </div>
                         <span className="flex-1 min-w-0">
-                          <span className="block text-sm truncate" style={{ color: '#F5F0E8' }}>
-                            {firstItem.name}{extraCount > 0 && <span style={{ color: '#6B6760' }}> +{extraCount} more</span>}
+                          <span className="block text-sm truncate" style={{ color: '#FCFFFC' }}>
+                            {firstItem.name}{extraCount > 0 && <span style={{ color: '#6C6D6E' }}> +{extraCount} more</span>}
                           </span>
-                          <span className="block text-[11px]" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+                          <span className="block text-[11px]" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
                             {shortId} · {order.orderStatus}
                           </span>
                         </span>
-                        <span className="text-sm font-semibold flex-shrink-0" style={{ color: '#F5F0E8', fontFamily: "'Space Mono', monospace" }}>
+                        <span className="text-sm font-semibold flex-shrink-0" style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}>
                           ₹{order.total.toLocaleString()}
                         </span>
                       </button>
@@ -229,7 +229,7 @@ const MyOrders = () => {
                 key={f}
                 onClick={() => setFilter(f)}
                 className="px-3 py-2 text-[10px] font-semibold tracking-widest uppercase transition-all duration-200"
-                style={{ backgroundColor: filter === f ? '#C0202A' : '#1E1C17', border: `1px solid ${filter === f ? '#C0202A' : '#3A3830'}`, color: filter === f ? '#fff' : '#9A9690', fontFamily: "'Space Mono', monospace" }}
+                style={{ backgroundColor: filter === f ? '#C0202A' : '#1D1D1D', border: `1px solid ${filter === f ? '#C0202A' : '#6C6D6E'}`, color: filter === f ? '#fff' : '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}
               >
                 {f}
               </button>
@@ -249,7 +249,7 @@ const MyOrders = () => {
                 id={`order-${order._id}`}
                 style={{
                   transition: 'box-shadow 0.3s ease',
-                  boxShadow: highlightedId === order._id ? '0 0 0 2px #C9A84C' : 'none',
+                  boxShadow: highlightedId === order._id ? '0 0 0 2px #FCFFFC' : 'none',
                 }}
               >
                 <OrderCard order={order} onCancel={o => setCancelTarget(o)} onTrack={o => setTrackTarget(o)} />
@@ -260,7 +260,7 @@ const MyOrders = () => {
       </div>
 
       <div className="px-4 sm:px-6 pb-12 flex justify-center">
-        <a href="/" className="inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase transition-opacity hover:opacity-70" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+        <a href="/" className="inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase transition-opacity hover:opacity-70" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
           <ShoppingBag size={13} /> Continue Shopping
         </a>
       </div>

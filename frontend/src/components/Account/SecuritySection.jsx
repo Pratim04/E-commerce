@@ -47,12 +47,12 @@ const SecuritySection = () => {
   };
 
   return (
-    <div style={{ backgroundColor: '#1E1C17', border: '1px solid #2A2820' }}>
+    <div style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
 
       {/* Header */}
-      <div className="flex items-center gap-2 px-5 py-4" style={{ borderBottom: '1px solid #2A2820' }}>
+      <div className="flex items-center gap-2 px-5 py-4" style={{ borderBottom: '1px solid #6C6D6E' }}>
         <Lock size={15} style={{ color: '#C0202A' }} />
-        <span className="text-[10px] tracking-[0.25em] uppercase" style={{ color: '#C9A84C', fontFamily: "'Space Mono', monospace" }}>
+        <span className="text-[10px] tracking-[0.25em] uppercase" style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}>
           {isGoogleUser ? 'Set Password' : 'Change Password'}
         </span>
       </div>
@@ -61,7 +61,7 @@ const SecuritySection = () => {
 
         {/* Info banner for Google users */}
         {isGoogleUser && (
-          <div style={{ padding: '10px 14px', background: '#181713', border: '1px solid #4A7FA540', borderRadius: 4, fontSize: 12, color: '#9A9070', lineHeight: 1.6 }}>
+          <div style={{ padding: '10px 14px', background: '#1D1D1D', border: '1px solid #4A7FA540', borderRadius: 4, fontSize: 12, color: '#6C6D6E', lineHeight: 1.6 }}>
             Your account was created with Google. Set a password here if you'd also like to log in with your email directly.
           </div>
         )}
@@ -69,7 +69,7 @@ const SecuritySection = () => {
         {/* Current password — only for local users */}
         {!isGoogleUser && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+            <label className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
               Current Password
             </label>
             <div className="relative">
@@ -78,11 +78,11 @@ const SecuritySection = () => {
                 value={form.current}
                 onChange={e => setForm(f => ({ ...f, current: e.target.value }))}
                 className="w-full px-3 py-2.5 pr-10 text-sm outline-none transition-colors"
-                style={{ backgroundColor: '#181713', border: '1px solid #3A3830', color: '#F5F0E8', fontFamily: "'Inter', sans-serif" }}
-                onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-                onBlur={e => (e.target.style.borderColor = '#3A3830')}
+                style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E', color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
+                onFocus={e => (e.target.style.borderColor = '#FCFFFC')}
+                onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
               />
-              <button type="button" onClick={() => setShowCurrent(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }}>
+              <button type="button" onClick={() => setShowCurrent(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6C6D6E' }}>
                 {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
             </div>
@@ -91,7 +91,7 @@ const SecuritySection = () => {
 
         {/* New password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+          <label className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
             New Password
           </label>
           <div className="relative">
@@ -100,11 +100,11 @@ const SecuritySection = () => {
               value={form.next}
               onChange={e => setForm(f => ({ ...f, next: e.target.value }))}
               className="w-full px-3 py-2.5 pr-10 text-sm outline-none transition-colors"
-              style={{ backgroundColor: '#181713', border: '1px solid #3A3830', color: '#F5F0E8', fontFamily: "'Inter', sans-serif" }}
-              onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-              onBlur={e => (e.target.style.borderColor = '#3A3830')}
+              style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E', color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
+              onFocus={e => (e.target.style.borderColor = '#FCFFFC')}
+              onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
             />
-            <button type="button" onClick={() => setShowNew(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6B6760' }}>
+            <button type="button" onClick={() => setShowNew(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6C6D6E' }}>
               {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
@@ -112,7 +112,7 @@ const SecuritySection = () => {
 
         {/* Confirm password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#6B6760', fontFamily: "'Space Mono', monospace" }}>
+          <label className="text-[10px] tracking-[0.2em] uppercase" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
             Confirm Password
           </label>
           <div className="relative">
@@ -121,21 +121,21 @@ const SecuritySection = () => {
               value={form.confirm}
               onChange={e => setForm(f => ({ ...f, confirm: e.target.value }))}
               className="w-full px-3 py-2.5 pr-10 text-sm outline-none transition-colors"
-              style={{ backgroundColor: '#181713', border: '1px solid #3A3830', color: '#F5F0E8', fontFamily: "'Inter', sans-serif" }}
-              onFocus={e => (e.target.style.borderColor = '#C9A84C')}
-              onBlur={e => (e.target.style.borderColor = '#3A3830')}
+              style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E', color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
+              onFocus={e => (e.target.style.borderColor = '#FCFFFC')}
+              onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
             />
           </div>
         </div>
 
-        {error && <p className="text-xs" style={{ color: '#C0202A', fontFamily: "'Space Mono', monospace" }}>{error}</p>}
-        {success && <p className="text-xs" style={{ color: '#5B8C5A', fontFamily: "'Space Mono', monospace" }}>✓ {success}</p>}
+        {error && <p className="text-xs" style={{ color: '#C0202A', fontFamily: "'Alegreya SC', serif" }}>{error}</p>}
+        {success && <p className="text-xs" style={{ color: '#5B8C5A', fontFamily: "'Alegreya SC', serif" }}>✓ {success}</p>}
 
         <button
           onClick={handleSubmit}
           disabled={loading}
           className="self-start px-5 py-2.5 text-xs font-semibold tracking-widest uppercase transition-opacity hover:opacity-90 mt-1"
-          style={{ backgroundColor: loading ? '#6B6550' : '#C0202A', color: '#fff', fontFamily: "'Space Mono', monospace", cursor: loading ? 'not-allowed' : 'pointer' }}
+          style={{ backgroundColor: loading ? '#6C6D6E' : '#C0202A', color: '#fff', fontFamily: "'Alegreya SC', serif", cursor: loading ? 'not-allowed' : 'pointer' }}
         >
           {loading ? 'Saving...' : isGoogleUser ? 'Set Password' : 'Update Password'}
         </button>

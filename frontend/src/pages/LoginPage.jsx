@@ -151,15 +151,15 @@ export default function LoginPage() {
 
   return (
     <div style={{
-      minHeight: "100vh", background: "#181713", color: "#F0EBE0",
-      fontFamily: "sans-serif", display: "flex", alignItems: "center",
+      minHeight: "100vh", background: "#1D1D1D", color: "#FCFFFC",
+      fontFamily: "'Alegreya SC', serif", display: "flex", alignItems: "center",
       justifyContent: "center", padding: "96px 16px 48px",
     }}>
       <div style={{ width: "100%", maxWidth: 420 }}>
 
         {/* Brand eyebrow */}
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <p style={{ fontSize: 11, color: "#C9A84C", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "monospace", margin: "0 0 8px" }}>
+          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             Retroriwaaz
           </p>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
@@ -168,21 +168,21 @@ export default function LoginPage() {
             {mode === "forgot" && "Reset Password"}
             {mode === "otp" && "Verify Your Email"}
           </h1>
-          <p style={{ fontSize: 13, color: "#6B6550", marginTop: 8, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: "#6C6D6E", marginTop: 8, lineHeight: 1.5 }}>
             {mode === "login" && "Log in to continue to your account."}
             {mode === "signup" && "Join us for exclusive drops and faster checkout."}
             {mode === "forgot" && "We'll email you a link to reset your password."}
-            {mode === "otp" && <>We sent a 6-digit code to <strong style={{ color: "#C9A84C" }}>{form.email}</strong></>}
+            {mode === "otp" && <>We sent a 6-digit code to <strong style={{ color: "#FCFFFC" }}>{form.email}</strong></>}
           </p>
         </div>
 
         {/* Card */}
-        <div style={{ background: "#1A1910", border: "1px solid #2A2820", borderRadius: 8, padding: "28px 24px" }}>
+        <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: "28px 24px" }}>
 
           {mode === "forgot" && (
             <button
               onClick={() => switchMode("login")}
-              style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "#9A9070", fontSize: 12, cursor: "pointer", padding: 0, marginBottom: 20 }}
+              style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "#6C6D6E", fontSize: 12, cursor: "pointer", padding: 0, marginBottom: 20 }}
             >
               <ArrowLeft size={14} /> Back to login
             </button>
@@ -190,9 +190,9 @@ export default function LoginPage() {
 
           {mode === "forgot" && forgotSent ? (
             <div style={{ textAlign: "center", padding: "12px 0" }}>
-              <p style={{ fontSize: 14, color: "#F0EBE0", marginBottom: 8 }}>Reset link sent!</p>
-              <p style={{ fontSize: 12, color: "#6B6550", lineHeight: 1.6 }}>
-                Check <strong style={{ color: "#C9A84C" }}>{form.email}</strong> for instructions to reset your password.
+              <p style={{ fontSize: 14, color: "#FCFFFC", marginBottom: 8 }}>Reset link sent!</p>
+              <p style={{ fontSize: 12, color: "#6C6D6E", lineHeight: 1.6 }}>
+                Check <strong style={{ color: "#FCFFFC" }}>{form.email}</strong> for instructions to reset your password.
               </p>
             </div>
           ) : (
@@ -219,7 +219,7 @@ export default function LoginPage() {
                     style={{
                       width: "100%", display: "flex", alignItems: "center",
                       justifyContent: "center", gap: 10,
-                      background: "#F0EBE0", color: "#181713", border: "none",
+                      background: "#FCFFFC", color: "#1D1D1D", border: "none",
                       borderRadius: 4, padding: "11px 16px", fontSize: 13,
                       fontWeight: 600, cursor: "pointer", marginBottom: 18,
                     }}
@@ -230,9 +230,9 @@ export default function LoginPage() {
 
                   {/* Divider */}
                   <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-                    <div style={{ flex: 1, height: 1, background: "#2A2820" }} />
-                    <span style={{ fontSize: 10, color: "#4A4535", fontFamily: "monospace", textTransform: "uppercase", letterSpacing: "0.15em" }}>or</span>
-                    <div style={{ flex: 1, height: 1, background: "#2A2820" }} />
+                    <div style={{ flex: 1, height: 1, background: "#6C6D6E" }} />
+                    <span style={{ fontSize: 10, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", textTransform: "uppercase", letterSpacing: "0.15em" }}>or</span>
+                    <div style={{ flex: 1, height: 1, background: "#6C6D6E" }} />
                   </div>
                 </>
               )}
@@ -241,11 +241,11 @@ export default function LoginPage() {
               {mode === "otp" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                   <div>
-                    <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                    <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
                       Verification Code
                     </label>
                     <div style={{ position: "relative" }}>
-                      <ShieldCheck size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                      <ShieldCheck size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                       <input
                         type="text"
                         inputMode="numeric"
@@ -258,11 +258,11 @@ export default function LoginPage() {
                         placeholder="123456"
                         autoFocus
                         style={{
-                          width: "100%", background: "#181713",
-                          border: `1px solid ${errors.otp ? "#C0202A" : "#2A2820"}`,
+                          width: "100%", background: "#1D1D1D",
+                          border: `1px solid ${errors.otp ? "#C0202A" : "#6C6D6E"}`,
                           borderRadius: 4, padding: "10px 12px 10px 38px",
                           fontSize: 18, letterSpacing: "0.3em", textAlign: "center",
-                          color: "#F0EBE0", outline: "none",
+                          color: "#FCFFFC", outline: "none",
                         }}
                       />
                     </div>
@@ -272,7 +272,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={resending}
-                    style={{ fontSize: 11, color: "#C9A84C", background: "none", border: "none", cursor: resending ? "not-allowed" : "pointer", padding: 0, textAlign: "left" }}
+                    style={{ fontSize: 11, color: "#FCFFFC", background: "none", border: "none", cursor: resending ? "not-allowed" : "pointer", padding: 0, textAlign: "left" }}
                   >
                     {resending ? "Resending..." : "Didn't get a code? Resend"}
                   </button>
@@ -283,15 +283,15 @@ export default function LoginPage() {
                   {/* Name — signup only */}
                   {mode === "signup" && (
                     <div>
-                      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Full Name</label>
+                      <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Full Name</label>
                       <div style={{ position: "relative" }}>
-                        <User size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                        <User size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                         <input
                           type="text"
                           value={form.name}
                           onChange={e => updateField("name", e.target.value)}
                           placeholder="Aarav Sharma"
-                          style={{ width: "100%", background: "#181713", border: `1px solid ${errors.name ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
+                          style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.name ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
                         />
                       </div>
                       {errors.name && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.name}</p>}
@@ -300,15 +300,15 @@ export default function LoginPage() {
 
                   {/* Email */}
                   <div>
-                    <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Email</label>
+                    <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Email</label>
                     <div style={{ position: "relative" }}>
-                      <Mail size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                      <Mail size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                       <input
                         type="email"
                         value={form.email}
                         onChange={e => updateField("email", e.target.value)}
                         placeholder="you@example.com"
-                        style={{ width: "100%", background: "#181713", border: `1px solid ${errors.email ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
+                        style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.email ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
                       />
                     </div>
                     {errors.email && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.email}</p>}
@@ -318,23 +318,23 @@ export default function LoginPage() {
                   {mode !== "forgot" && (
                     <div>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                        <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>Password</label>
+                        <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase" }}>Password</label>
                         {mode === "login" && (
-                          <button type="button" onClick={() => switchMode("forgot")} style={{ fontSize: 11, color: "#C9A84C", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                          <button type="button" onClick={() => switchMode("forgot")} style={{ fontSize: 11, color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                             Forgot password?
                           </button>
                         )}
                       </div>
                       <div style={{ position: "relative" }}>
-                        <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                        <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                         <input
                           type={showPassword ? "text" : "password"}
                           value={form.password}
                           onChange={e => updateField("password", e.target.value)}
                           placeholder="••••••••"
-                          style={{ width: "100%", background: "#181713", border: `1px solid ${errors.password ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
+                          style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.password ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
                         />
-                        <button type="button" onClick={() => setShowPassword(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}>
+                        <button type="button" onClick={() => setShowPassword(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}>
                           {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
@@ -345,17 +345,17 @@ export default function LoginPage() {
                   {/* Confirm password — signup only */}
                   {mode === "signup" && (
                     <div>
-                      <label style={{ fontSize: 11, color: "#9A9070", fontFamily: "monospace", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Confirm Password</label>
+                      <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Confirm Password</label>
                       <div style={{ position: "relative" }}>
-                        <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6B6550" }} />
+                        <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
                         <input
                           type={showConfirm ? "text" : "password"}
                           value={form.confirmPassword}
                           onChange={e => updateField("confirmPassword", e.target.value)}
                           placeholder="••••••••"
-                          style={{ width: "100%", background: "#181713", border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#2A2820"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#F0EBE0", outline: "none" }}
+                          style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
                         />
-                        <button type="button" onClick={() => setShowConfirm(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6B6550", cursor: "pointer", display: "flex" }}>
+                        <button type="button" onClick={() => setShowConfirm(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}>
                           {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
@@ -370,7 +370,7 @@ export default function LoginPage() {
                 type="submit"
                 disabled={loading}
                 style={{
-                  width: "100%", background: loading ? "#6B6550" : "#C0202A",
+                  width: "100%", background: loading ? "#6C6D6E" : "#C0202A",
                   color: "#fff", border: "none", borderRadius: 4,
                   padding: "12px 16px", fontSize: 13, fontWeight: 700,
                   letterSpacing: "0.03em", cursor: loading ? "not-allowed" : "pointer", marginTop: 22,
@@ -384,17 +384,17 @@ export default function LoginPage() {
 
         {/* Switch login/signup */}
         {mode !== "forgot" && mode !== "otp" && (
-          <p style={{ textAlign: "center", fontSize: 13, color: "#6B6550", marginTop: 20 }}>
+          <p style={{ textAlign: "center", fontSize: 13, color: "#6C6D6E", marginTop: 20 }}>
             {mode === "login" ? (
-              <>Don't have an account?{" "}<button onClick={() => switchMode("signup")} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Sign up</button></>
+              <>Don't have an account?{" "}<button onClick={() => switchMode("signup")} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Sign up</button></>
             ) : (
-              <>Already have an account?{" "}<button onClick={() => switchMode("login")} style={{ color: "#C9A84C", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Log in</button></>
+              <>Already have an account?{" "}<button onClick={() => switchMode("login")} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Log in</button></>
             )}
           </p>
         )}
 
         <p style={{ textAlign: "center", fontSize: 12, marginTop: 16 }}>
-          <Link to="/" style={{ color: "#4A4535" }}>← Back to home</Link>
+          <Link to="/" style={{ color: "#6C6D6E" }}>← Back to home</Link>
         </p>
       </div>
     </div>

@@ -46,8 +46,8 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
         }`}
         style={{
           width: "min(360px, 100vw)",
-          background: "#1E1B16",
-          borderLeft: "1px solid #2A2820",
+          background: "#1D1D1D",
+          borderLeft: "1px solid #6C6D6E",
           display: "flex",
           flexDirection: "column",
         }}
@@ -55,7 +55,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
         {/* Header */}
         <div style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "20px 24px", borderBottom: "1px solid #2A2820", flexShrink: 0,
+          padding: "20px 24px", borderBottom: "1px solid #6C6D6E", flexShrink: 0,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <h2 style={{ fontFamily: "serif", color: "#C0202A", fontSize: 20, fontWeight: 700, margin: 0, letterSpacing: "0.05em" }}>
@@ -67,7 +67,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
                 fontSize: 11, fontWeight: 700,
                 width: 20, height: 20, borderRadius: "50%",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: "monospace",
+                fontFamily: "'Alegreya SC', serif",
               }}>
                 {totalItems}
               </span>
@@ -75,7 +75,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
           </div>
           <button
             onClick={onClose}
-            style={{ background: "transparent", border: "none", cursor: "pointer", color: "#C8C4BC", padding: 4 }}
+            style={{ background: "transparent", border: "none", cursor: "pointer", color: "#6C6D6E", padding: 4 }}
           >
             <X size={20} />
           </button>
@@ -84,11 +84,11 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
         {/* Empty state */}
         {items.length === 0 && (
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center" }}>
-            <ShoppingBag size={48} stroke="#2A2820" style={{ marginBottom: 16 }} />
-            <p style={{ fontSize: 16, fontWeight: 600, color: "#4A4535", margin: "0 0 8px" }}>
+            <ShoppingBag size={48} stroke="#6C6D6E" style={{ marginBottom: 16 }} />
+            <p style={{ fontSize: 16, fontWeight: 600, color: "#6C6D6E", margin: "0 0 8px" }}>
               Your cart is empty
             </p>
-            <p style={{ fontSize: 13, color: "#3A3528", margin: "0 0 24px" }}>
+            <p style={{ fontSize: 13, color: "#6C6D6E", margin: "0 0 24px" }}>
               Add items from the shop to get started
             </p>
             <Link

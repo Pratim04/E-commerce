@@ -9,8 +9,8 @@ export default function UndoSnackbar({ removed, onUndo }) {
         left: "50%",
         transform: `translateX(-50%) translateY(${removed ? 0 : 80}px)`,
         transition: "transform 0.3s ease",
-        background: "#2A2820",
-        border: "1px solid #3A3528",
+        background: "#6C6D6E",
+        border: "1px solid #6C6D6E",
         borderRadius: 6,
         padding: "12px 20px",
         display: "flex",
@@ -21,16 +21,16 @@ export default function UndoSnackbar({ removed, onUndo }) {
         whiteSpace: "nowrap",
       }}
     >
-      <span style={{ fontSize: 13, color: "#C8C4BC" }}>
+      <span style={{ fontSize: 13, color: "#6C6D6E" }}>
         Removed{" "}
-        <strong style={{ color: "#F0EBE0" }}>{removed?.name}</strong>
+        <strong style={{ color: "#FCFFFC" }}>{removed?.name}</strong>
       </span>
       <button
         onClick={onUndo}
         style={{
           fontSize: 12,
           fontWeight: 700,
-          color: "#C9A84C",
+          color: "#FCFFFC",
           background: "none",
           border: "none",
           cursor: "pointer",
