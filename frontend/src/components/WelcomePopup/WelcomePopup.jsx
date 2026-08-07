@@ -219,7 +219,7 @@ export default function WelcomePopup() {
             style={{
               background: "none",
               border: "none",
-              color: "#EDEAE0",
+              color: "#1d1d1d",
               fontSize: 12.5,
               cursor: "pointer",
               fontFamily: "'Alegreya SC', serif",

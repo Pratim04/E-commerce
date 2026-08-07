@@ -80,11 +80,11 @@ export default function ReviewsSection({ productId }) {
     : 0;
 
   // Count per star (5 → 1) for the breakdown bars
-  const counts = [5, 4, 3, 2, 1].map(star => ({
-    star,
-    count: reviews.filter(r => r.rating === star).length,
-  }));
-  const maxCount = Math.max(1, ...counts.map(c => c.count));
+  // const counts = [5, 4, 3, 2, 1].map(star => ({
+  //   star,
+  //   count: reviews.filter(r => r.rating === star).length,
+  // }));
+  // const maxCount = Math.max(1, ...counts.map(c => c.count));
 
   return (
     <div style={{ maxWidth: 1200, margin: "0 auto", padding: "48px 16px" }}>
@@ -109,16 +109,20 @@ export default function ReviewsSection({ productId }) {
             Based on {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
           </p>
 
-          {counts.map(({ star, count }) => (
+          {/* {counts.map(({ star, count }) => (
             <div key={star} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 11, color: "#6C6D6E", width: 12, fontFamily: "'Alegreya SC', serif" }}>{star}</span>
+              <span style={{ fontSize: 11, color: "#6C6D6E", width: 12, fontFamily: "'Alegreya SC', serif" }}>
+                {star}
+              </span>
               <Star size={11} fill="#FCFFFC" stroke="#FCFFFC" />
               <div style={{ flex: 1, height: 6, background: "#6C6D6E", borderRadius: 3, overflow: "hidden" }}>
                 <div style={{ width: `${(count / maxCount) * 100}%`, height: "100%", background: "#FCFFFC" }} />
               </div>
-              <span style={{ fontSize: 11, color: "#6C6D6E", width: 18, textAlign: "right", fontFamily: "'Alegreya SC', serif" }}>{count}</span>
+              <span style={{ fontSize: 11, color: "#6C6D6E", width: 18, textAlign: "right", fontFamily: "'Alegreya SC', serif" }}>
+                {count}
+              </span>
             </div>
-          ))}
+          ))} */}
         </div>
 
         {/* Right: write/edit review form + review list */}

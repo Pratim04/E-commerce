@@ -11,28 +11,41 @@ import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
 import NotifyMeButton from "../components/ProductDetails/NotifyMeButton";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
+import ProductCard from "../components/CustomProductCard/ProductCard";
 
 export default function ProductDetailsPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { id }   = useParams();
+  const { id } = useParams();
 
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
   const { locked } = useLaunchLock();
 
-  const [product, setProduct]       = useState(null);
-  const [loading, setLoading]       = useState(true);
-  const [error, setError]           = useState("");
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedSize, setSelectedSize] = useState(null);
-  const [sizeError, setSizeError]       = useState("");
-  const [cartFlash, setCartFlash]       = useState(false);
-  const [activeImage, setActiveImage]   = useState(0);
+  const [sizeError, setSizeError] = useState("");
+  const [cartFlash, setCartFlash] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
+  const [recommendedProducts, setRecommendedProducts] = useState([]);
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         const res = await api.get(`/admin/public/products/${id}`);
         setProduct(res.data.product);
+        const allProducts = await api.get("/admin/public/products");
+        const recommended = allProducts.data.products
+          .filter(
+            (p) =>
+              p._id !== res.data.product._id &&
+              p.category === res.data.product.category
+          )
+          .sort(() => Math.random() - 0.4)
+          .slice(0, 4);
+
+        setRecommendedProducts(recommended);
       } catch (err) {
         setError("Product not found.");
       } finally {
@@ -42,6 +55,13 @@ export default function ProductDetailsPage() {
     fetchProduct();
   }, [id]);
 
+  // smooth scroll after click
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth", // use "auto" if you don't want animation
+    });
+  }, [id]);
   // Deep-link support: /product/:id#reviews scrolls straight to the reviews
   // section (used by the "Write Review" button on delivered orders).
   useEffect(() => {
@@ -72,7 +92,7 @@ export default function ProductDetailsPage() {
   }
 
   const wishlisted = isWishlisted(product._id);
-  const discount   = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+  const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 
   const handleAddToCart = async () => {
     if (!selectedSize) { setSizeError("Please select a size before adding to cart."); return; }
@@ -244,11 +264,47 @@ export default function ProductDetailsPage() {
         <ReviewsSection productId={product._id} />
       </div>
 
+      {/* You May Also Like */}
+      <div style={{ maxWidth: 1200, margin: "48px auto", padding: "0 16px" }}>
+        <h2
+          style={{
+            fontSize: 22,
+            fontWeight: 800,
+            color: "#FCFFFC",
+            marginBottom: 24,
+            fontFamily: "'Alegreya SC', serif",
+          }}
+        >
+          You May Also Like
+        </h2>
+
+        <div className="recommended-products-grid">
+          {recommendedProducts.map((item) => (
+            <ProductCard key={item._id} product={{ ...item, id: item._id }} />
+          ))}
+        </div>
+      </div>
+
       <style>{`
         @media (min-width: 768px) {
-          .product-details-grid { grid-template-columns: 1fr 1fr !important; }
+          .product-details-grid {
+            grid-template-columns: 1fr 1fr !important;
+          }
         }
-      `}</style>
+
+        .recommended-products-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 16px;
+        }
+
+      @media (min-width: 768px) {
+        .recommended-products-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 20px;
+        }
+      }
+    `}</style>
     </div>
   );
 }
