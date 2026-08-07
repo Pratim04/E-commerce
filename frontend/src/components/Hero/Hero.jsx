@@ -100,9 +100,8 @@ export default function Hero() {
                 </span>
               ))}
             </h1>
-
             {/* Sub */}
-            <p className="font-body text-brand-cream/70 text-base sm:text-lg max-w-lg mb-0 ">
+            <p className="font-body text-brand-cream text-base sm:text-lg max-w-lg mb-0 ">
               {slide.sub}
             </p>
 

@@ -76,7 +76,7 @@ export default function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", paddingTop: "120px", textAlign: "center", background: "#1D1D1D", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
+      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-muted font-display">
         Loading product...
       </div>
     );
@@ -84,7 +84,7 @@ export default function ProductDetailsPage() {
 
   if (error || !product) {
     return (
-      <div style={{ minHeight: "100vh", paddingTop: "120px", textAlign: "center", background: "#1D1D1D", color: "#FCFFFC" }}>
+      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-cream">
         <p style={{ fontSize: 16, marginBottom: 16 }}>Product not found.</p>
         <Link to="/ShopAll" style={{ color: "#FCFFFC", fontSize: 13 }}>← Back to all products</Link>
       </div>

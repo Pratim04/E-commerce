@@ -56,20 +56,16 @@ export default function AllProducts() {
     });
 
   const typeToggle = (
-    <div style={{ display: "flex", gap: 8, marginBottom: 16, borderBottom: "1px solid #6C6D6E", paddingBottom: 16 }}>
+    <div className="flex gap-2 mb-4 border-b border-brand-border pb-4">
       {productTypes.map(type => (
         <button
           key={type}
           onClick={() => setSelectedType(type)}
-          style={{
-            padding: "8px 18px", borderRadius: 4, border: "1px solid",
-            fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
-            fontFamily: "'Alegreya SC', serif", textTransform: "uppercase", letterSpacing: "0.08em",
-            transition: "all 0.15s",
-            background:  selectedType === type ? "#C0202A" : "transparent",
-            borderColor: selectedType === type ? "#C0202A" : "#6C6D6E",
-            color:       selectedType === type ? "#fff" : "#6C6D6E",
-          }}
+          className={`px-[18px] py-2 rounded border text-xs font-bold whitespace-nowrap font-display uppercase tracking-[0.08em] transition-all duration-150 ${
+            selectedType === type
+              ? "bg-brand-btn border-brand-btn text-brand-gold"
+              : "bg-transparent border-brand-border text-brand-muted"
+          }`}
         >
           {type}
         </button>
@@ -78,37 +74,31 @@ export default function AllProducts() {
   );
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
-            The Full Range · Customized & Everyday
-          </p>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
+      <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
+        <div className="max-w-[1200px] mx-auto">
+          <h1 className="text-[clamp(26px,5vw,46px)] font-extrabold mb-2.5 tracking-[-0.02em] text-brand-gold font-display">
             All Products
           </h1>
-          <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
-            Browse our complete collection — brand-crafted exclusives and everyday essentials, all in one place.
-          </p>
           {searchQuery && (
-            <div style={{ marginTop: 14, display: "inline-flex", alignItems: "center", gap: 8, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4, padding: "6px 10px 6px 14px", fontSize: 12, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
-              Results for "<strong style={{ color: "#FCFFFC" }}>{searchQuery}</strong>"
-              <button onClick={clearSearch} style={{ background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", padding: 2, display: "flex" }} aria-label="Clear search">✕</button>
+            <div className="mt-3.5 inline-flex items-center gap-2 bg-brand-dark border border-brand-border rounded pl-3.5 pr-2.5 py-1.5 text-xs text-brand-gold font-body">
+              Results for "<strong className="text-brand-gold font-display">{searchQuery}</strong>"
+              <button onClick={clearSearch} className="bg-transparent border-none text-brand-muted cursor-pointer p-0.5 flex" aria-label="Clear search">✕</button>
             </div>
           )}
         </div>
       </div>
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
+      <div className="max-w-[1200px] mx-auto px-4 py-6">
 
         {error && (
-          <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
+          <div className="bg-[#2A0A0A] border border-brand-btn rounded px-3.5 py-2.5 mb-4 text-[13px] text-brand-btn font-body">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div style={{ textAlign: "center", padding: "80px 0", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
+          <div className="text-center py-20 text-brand-muted font-display">
             Loading products...
           </div>
         ) : (
@@ -133,16 +123,16 @@ export default function AllProducts() {
             />
 
             {filteredProducts.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "80px 20px", color: "#6C6D6E" }}>
-                <p style={{ fontSize: 16, margin: "0 0 12px" }}>
+              <div className="text-center py-20 px-5 text-brand-muted font-body">
+                <p className="text-base mb-3">
                   {searchQuery ? `No products match "${searchQuery}".` : "No products match your filters."}
                 </p>
-                <button onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); clearSearch(); }} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+                <button onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); clearSearch(); }} className="text-brand-gold bg-transparent border-none cursor-pointer text-[13px] font-body">
                   Clear all filters
                 </button>
               </div>
             ) : (
-              <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                 {filteredProducts.map(product => (
                   <ProductCard key={product._id} product={{ ...product, id: product._id }} />
                 ))}
@@ -151,11 +141,6 @@ export default function AllProducts() {
           </>
         )}
       </div>
-
-      <style>{`
-        @media (min-width: 640px)  { .product-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 16px !important; } }
-        @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
-      `}</style>
     </div>
   );
 }
