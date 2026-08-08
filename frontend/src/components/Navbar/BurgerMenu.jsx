@@ -34,7 +34,7 @@ export default function BurgerMenu({ isOpen, onClose }) {
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-brand-border">
-          <span className="font-display font-bold text-xl tracking-[0.15em] text-brand-btn">
+          <span className="font-display font-bold text-xl tracking-[0.15em] text-brand-bmenu">
             MENU
           </span>
           <button

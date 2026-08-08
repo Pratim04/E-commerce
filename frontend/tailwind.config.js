@@ -24,6 +24,7 @@ module.exports = {
           
           marqueebg: "#445248", // marquee bg
           marqueeText: "#e8e4dc", // marquee Text
+          bmenu: "#bdc7c4",
           
           // Tinted badge backgrounds — solid colors approximating the original
           // translucent look (original color blended over brand.dark at ~13%/33% opacity)

@@ -2,15 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 
 import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.PNG";
-// import DesktopSlideOne from "../../assets/HeroBanner/SlideShowB/Desktop/";
-
 import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.PNG";
-// import DesktopSlideTwo from "../../assets/HeroBanner/SlideShowB/Desktop/";
-
 import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThree.PNG";
-// import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/";
 
-// Placeholder poster slides — replace image URLs with actual brand photos
 const slides = [
   {
     id: 1,
@@ -20,6 +14,9 @@ const slides = [
     sub: "Custom clothing crafted for the fearless.",
     cta: "Retroriwaaz Originals",
     href: "/customized",
+    // independent knobs per screen size
+    mobilePosition: "top-center",
+    desktopPosition: "bottom-left",
   },
   {
     id: 2,
@@ -29,6 +26,8 @@ const slides = [
     sub: "Made for uncommon personalities",
     cta: "Chic & Casuals",
     href: "/nonCustomized",
+    mobilePosition: "middle-center",
+    desktopPosition: "bottom-left",
   },
   {
     id: 3,
@@ -38,18 +37,45 @@ const slides = [
     sub: "Your vibe. Your denim.",
     cta: "Shop All",
     href: "/ShopAll",
+    mobilePosition: "bottom-center",
+    desktopPosition: "bottom-left",
   },
 ];
 
-// How much the image can zoom in as you scroll through the hero.
-// 0.15 = image grows up to 15% larger. Tune this to taste.
 const MAX_ZOOM = 0.30;
+const OVERLAY_FADE_AMOUNT = 0.30;
 
-// How much the dark overlay fades out as you scroll through the hero.
-// 1   = overlay fully disappears by the time you've scrolled past the hero (fully normal/bright image).
-// 0.3 = overlay never drops below 30% of its starting darkness.
-// Set to 0 to disable fading (overlay stays constant, like before).
-const OVERLAY_FADE_AMOUNT = .30;
+// Mobile classes (below sm breakpoint)
+const MOBILE_POSITION_CLASSES = {
+  "top-left": "justify-start items-start pt-28 text-left",
+  "top-right": "justify-start items-end pt-28 text-right",
+  "top-center": "justify-start items-center pt-28 text-center",
+
+  "middle-left": "justify-center items-start text-left",
+  "middle-right": "justify-center items-end text-right",
+  "middle-center": "justify-center items-center text-center",
+  "center": "justify-center items-center text-center", // alias
+
+  "bottom-left": "justify-end items-start pb-24 text-left",
+  "bottom-right": "justify-end items-end pb-24 text-right",
+  "bottom-center": "justify-end items-center pb-24 text-center",
+};
+
+// Desktop classes (sm breakpoint and up) — prefixed with sm:
+const DESKTOP_POSITION_CLASSES = {
+  "top-left": "sm:justify-start sm:items-start sm:pt-28 sm:text-left",
+  "top-right": "sm:justify-start sm:items-end sm:pt-28 sm:text-right",
+  "top-center": "sm:justify-start sm:items-center sm:pt-28 sm:text-center",
+
+  "middle-left": "sm:justify-center sm:items-start sm:text-left",
+  "middle-right": "sm:justify-center sm:items-end sm:text-right",
+  "middle-center": "sm:justify-center sm:items-center sm:text-center",
+  "center": "sm:justify-center sm:items-center sm:text-center", // alias
+
+  "bottom-left": "sm:justify-end sm:items-start sm:pb-12 sm:text-left",
+  "bottom-right": "sm:justify-end sm:items-end sm:pb-12 sm:text-right",
+  "bottom-center": "sm:justify-end sm:items-center sm:pb-12 sm:text-center",
+};
 
 export default function Hero() {
   const [current, setCurrent] = useState(0);
@@ -69,16 +95,12 @@ export default function Hero() {
     return () => clearInterval(interval);
   }, []);
 
-  // Scroll-driven zoom: as the hero scrolls out of view, the background
-  // image scales up slightly, giving a subtle "push in" feel while the
-  // rest of the page content comes up over it.
   useEffect(() => {
     const handleScroll = () => {
       const section = sectionRef.current;
       if (!section) return;
 
       const sectionHeight = section.offsetHeight || 1;
-      // Progress from 0 (top of hero at top of viewport) to 1 (hero fully scrolled past)
       const progress = Math.min(Math.max(window.scrollY / sectionHeight, 0), 1);
       const nextScale = 1 + progress * MAX_ZOOM;
       const nextOverlayOpacity = 1 - progress * OVERLAY_FADE_AMOUNT;
@@ -93,22 +115,10 @@ export default function Hero() {
   }, []);
 
   const slide = slides[current];
+  const mobileClasses = MOBILE_POSITION_CLASSES[slide.mobilePosition] || MOBILE_POSITION_CLASSES["bottom-left"];
+  const desktopClasses = DESKTOP_POSITION_CLASSES[slide.desktopPosition] || DESKTOP_POSITION_CLASSES["bottom-left"];
 
-  // Builds the dark gradient as a CSS gradient string, scaled by how much
-  // overlay opacity should currently show (fades out as you scroll).
-  // Placed as the FIRST layer in backgroundImage so it paints on top of
-  // the photo, avoiding the need for a separate overlay <div>.
   const gradientLayer = `linear-gradient(to top, rgba(0,0,0,${(0.7 * overlayOpacity).toFixed(2)}) 0%, rgba(0,0,0,${(0.4 * overlayOpacity).toFixed(2)}) 50%, rgba(0,0,0,${(0.2 * overlayOpacity).toFixed(2)}) 100%)`;
-
-  const bgLayerStyle = (imageUrl) => ({
-    backgroundImage: `${gradientLayer}, url(${imageUrl})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    transform: `scale(${scale})`,
-    transformOrigin: "center center",
-    filter: "brightness(0.9)",
-    willChange: "transform",
-  });
 
   return (
     <section
@@ -116,17 +126,12 @@ export default function Hero() {
       className="relative w-full overflow-hidden h-[calc(100svh-57px)] md:h-screen"
     >
       <div className="absolute inset-0">
-        {/* Background image — this wrapper handles the scroll zoom.
-            overflow-hidden on the parent keeps the scaled image from
-            spilling past the section bounds. */}
         <div className="absolute inset-0 overflow-hidden">
           <div
             className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}
             style={{
               transform: `scale(${scale})`,
               transformOrigin: "center center",
-              // Zoom itself stays smooth/continuous with scroll, no extra transition
-              // needed on transform — this keeps it tied 1:1 to scroll position.
               willChange: "transform",
             }}
           >
@@ -141,30 +146,21 @@ export default function Hero() {
             </picture>
           </div>
 
-          {/* Darkening overlay — stronger toward the bottom where the text sits,
-              so the copy pops without flattening the whole image to gray.
-              Its opacity fades out as you scroll, so by the time the hero
-              scrolls past, the image reads at normal/full brightness. */}
           <div
             className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20"
             style={{ opacity: overlayOpacity, willChange: "opacity" }}
           ></div>
         </div>
 
-        {/* Content — absolutely positioned inside the fixed-height wrapper
-            so it can never stretch the section taller than one screen */}
-        <div className="absolute inset-0 flex flex-col justify-end pb-10 sm:pb-12 px-6 sm:px-12 max-w-7xl mx-auto">
+        {/* Position driven per-slide, independently for mobile vs desktop */}
+        <div
+          className={`absolute inset-0 flex flex-col px-6 sm:px-12 max-w-7xl mx-auto ${mobileClasses} ${desktopClasses}`}
+        >
           <div
             className={`transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
           >
-            {/* Eyebrow */}
-            {/* <p className="font-mono text-brand-gold text-xs sm:text-sm tracking-[0.25em] uppercase mb-4">
-              Retroriwaaz
-            </p> */}
-
-            {/* Headline */}
             <h1
-              className="font-display font-black text-brand-heading leading-none mb-0 text-[clamp(2.5rem,8vw,7rem)]"
+              className="font-display font-black text-brand-heading leading-none mb-0 text-[2.25rem] sm:text-[clamp(2.5rem,8vw,7rem)]"
             >
               {slide.tagline.split(" ").map((word, i) => (
                 <span key={i} className={i % 2 === 1 ? "text-brand-red" : ""}>
@@ -172,23 +168,12 @@ export default function Hero() {
                 </span>
               ))}
             </h1>
-            {/* Sub */}
-            <p className="font-body text-brand-description text-base sm:text-lg max-w-lg mb-0 ">
+            <p className="font-body text-brand-description text-[15px] sm:text-[20px] max-w-lg mb-0 whitespace-pre-line">
               {slide.sub}
             </p>
-
-            {/* CTA */}
-            {/* 
-              href={slide.href}
-              className="inline-flex items-center gap-3 bg-brand-btn hover:bg-brand-red text-white font-body font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all duration-300 hover:gap-5 group focus:outline-none focus:ring-2 focus:ring-brand-gold"
-            >
-              {slide.cta}
-              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </a> */}
           </div>
         </div>
 
-        {/* Slide indicators */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
           {slides.map((_, i) => (
             <button
