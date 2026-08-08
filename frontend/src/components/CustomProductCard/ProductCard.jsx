@@ -140,7 +140,7 @@ export default function ProductCard({ product }) {
             <button
               disabled
               title="Orders open soon"
-              className="flex items-center gap-1 bg-brand-muted text-brand-muted border border-brand-muted rounded px-2.5 py-1.5 text-[10px] font-semibold cursor-not-allowed font-body"
+              className="flex items-center gap-1 bg-brand-dark text-brand-muted border border-brand-border rounded px-2.5 py-1.5 text-[10px] font-semibold cursor-not-allowed font-body"
             >
               Coming Soon
             </button>

@@ -1,19 +1,31 @@
 // components/ProductDetails/SizeSelector.jsx
 // Size buttons + a "View Size Chart" link that toggles an inline chart image
-// (or a placeholder table if no image is supplied).
+// (or the brand's real size chart table, with an inches/cm toggle, if no
+// image is supplied).
 
 import React, { useState } from "react";
 import { Ruler, ChevronDown, ChevronUp } from "lucide-react";
 
-const FALLBACK_CHART = [
-  { size: "S",  chest: "36", length: "27", shoulder: "17" },
-  { size: "M",  chest: "38", length: "28", shoulder: "18" },
-  { size: "L",  chest: "40", length: "29", shoulder: "19" },
-  { size: "XL", chest: "42", length: "30", shoulder: "20" },
-];
+const SIZE_CHART = {
+  in: [
+    { size: "XS", waist: "26",   hips: "34",  length: "42" },
+    { size: "S",  waist: "28",   hips: "36",  length: "42" },
+    { size: "M",  waist: "30",   hips: "38",  length: "42" },
+    { size: "L",  waist: "32",   hips: "40",  length: "42" },
+    { size: "XL", waist: "34",   hips: "42",  length: "42" },
+  ],
+  cm: [
+    { size: "XS", waist: "66",   hips: "86.4", length: "107" },
+    { size: "S",  waist: "71.1", hips: "91.4", length: "107" },
+    { size: "M",  waist: "76.2", hips: "96.5", length: "107" },
+    { size: "L",  waist: "81.3", hips: "102",  length: "107" },
+    { size: "XL", waist: "86.4", hips: "107",  length: "107" },
+  ],
+};
 
 export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeChartImage }) {
   const [chartOpen, setChartOpen] = useState(false);
+  const [unit, setUnit] = useState("in");
 
   return (
     <div className="mb-6">
@@ -58,25 +70,46 @@ export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeCh
             />
           ) : (
             <>
-              <p className="text-[11px] text-brand-description font-body mb-2.5">
-                All measurements in inches
-              </p>
+              <div className="flex items-center justify-between mb-2.5">
+                <p className="text-[11px] text-brand-description font-body m-0">
+                  All measurements in {unit === "in" ? "inches" : "centimetres"}
+                </p>
+                <div className="flex border border-brand-border rounded overflow-hidden">
+                  {[
+                    { key: "in", label: "Inches" },
+                    { key: "cm", label: "Centimetres" },
+                  ].map(opt => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setUnit(opt.key)}
+                      className={`px-2.5 py-1 text-[10px] font-semibold font-body cursor-pointer border-none ${
+                        unit === opt.key
+                          ? "bg-brand-gold text-brand-dark"
+                          : "bg-transparent text-brand-description"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-brand-border">
                     <th className="text-left px-2 py-1.5 text-brand-gold font-body">Size</th>
-                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Chest</th>
+                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Waist</th>
+                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Hips</th>
                     <th className="text-left px-2 py-1.5 text-brand-gold font-body">Length</th>
-                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Shoulder</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {FALLBACK_CHART.map(row => (
+                  {SIZE_CHART[unit].map(row => (
                     <tr key={row.size} className="border-b border-brand-border">
                       <td className="px-2 py-1.5 text-brand-gold font-semibold">{row.size}</td>
-                      <td className="px-2 py-1.5 text-brand-description">{row.chest}"</td>
-                      <td className="px-2 py-1.5 text-brand-description">{row.length}"</td>
-                      <td className="px-2 py-1.5 text-brand-description">{row.shoulder}"</td>
+                      <td className="px-2 py-1.5 text-brand-description">{row.waist}{unit === "in" ? '"' : ""}</td>
+                      <td className="px-2 py-1.5 text-brand-description">{row.hips}{unit === "in" ? '"' : ""}</td>
+                      <td className="px-2 py-1.5 text-brand-description">{row.length}{unit === "in" ? '"' : ""}</td>
                     </tr>
                   ))}
                 </tbody>

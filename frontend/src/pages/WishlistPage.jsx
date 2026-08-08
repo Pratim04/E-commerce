@@ -124,7 +124,7 @@ function WishlistCard({ product }) {
             selectedSize && !locked ? "cursor-pointer" : "cursor-not-allowed"
           } ${
             locked
-              ? "bg-brand-muted text-brand-muted"
+              ? "bg-brand-dark border border-brand-border text-brand-muted"
               : justAdded
               ? "bg-brand-success text-[#111]"
               : selectedSize

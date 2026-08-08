@@ -58,7 +58,7 @@ export default function CartSummary({
             <button
               onClick={handleApply}
               disabled={applying}
-              className={`px-3.5 bg-brand-btn border border-brand-btn rounded-md text-white text-xs font-bold font-body tracking-wide whitespace-nowrap ${
+              className={`px-3.5 bg-brand-muted border border-brand-muted rounded-md text-brand-gold text-xs font-bold font-body tracking-wide whitespace-nowrap ${
                 applying ? "cursor-default opacity-60" : "cursor-pointer opacity-100"
               }`}
             >
@@ -104,7 +104,7 @@ export default function CartSummary({
           title={locked ? "Orders open soon" : undefined}
           className={`w-full py-[13px] rounded-full text-sm font-bold tracking-wide uppercase ${
             locked
-              ? "bg-brand-muted text-brand-muted border border-brand-muted cursor-not-allowed"
+              ? "bg-brand-dark text-brand-muted border border-brand-border cursor-not-allowed"
               : "bg-brand-btn text-white border-none cursor-pointer"
           }`}
         >
