@@ -10,7 +10,7 @@ const creditWallet = async (userId, amount, reason, { relatedOrder = null, relat
   const user = await User.findByIdAndUpdate(
     userId,
     { $inc: { walletBalance: amount } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!user) throw new Error("User not found for wallet credit.");
 
@@ -36,7 +36,7 @@ const debitWallet = async (userId, amount, reason, { relatedOrder = null, relate
   const user = await User.findOneAndUpdate(
     { _id: userId, walletBalance: { $gte: amount } },
     { $inc: { walletBalance: -amount } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!user) {
     const err = new Error("Insufficient wallet balance.");

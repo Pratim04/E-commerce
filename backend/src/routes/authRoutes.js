@@ -50,7 +50,7 @@ router.put("/profile", protect, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { name, email, phone },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).select("name email phone createdAt");
     res.json({
       user: {
@@ -83,7 +83,7 @@ router.put("/address", protect, async (req, res) => {
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { savedAddress: req.body },
-      { new: true, runValidators: false }
+      { returnDocument: "after", runValidators: false }
     ).select("savedAddress");
     res.json({ address: user.savedAddress });
   } catch (err) {

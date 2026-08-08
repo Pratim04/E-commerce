@@ -32,7 +32,7 @@ const applyCouponUsage = async (couponCode, userId, userEmail) => {
     const coupon = await Coupon.findOneAndUpdate(
       { code: couponCode.trim().toUpperCase() },
       { $inc: { usedCount: 1 } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!coupon) return;
 
@@ -65,7 +65,7 @@ const reserveStock = async (items) => {
           { $set: { stock: { $subtract: ["$stock", item.quantity] } } },
           { $set: { inStock: { $gt: ["$stock", 0] } } },
         ],
-        { new: true, updatePipeline: true }
+        { returnDocument: "after", updatePipeline: true }
       );
 
       if (!updated) {
@@ -363,7 +363,7 @@ const verifyPayment = async (req, res) => {
         razorpayPaymentId: razorpay_payment_id,
         razorpaySignature: razorpay_signature,
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!order) return res.status(404).json({ message: "Order not found." });
@@ -593,7 +593,7 @@ const updateOrderStatus = async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       update,
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!order) return res.status(404).json({ message: "Order not found." });
 

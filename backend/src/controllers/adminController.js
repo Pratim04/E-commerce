@@ -43,7 +43,7 @@ const updateProduct = async (req, res) => {
         if (!before) return res.status(404).json({ message: "Product not found." });
 
         const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
     });
     if (!product)

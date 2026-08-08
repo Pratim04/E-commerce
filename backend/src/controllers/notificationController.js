@@ -31,9 +31,10 @@ const markAsRead = async (req, res) => {
     const notification = await Notification.findByIdAndUpdate(
       req.params.id,
       { read: true },
-      { new: true }
+      { returnDocument: "after" },
     );
-    if (!notification) return res.status(404).json({ message: "Notification not found." });
+    if (!notification)
+      return res.status(404).json({ message: "Notification not found." });
     res.json({ notification });
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });
@@ -50,4 +51,9 @@ const markAllAsRead = async (req, res) => {
   }
 };
 
-module.exports = { getNotifications, getUnreadCount, markAsRead, markAllAsRead };
+module.exports = {
+  getNotifications,
+  getUnreadCount,
+  markAsRead,
+  markAllAsRead,
+};

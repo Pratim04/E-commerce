@@ -73,7 +73,7 @@ const updateCoupon = async (req, res) => {
     }
 
     const coupon = await Coupon.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
     if (!coupon) return res.status(404).json({ message: "Coupon not found." });

@@ -38,7 +38,7 @@ const reserveExchangeStock = async (items) => {
           { $set: { stock: { $subtract: ["$stock", item.quantity] } } },
           { $set: { inStock: { $gt: ["$stock", 0] } } },
         ],
-        { new: true, updatePipeline: true }
+        { returnDocument: "after", updatePipeline: true }
       );
       if (!updated) {
         const err = new Error(`"${item.name}" doesn't have enough stock in size ${item.size} for the exchange.`);

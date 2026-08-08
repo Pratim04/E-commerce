@@ -58,7 +58,7 @@ export default function CartSummary({
             <button
               onClick={handleApply}
               disabled={applying}
-              className={`px-3.5 bg-brand-muted border border-brand-muted rounded-md text-brand-gold text-xs font-bold font-body tracking-wide whitespace-nowrap ${
+              className={`px-3.5 bg-brand-btn border border-brand-btn rounded-md text-white text-xs font-bold font-body tracking-wide whitespace-nowrap ${
                 applying ? "cursor-default opacity-60" : "cursor-pointer opacity-100"
               }`}
             >

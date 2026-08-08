@@ -53,13 +53,13 @@ export default function DeliveryCheck() {
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
           onKeyDown={handleKeyDown}
           placeholder="Enter pincode"
-          className="flex-1 bg-brand-dark border border-brand-border rounded text-brand-gold outline-none font-display text-[13px] px-3 py-2.5"
+          className="flex-1 min-w-0 bg-brand-dark border border-brand-border rounded text-brand-gold outline-none font-display text-[13px] px-3 py-2.5"
         />
         <button
           onClick={handleCheck}
           disabled={loading}
-          className={`px-4.5 py-2.5 bg-brand-btn text-brand-gold border-none rounded text-xs font-bold font-display flex items-center gap-1.5 whitespace-nowrap ${
-            loading ? "cursor-not-allowed" : "cursor-pointer"
+          className={`flex-shrink-0 px-5 py-2.5 bg-brand-btn text-brand-gold border-none rounded text-xs font-bold font-display flex items-center justify-center gap-1.5 whitespace-nowrap min-w-[84px] ${
+            loading ? "cursor-not-allowed opacity-80" : "cursor-pointer"
           }`}
         >
           {loading ? <Loader2 size={13} className="delivery-check-spin" /> : "Check"}
