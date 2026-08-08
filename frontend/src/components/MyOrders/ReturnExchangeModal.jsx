@@ -267,7 +267,7 @@ const ReturnExchangeModal = ({ order, exchangeableProductIds, productSizes, onSu
         </div>
 
         <div className="flex gap-3 px-6 py-4 flex-shrink-0 border-t border-brand-muted">
-          <button onClick={onClose} className="flex-1 py-3 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted border border-brand-muted text-brand-muted font-body">
+          <button onClick={onClose} className="flex-1 py-3 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted/[15%] border border-brand-muted text-brand-gold font-body">
             Cancel
           </button>
           <button

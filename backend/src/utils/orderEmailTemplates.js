@@ -43,7 +43,6 @@ const orderConfirmationEmail = (order) => {
 
       <table style="width:100%;font-size:13px;color:#9A9070;margin-bottom:24px;">
         <tr><td>Subtotal</td><td style="text-align:right;">₹${order.subtotal.toLocaleString()}</td></tr>
-        <tr><td>Delivery</td><td style="text-align:right;">₹${(order.deliveryCharge || 0).toLocaleString()}</td></tr>
         ${order.discount > 0 ? `<tr><td>Discount</td><td style="text-align:right;">-₹${order.discount.toLocaleString()}</td></tr>` : ""}
         <tr style="color:#C9A84C;font-weight:700;font-size:15px;">
           <td style="padding-top:8px;">Total</td>

@@ -121,7 +121,6 @@ function AppInner() {
     applyCoupon,
     removeCoupon,
     subtotal,
-    deliveryCharge,
     discount,
     total,
   } = useCartWishlist();
@@ -141,7 +140,6 @@ function AppInner() {
     applyCoupon,
     removeCoupon,
     subtotal,
-    deliveryCharge,
     discount,
     total,
     totalItems: totalCartItems,

@@ -150,7 +150,7 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
             <span className="text-base font-bold text-brand-gold font-body">
               ₹{order.total.toLocaleString()}
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 bg-brand-muted border border-brand-muted text-brand-muted font-body">
+            <span className="text-[10px] px-1.5 py-0.5 bg-brand-muted/[9%] border border-brand-muted/[25%] text-brand-gold font-body">
               {order.paymentMethod === 'razorpay' ? 'Razorpay' : 'COD'}
             </span>
           </div>
@@ -187,8 +187,8 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
             <RefreshCw size={12} /> Return/Exchange In Progress
           </span>
         )}
-        <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} colorClass="text-brand-muted bg-brand-muted border-brand-muted" />
-        <ActionBtn icon={ShoppingCart} label={locked ? "Launching Soon" : buyingAgain ? "Adding..." : "Buy Again"} onClick={handleBuyAgain} colorClass="text-brand-muted bg-brand-muted border-brand-muted" disabled={locked} />
+        <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} colorClass="text-brand-gold bg-brand-muted/[9%] border-brand-muted/[25%]" />
+        <ActionBtn icon={ShoppingCart} label={locked ? "Launching Soon" : buyingAgain ? "Adding..." : "Buy Again"} onClick={handleBuyAgain} colorClass="text-brand-gold bg-brand-muted/[9%] border-brand-muted/[25%]" disabled={locked} />
         {canReview && (
           <ActionBtn
             icon={Star}
@@ -262,7 +262,6 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
             <div className="p-3 flex flex-col gap-2 bg-brand-dark border border-brand-muted">
               {[
                 { label: 'Subtotal', value: `₹${order.subtotal.toLocaleString()}` },
-                { label: 'Shipping', value: order.deliveryCharge === 0 ? 'FREE' : `₹${order.deliveryCharge}` },
                 { label: 'Discount', value: `-₹${order.discount.toLocaleString()}`, red: true },
                 ...(order.walletAmountUsed > 0 ? [{ label: 'Wallet Used', value: `-₹${order.walletAmountUsed.toLocaleString()}`, red: true }] : []),
               ].map(({ label, value, red }) => (

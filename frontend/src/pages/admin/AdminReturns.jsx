@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, RefreshCw, ChevronDown, ChevronUp, Package, X, Wallet, Landmark } from "lucide-react";
 import api from "../../services/api";
+import AdminNotificationBell from "../../components/AdminNotificationBell";
 
 const STATUS_FILTERS = ["all", "requested", "approved", "picked_up", "received", "refunded", "exchange_shipped", "rejected", "cancelled"];
 
@@ -116,12 +117,15 @@ export default function AdminReturns() {
       {/* Header */}
       <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
         <div className="max-w-[1100px] mx-auto">
-          <button
-            onClick={() => navigate("/admin")}
-            className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer mb-4"
-          >
-            <ChevronLeft size={14} /> Back to Admin
-          </button>
+          <div className="flex items-start justify-between gap-4">
+            <button
+              onClick={() => navigate("/admin")}
+              className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer mb-4"
+            >
+              <ChevronLeft size={14} /> Back to Admin
+            </button>
+            <AdminNotificationBell />
+          </div>
           <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
             Admin · Returns &amp; Exchanges
           </p>

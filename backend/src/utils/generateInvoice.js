@@ -151,7 +151,6 @@ function generateInvoice(order, res) {
   };
 
   row("Subtotal", `Rs ${(order.subtotal || 0).toLocaleString("en-IN")}`);
-  row("Delivery", order.deliveryCharge ? `Rs ${order.deliveryCharge.toLocaleString("en-IN")}` : "FREE");
   if (order.discount > 0) row("Discount", `- Rs ${order.discount.toLocaleString("en-IN")}`);
   doc.moveTo(totalsX, y).lineTo(545, y).strokeColor("#DDD6C8").stroke();
   y += 8;

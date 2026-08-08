@@ -4,14 +4,14 @@ import ProductFilters from "../components/Filter/ProductFilters";
 import api from "../services/api";
 
 export default function ReadyToWear() {
-  const [products, setProducts]                 = useState([]);
-  const [loading, setLoading]                   = useState(true);
-  const [error, setError]                       = useState("");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedSizes, setSelectedSizes]       = useState([]);
-  const [priceRange, setPriceRange]             = useState([0, 8000]);
-  const [sortBy, setSortBy]                     = useState("featured");
-  const [filterOpen, setFilterOpen]             = useState(false);
+  const [selectedSizes, setSelectedSizes] = useState([]);
+  const [priceRange, setPriceRange] = useState([0, 8000]);
+  const [sortBy, setSortBy] = useState("featured");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -29,7 +29,7 @@ export default function ReadyToWear() {
   }, []);
 
   const handleToggleSize = s => setSelectedSizes(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
-  const handleClearAll   = () => { setSelectedSizes([]); setPriceRange([0, 8000]); };
+  const handleClearAll = () => { setSelectedSizes([]); setPriceRange([0, 8000]); };
 
   const allCategories = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
 
@@ -38,9 +38,9 @@ export default function ReadyToWear() {
     .filter(p => selectedSizes.length === 0 || p.sizes.some(s => selectedSizes.includes(s)))
     .filter(p => p.price >= priceRange[0] && p.price <= priceRange[1])
     .sort((a, b) => {
-      if (sortBy === "price-asc")  return a.price - b.price;
+      if (sortBy === "price-asc") return a.price - b.price;
       if (sortBy === "price-desc") return b.price - a.price;
-      if (sortBy === "rating")     return b.rating - a.rating;
+      if (sortBy === "rating") return b.rating - a.rating;
       return 0;
     });
 
@@ -51,12 +51,13 @@ export default function ReadyToWear() {
           {/* <p className="text-[11px] text-brand-muted tracking-[0.3em] uppercase font-mono mb-2">
             Ready to Wear · Everyday Essentials
           </p> */}
-          {/* <h1 className="text-[clamp(26px,5vw,46px)] font-display font-extrabold mb-2.5 tracking-[-0.02em] text-brand-heading">
+          <h1 className="text-[clamp(26px,5vw,46px)] font-display font-extrabold mb-2.5 tracking-[-0.02em] text-brand-heading">
             Chic & Casuals
-          </h1> */}
-          {/* <p className="text-sm text-brand-description font-body m-0 max-w-[480px] leading-relaxed">
-            Everyday staples built for comfort and style — quality fabrics, clean cuts, ready to wear.
-          </p> */}
+          </h1>
+          <p className="text-sm text-brand-description font-body m-0 max-w-[480px] leading-relaxed">
+            Classic denim, redefined. Explore vintage wash styles with a worn-in look that never goes out of fashion.
+            Easy to wear, easy to style, and made for everyday looks.
+          </p>
         </div>
       </div>
 
@@ -81,7 +82,7 @@ export default function ReadyToWear() {
               selectedSizes={selectedSizes}
               onToggleSize={handleToggleSize}
               selectedColors={[]}
-              onToggleColor={() => {}}
+              onToggleColor={() => { }}
               priceRange={priceRange}
               onPriceChange={setPriceRange}
               sortBy={sortBy}

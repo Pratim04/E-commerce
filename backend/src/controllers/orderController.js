@@ -9,18 +9,12 @@ const { orderConfirmationEmail, shippedEmail } = require("../utils/orderEmailTem
 const generateInvoice = require("../utils/generateInvoice");
 const { isExpired, isUsageExhausted, computeDiscount } = require("../utils/couponHelpers");
 const { creditWallet, debitWallet } = require("../utils/walletHelpers");
+const notifyAdmin = require("../utils/notifyAdmin");
 const razorpay = require("../config/razorpay"); // FIX: shared, validated Razorpay
                                                   // instance instead of creating a
                                                   // new one inline on every order —
                                                   // logs mode + fails loudly at boot
                                                   // if keys are missing/misconfigured.
-
-// ── Delivery rule — must match frontend CartWishlistContext so previews
-// shown at checkout match what the server actually charges. ─────────────────
-const FREE_DELIVERY_THRESHOLD = 999;
-const DELIVERY_FEE = 99;
-const computeDeliveryCharge = (subtotal) =>
-  subtotal === 0 ? 0 : subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
 
 // ── Helper: generate short order number ──────────────────────────────────────
 const generateOrderNumber = () => {
@@ -148,9 +142,8 @@ const placeOrder = async (req, res) => {
       });
     }
 
-    // ── Recompute subtotal / delivery / discount / total server-side ────────
+    // ── Recompute subtotal / discount / total server-side ───────────────────
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const deliveryCharge = computeDeliveryCharge(subtotal);
 
     let discount = 0;
     let normalizedCouponCode = "";
@@ -180,7 +173,7 @@ const placeOrder = async (req, res) => {
       normalizedCouponCode = coupon.code;
     }
 
-    const total = Math.max(0, subtotal + deliveryCharge - discount);
+    const total = Math.max(0, subtotal - discount);
 
     // ── Apply store-wallet credit, if the customer opted to use it. Clamped
     // server-side to both their actual balance and the order total — never
@@ -232,7 +225,6 @@ const placeOrder = async (req, res) => {
         paymentStatus:  "pending",
         orderStatus:    "placed",
         subtotal,
-        deliveryCharge,
         discount,
         couponCode:     normalizedCouponCode,
         walletAmountUsed,
@@ -260,6 +252,13 @@ const placeOrder = async (req, res) => {
         "Your Retroriwaaz order is confirmed",
         orderConfirmationEmail(order)
       );
+      notifyAdmin({
+        type: "order_placed",
+        title: "New order placed",
+        message: `Order #${order._id.toString().slice(-8).toUpperCase()} — ₹${order.total.toLocaleString()} — paid fully via wallet.`,
+        relatedOrder: order._id,
+        ctaPath: "/admin/orders",
+      });
 
       return res.status(201).json({
         message: "Order placed successfully! Paid fully with wallet balance.",
@@ -317,6 +316,13 @@ const placeOrder = async (req, res) => {
       "Your Retroriwaaz order is confirmed",
       orderConfirmationEmail(order)
     );
+    notifyAdmin({
+      type: "order_placed",
+      title: "New order placed",
+      message: `Order #${order._id.toString().slice(-8).toUpperCase()} — ₹${order.total.toLocaleString()} — Cash on Delivery.`,
+      relatedOrder: order._id,
+      ctaPath: "/admin/orders",
+    });
 
     res.status(201).json({
       message: "Order placed successfully!",
@@ -369,6 +375,13 @@ const verifyPayment = async (req, res) => {
       "Your Retroriwaaz order is confirmed",
       orderConfirmationEmail(order)
     );
+    notifyAdmin({
+      type: "order_placed",
+      title: "New order placed",
+      message: `Order #${order._id.toString().slice(-8).toUpperCase()} — ₹${order.total.toLocaleString()} — paid via Razorpay.`,
+      relatedOrder: order._id,
+      ctaPath: "/admin/orders",
+    });
 
     res.json({ message: "Payment verified. Order confirmed!", order });
   } catch (error) {
@@ -432,6 +445,14 @@ const cancelOrder = async (req, res) => {
       ).catch(() => {});
     }
 
+    notifyAdmin({
+      type: "order_cancelled",
+      title: "Order cancelled by customer",
+      message: `Order #${order._id.toString().slice(-8).toUpperCase()} was cancelled by the customer.${reason ? ` Reason: ${reason}` : ""}`,
+      relatedOrder: order._id,
+      ctaPath: "/admin/orders",
+    });
+
     res.json({ message: "Order cancelled successfully.", order });
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });
@@ -482,7 +503,6 @@ const adminCreateOrder = async (req, res) => {
     }
 
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const deliveryCharge = computeDeliveryCharge(subtotal);
 
     let discount = 0;
     let normalizedCouponCode = "";
@@ -494,7 +514,7 @@ const adminCreateOrder = async (req, res) => {
       }
     }
 
-    const total = Math.max(0, subtotal + deliveryCharge - discount);
+    const total = Math.max(0, subtotal - discount);
 
     let reserved;
     try {
@@ -515,7 +535,6 @@ const adminCreateOrder = async (req, res) => {
         paymentStatus:  "pending",
         orderStatus:    "confirmed", // admin already spoke to the customer — skip the "placed" pending step
         subtotal,
-        deliveryCharge,
         discount,
         couponCode:     normalizedCouponCode,
         total,

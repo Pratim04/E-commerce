@@ -5,6 +5,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { BarChart2, Package, ClipboardList, ArrowRight, Clock, Tag, Mail, RefreshCw } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import AdminNotificationBell from "../../components/AdminNotificationBell";
 
 const cardTagBase = "text-[11px] px-2.5 py-[3px] rounded-full font-body";
 const cardBase = "bg-brand-dark border border-brand-border rounded-lg p-8 cursor-pointer transition-colors hover:border-brand-btn";
@@ -28,15 +29,20 @@ export default function AdminHome() {
       {/* Header */}
       <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
         <div className="max-w-[1100px] mx-auto">
-          <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
-            Admin Panel · Retroriwaaz
-          </p>
-          <h1 className="text-[clamp(26px,5vw,42px)] font-extrabold tracking-[-0.02em] mb-2 text-brand-heading font-display">
-            Welcome, {user?.name?.split(" ")[0] || "Admin"}
-          </h1>
-          <p className="text-[13px] text-brand-muted m-0 font-body">
-            Manage your store from one place.
-          </p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
+                Admin Panel · Retroriwaaz
+              </p>
+              <h1 className="text-[clamp(26px,5vw,42px)] font-extrabold tracking-[-0.02em] mb-2 text-brand-heading font-display">
+                Welcome, {user?.name?.split(" ")[0] || "Admin"}
+              </h1>
+              <p className="text-[13px] text-brand-muted m-0 font-body">
+                Manage your store from one place.
+              </p>
+            </div>
+            <AdminNotificationBell />
+          </div>
         </div>
       </div>
 

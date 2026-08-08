@@ -4,7 +4,6 @@ import { useLaunchLock } from "../../context/LaunchLockcontext";
 
 export default function CartSummary({
   subtotal,
-  deliveryCharge,
   discount,
   total,
   couponCode,
@@ -88,25 +87,6 @@ export default function CartSummary({
             <span className="text-xs text-brand-success">Discount{appliedCoupon?.code ? ` (${appliedCoupon.code})` : ""}</span>
             <span className="text-xs text-brand-success">−₹{discount.toLocaleString()}</span>
           </div>
-        )}
-
-        <div className="flex justify-between">
-          <span className="text-xs text-brand-muted">Delivery</span>
-          <span className={`text-xs ${deliveryCharge === 0 ? "text-brand-success" : "text-brand-muted"}`}>
-            {deliveryCharge === 0 ? "FREE" : `₹${deliveryCharge}`}
-          </span>
-        </div>
-
-        {deliveryCharge === 0 && subtotal > 0 && (
-          <p className="text-[10px] text-brand-muted m-0 font-body">
-            ✓ Free delivery on orders above ₹999
-          </p>
-        )}
-
-        {deliveryCharge > 0 && (
-          <p className="text-[10px] text-brand-muted m-0 font-body">
-            Add ₹{(999 - subtotal).toLocaleString()} more for free delivery
-          </p>
         )}
 
         {/* Divider */}

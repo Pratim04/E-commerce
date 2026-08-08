@@ -203,9 +203,8 @@ export function CartWishlistProvider({ children }) {
   };
 
   const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const deliveryCharge = subtotal === 0 ? 0 : subtotal >= 999 ? 0 : 99;
   const discount = couponApplied && appliedCoupon ? appliedCoupon.discount : 0;
-  const total = subtotal - discount + deliveryCharge;
+  const total = subtotal - discount;
   const totalCartItems = cartItems.reduce((sum, i) => sum + i.quantity, 0);
 
   // ── WISHLIST ─────────────────────────────────────────────────────────
@@ -332,7 +331,7 @@ export function CartWishlistProvider({ children }) {
         cartItems, isLoggedIn, cartLoading, couponCode, setCouponCode, couponApplied, appliedCoupon,
         addToCart, removeFromCart, increaseQty, decreaseQty, clearCart,
         applyCoupon, removeCoupon, mergeGuestCartOnLogin, resetCartOnLogout,
-        subtotal, deliveryCharge, discount, total, totalCartItems,
+        subtotal, discount, total, totalCartItems,
         wishlistItems, wishlistLoading, toggleWishlist, removeFromWishlist,
         isWishlisted, totalWishlistItems, totalSavings,
         mergeGuestWishlistOnLogin, resetWishlistOnLogout,

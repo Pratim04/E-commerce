@@ -4,6 +4,7 @@ const Product = require("../models/Product");
 const razorpay = require("../config/razorpay");
 const sendEmail = require("../utils/sendEmail");
 const { creditWallet } = require("../utils/walletHelpers");
+const notifyAdmin = require("../utils/notifyAdmin");
 const {
   returnRequestedEmail,
   returnStatusEmail,
@@ -175,6 +176,14 @@ const createReturnRequest = async (req, res) => {
       `Your ${type === "exchange" ? "exchange" : "return"} request has been received`,
       returnRequestedEmail(ret, order)
     );
+    notifyAdmin({
+      type: type === "exchange" ? "exchange_requested" : "return_requested",
+      title: `New ${type} request`,
+      message: `Order #${order._id.toString().slice(-8).toUpperCase()} — customer requested ${type === "exchange" ? "an exchange" : "a return"} for ${items.length} item${items.length > 1 ? "s" : ""}.`,
+      relatedOrder: order._id,
+      relatedReturn: ret._id,
+      ctaPath: "/admin/returns",
+    });
 
     res.status(201).json({ message: "Request submitted successfully.", return: ret });
   } catch (error) {
@@ -311,7 +320,6 @@ const updateReturnStatus = async (req, res) => {
           paymentStatus: "paid", // already paid for as part of the original order
           orderStatus: "confirmed",
           subtotal: 0,
-          deliveryCharge: 0,
           discount: 0,
           total: 0,
           isExchangeOrder: true,

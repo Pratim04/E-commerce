@@ -18,7 +18,6 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
     applyCoupon,
     removeCoupon,
     subtotal,
-    deliveryCharge,
     discount,
     total,
     totalItems,
@@ -99,7 +98,6 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
             <div className="flex-shrink-0">
               <CartSummary
                 subtotal={subtotal}
-                deliveryCharge={deliveryCharge}
                 discount={discount}
                 total={total}
                 couponCode={couponCode}

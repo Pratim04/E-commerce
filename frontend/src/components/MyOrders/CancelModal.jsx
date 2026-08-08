@@ -57,7 +57,7 @@ const CancelModal = ({ order, onConfirm, onClose }) => {
               {open && (
                 <div className="absolute top-full left-0 right-0 z-10 flex flex-col bg-brand-dark border border-t-0 border-brand-muted">
                   {CANCEL_REASONS.map(r => (
-                    <button key={r} className={`px-4 py-3 text-sm text-left transition-colors hover:bg-brand-muted ${r === reason ? 'text-brand-gold' : 'text-brand-muted'}`} onClick={() => { setReason(r); setOpen(false); }}>
+                    <button key={r} className={`px-4 py-3 text-sm text-left transition-colors hover:bg-brand-muted/[15%] ${r === reason ? 'text-brand-gold' : 'text-brand-muted hover:text-brand-gold'}`} onClick={() => { setReason(r); setOpen(false); }}>
                       {r}
                     </button>
                   ))}
@@ -69,7 +69,7 @@ const CancelModal = ({ order, onConfirm, onClose }) => {
         </div>
 
         <div className="flex gap-3 px-6 py-4 border-t border-brand-muted">
-          <button onClick={onClose} className="flex-1 py-3 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted border border-brand-muted text-brand-muted font-body">Keep Order</button>
+          <button onClick={onClose} className="flex-1 py-3 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted/[15%] border border-brand-muted text-brand-gold font-body">Keep Order</button>
           <button onClick={handleConfirm} className="flex-1 py-3 text-xs font-semibold tracking-widest uppercase transition-opacity hover:opacity-90 bg-brand-btn text-white font-body">Confirm Cancel</button>
         </div>
       </div>

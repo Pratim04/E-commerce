@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, Package, ChevronDown, ChevronUp, MapPin, CreditCard, Truck, X, Download, Plus, Trash2 } from "lucide-react";
 import api from "../../services/api";
+import AdminNotificationBell from "../../components/AdminNotificationBell";
 
 const STATUS_OPTIONS = ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
@@ -156,12 +157,15 @@ export default function AdminOrders() {
             {/* Header */}
             <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
                 <div className="max-w-[1100px] mx-auto">
-                    <button
-                        onClick={() => navigate("/admin")}
-                        className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer mb-4"
-                    >
-                        <ChevronLeft size={14} /> Back to Admin
-                    </button>
+                    <div className="flex items-start justify-between gap-4">
+                        <button
+                            onClick={() => navigate("/admin")}
+                            className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer mb-4"
+                        >
+                            <ChevronLeft size={14} /> Back to Admin
+                        </button>
+                        <AdminNotificationBell />
+                    </div>
                     <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
                         Admin · Order Management
                     </p>
@@ -294,7 +298,6 @@ export default function AdminOrders() {
                                                 ))}
                                                 <div className="mt-3 pt-3 border-t border-brand-border text-xs text-brand-muted flex flex-col gap-1 font-body">
                                                     <div className="flex justify-between"><span>Subtotal</span><span>₹{order.subtotal?.toLocaleString()}</span></div>
-                                                    <div className="flex justify-between"><span>Delivery</span><span>₹{order.deliveryCharge?.toLocaleString() || 0}</span></div>
                                                     {order.discount > 0 && <div className="flex justify-between"><span>Discount</span><span>-₹{order.discount?.toLocaleString()}</span></div>}
                                                     <div className="flex justify-between text-brand-gold font-bold text-[13px]"><span>Total</span><span>₹{order.total?.toLocaleString()}</span></div>
                                                 </div>

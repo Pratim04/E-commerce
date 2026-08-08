@@ -4,15 +4,15 @@ import ProductFilters from "../components/Filter/ProductFilters";
 import api from "../services/api";
 
 export default function CustomizedClothes() {
-  const [products, setProducts]                 = useState([]);
-  const [loading, setLoading]                   = useState(true);
-  const [error, setError]                       = useState("");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedSizes, setSelectedSizes]       = useState([]);
-  const [selectedColors, setSelectedColors]     = useState([]);
-  const [priceRange, setPriceRange]             = useState([0, 8000]);
-  const [sortBy, setSortBy]                     = useState("featured");
-  const [filterOpen, setFilterOpen]             = useState(false);
+  const [selectedSizes, setSelectedSizes] = useState([]);
+  const [selectedColors, setSelectedColors] = useState([]);
+  const [priceRange, setPriceRange] = useState([0, 8000]);
+  const [sortBy, setSortBy] = useState("featured");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -29,9 +29,9 @@ export default function CustomizedClothes() {
     fetchProducts();
   }, []);
 
-  const handleToggleSize  = s => setSelectedSizes(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
+  const handleToggleSize = s => setSelectedSizes(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
   const handleToggleColor = c => setSelectedColors(prev => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]);
-  const handleClearAll    = () => { setSelectedSizes([]); setSelectedColors([]); setPriceRange([0, 8000]); };
+  const handleClearAll = () => { setSelectedSizes([]); setSelectedColors([]); setPriceRange([0, 8000]); };
 
   const allCategories = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
 
@@ -40,9 +40,9 @@ export default function CustomizedClothes() {
     .filter(p => selectedSizes.length === 0 || p.sizes.some(s => selectedSizes.includes(s)))
     .filter(p => p.price >= priceRange[0] && p.price <= priceRange[1])
     .sort((a, b) => {
-      if (sortBy === "price-asc")  return a.price - b.price;
+      if (sortBy === "price-asc") return a.price - b.price;
       if (sortBy === "price-desc") return b.price - a.price;
-      if (sortBy === "rating")     return b.rating - a.rating;
+      if (sortBy === "rating") return b.rating - a.rating;
       return 0;
     });
 
@@ -53,12 +53,14 @@ export default function CustomizedClothes() {
           {/* <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             Brand Crafted · Made to Order
           </p> */}
-          {/* <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
+          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
             Retroriwaaz Originals
-          </h1> */}
-          {/* <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
-            Each piece is exclusively crafted by RetroRiwaaz — heritage techniques, modern silhouettes.
-          </p> */}
+          </h1>
+          <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
+            Explore customized denim finished with signature artwork and creative details.
+            Designed to bring personality to every outfit, these pieces are made to stand out
+            while staying easy to wear.
+          </p>
         </div>
       </div>
 

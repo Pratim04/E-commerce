@@ -107,7 +107,7 @@ const TrackModal = ({ order, onClose }) => {
         </div>
 
         <div className="px-6 py-4 flex-shrink-0 border-t border-brand-border">
-          <button onClick={onClose} className="w-full py-3 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted border border-brand-border text-brand-muted font-body">
+          <button onClick={onClose} className="w-full py-3 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted/[15%] border border-brand-border text-brand-gold font-body">
             Close
           </button>
         </div>

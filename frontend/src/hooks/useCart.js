@@ -72,9 +72,8 @@ export function useCart() {
   };
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const deliveryCharge = subtotal === 0 ? 0 : subtotal >= 999 ? 0 : 99;
   const discount = couponApplied ? Math.round(subtotal * (DISCOUNT_PERCENT / 100)) : 0;
-  const total = subtotal - discount + deliveryCharge;
+  const total = subtotal - discount;
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
 
   return {
@@ -90,7 +89,6 @@ export function useCart() {
     applyCoupon,
     removeCoupon,
     subtotal,
-    deliveryCharge,
     discount,
     total,
     totalItems,
