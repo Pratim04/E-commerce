@@ -13,7 +13,7 @@ import {
   useCartWishlist,
 } from "./context/CartWishlistContext";
 import { AuthProvider } from "./context/AuthContext.js";
-import { LaunchLockProvider } from "./context/LaunchLockcontext.js";
+import { LaunchLockProvider } from "./context/LaunchLockcontext";
 
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
