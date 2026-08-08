@@ -32,12 +32,9 @@ export default function ShareButton({ title, url }) {
   return (
     <button
       onClick={handleShare}
-      style={{
-        display: "flex", alignItems: "center", gap: 6, padding: "9px 14px",
-        background: "transparent", border: "1px solid #6C6D6E", borderRadius: 4,
-        color: copied ? "#5B8C5A" : "#6C6D6E", fontSize: 12, fontWeight: 600,
-        fontFamily: "'Alegreya SC', serif", cursor: "pointer",
-      }}
+      className={`flex items-center gap-1.5 px-3.5 py-2.5 bg-transparent border border-brand-border rounded text-xs font-semibold font-body cursor-pointer ${
+        copied ? "text-brand-success" : "text-brand-description"
+      }`}
     >
       {copied ? <Check size={14} /> : <Share2 size={14} />}
       {copied ? "Link Copied" : "Share"}

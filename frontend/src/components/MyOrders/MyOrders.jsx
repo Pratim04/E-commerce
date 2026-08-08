@@ -5,6 +5,7 @@ import { useSearch } from '../../hooks/useSearch';
 import OrderCard from './OrderCard';
 import CancelModal from './CancelModal';
 import TrackModal from './TrackModal';
+import ReturnExchangeModal from './ReturnExchangeModal';
 
 const FILTERS = ['All', 'Active', 'Delivered', 'Cancelled'];
 const ACTIVE_STATUSES = ['placed', 'confirmed', 'processing', 'shipped'];
@@ -14,27 +15,31 @@ const EmptyState = ({ hasFilter }) => (
   <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
     <svg viewBox="0 0 160 160" width="120" height="120" xmlns="http://www.w3.org/2000/svg" className="mb-6 opacity-60">
       <defs>
+        {/* NOTE: gradient stopColor kept as raw hex — currentColor doesn't resolve reliably inside <defs>/<stop> */}
         <radialGradient id="eg" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#C0202A" stopOpacity="0.15" />
           <stop offset="100%" stopColor="#C0202A" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="80" cy="80" r="70" fill="url(#eg)" />
-      <rect x="38" y="48" width="84" height="80" rx="4" fill="#252018" stroke="#6C6D6E" strokeWidth="1.5" />
-      <line x1="52" y1="70" x2="108" y2="70" stroke="#6C6D6E" strokeWidth="1.5" />
-      <line x1="52" y1="84" x2="90"  y2="84" stroke="#6C6D6E" strokeWidth="1.5" />
-      <line x1="52" y1="98" x2="80"  y2="98" stroke="#6C6D6E" strokeWidth="1.5" />
-      <circle cx="80" cy="40" r="14" fill="#1D1D1D" stroke="#C0202A" strokeWidth="1.5" strokeOpacity="0.5" />
-      <path d="M73 40 L78 45 L87 35" stroke="#FCFFFC" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      {/* NOTE: #252018 has no matching brand token — kept as raw hex */}
+      <g className="text-brand-muted" stroke="currentColor" strokeWidth="1.5" fill="none">
+        <rect x="38" y="48" width="84" height="80" rx="4" fill="#252018" />
+        <line x1="52" y1="70" x2="108" y2="70" />
+        <line x1="52" y1="84" x2="90" y2="84" />
+        <line x1="52" y1="98" x2="80" y2="98" />
+      </g>
+      <circle cx="80" cy="40" r="14" fill="#1D1D1D" className="text-brand-btn" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.5" />
+      <path d="M73 40 L78 45 L87 35" className="text-brand-gold" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
     </svg>
-    <h3 className="text-xl font-bold text-[#FCFFFC] mb-2" style={{ fontFamily: "'Prata', serif" }}>
+    <h3 className="text-xl font-bold text-brand-heading mb-2 font-display">
       {hasFilter ? 'No orders found' : 'No orders yet'}
     </h3>
-    <p className="text-sm text-[#6C6D6E] mb-6 max-w-xs leading-relaxed">
+    <p className="text-sm text-brand-muted mb-6 max-w-xs leading-relaxed">
       {hasFilter ? 'Try a different filter or search term.' : "You haven't placed any orders yet. Start exploring our collection!"}
     </p>
     {!hasFilter && (
-      <a href="/" className="px-6 py-3 text-xs font-semibold tracking-widest uppercase transition-opacity hover:opacity-90" style={{ backgroundColor: '#C0202A', color: '#fff', fontFamily: "'Alegreya SC', serif" }}>
+      <a href="/" className="px-6 py-3 text-xs font-semibold tracking-widest uppercase transition-opacity hover:opacity-90 bg-brand-btn text-white font-body">
         Shop Now
       </a>
     )}
@@ -48,6 +53,9 @@ const MyOrders = () => {
   const [search, setSearch] = useState('');
   const [cancelTarget, setCancelTarget] = useState(null);
   const [trackTarget, setTrackTarget] = useState(null);
+  const [returnTarget, setReturnTarget] = useState(null);
+  const [exchangeableProductIds, setExchangeableProductIds] = useState(new Set());
+  const [productSizes, setProductSizes] = useState({});
   const [searchFocused, setSearchFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [highlightedId, setHighlightedId] = useState(null);
@@ -65,6 +73,26 @@ const MyOrders = () => {
       }
     };
     fetchOrders();
+
+    // Pulled once, only to know which products the admin has marked
+    // exchangeable and what sizes each one comes in — used by the
+    // Return/Exchange modal, not shown anywhere else on this page.
+    const fetchProductMeta = async () => {
+      try {
+        const res = await api.get("/admin/public/products");
+        const ids = new Set();
+        const sizes = {};
+        (res.data.products || []).forEach((p) => {
+          if (p.exchangeable) ids.add(p._id);
+          sizes[p._id] = p.sizes || [];
+        });
+        setExchangeableProductIds(ids);
+        setProductSizes(sizes);
+      } catch (err) {
+        console.error("Failed to fetch product exchange info:", err);
+      }
+    };
+    fetchProductMeta();
   }, []);
 
   const statusFiltered = useMemo(() => {
@@ -137,51 +165,56 @@ const MyOrders = () => {
     }
   };
 
+  const handleReturnSubmitted = (ret) => {
+    // The order this return belongs to now has an activeReturn set server-side —
+    // reflect that immediately so the button/status updates without a refetch.
+    setOrders((prev) => prev.map((o) => (o._id === ret.order ? { ...o, activeReturn: ret._id } : o)));
+  };
+
   if (loading) {
     return (
-      <div style={{ backgroundColor: '#1D1D1D', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>Loading your orders...</p>
+      <div className="bg-brand-dark min-h-screen flex items-center justify-center">
+        <p className="text-brand-muted font-body">Loading your orders...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ backgroundColor: '#1D1D1D', minHeight: '100vh' }}>
-      <div className="px-4 sm:px-6 pt-16 pb-6" style={{ borderBottom: '1px solid #6C6D6E', backgroundColor: '#141310' }}>
+    <div className="bg-brand-dark min-h-screen pt-24">
+      {/* NOTE: #141310 has no matching brand token (close to but not brand.dark) — kept as arbitrary value */}
+      <div className="px-4 sm:px-6 pt-16 pb-6 border-b border-brand-muted bg-[#141310]">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-px" style={{ backgroundColor: '#C0202A' }} />
-            <span className="text-[10px] tracking-[0.35em] uppercase" style={{ color: '#C0202A', fontFamily: "'Alegreya SC', serif" }}>Account</span>
+            <div className="w-8 h-px bg-brand-btn" />
+            <span className="text-[10px] tracking-[0.35em] uppercase text-brand-btn font-body">Account</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#FCFFFC]" style={{ fontFamily: "'Prata', serif" }}>My Orders</h1>
-          <p className="text-sm text-[#6C6D6E] mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} placed</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-brand-heading font-display">My Orders</h1>
+          <p className="text-sm text-brand-muted mt-1">{orders.length} order{orders.length !== 1 ? 's' : ''} placed</p>
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-5 sticky top-0 z-20" style={{ backgroundColor: '#1D1D1D', borderBottom: '1px solid #6C6D6E' }}>
+      <div className="px-4 sm:px-6 py-5 sticky top-0 z-20 bg-brand-dark border-b border-brand-muted">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1" ref={searchBoxRef}>
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#6C6D6E' }} />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
             <input
               type="text"
               placeholder="Search by order ID or product name..."
               value={search}
               onChange={e => { setSearch(e.target.value); setActiveIndex(-1); }}
-              onFocus={e => { setSearchFocused(true); e.target.style.borderColor = '#FCFFFC'; }}
-              onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
+              onFocus={() => setSearchFocused(true)}
               onKeyDown={handleSearchKeyDown}
-              className="w-full pl-9 pr-9 py-2.5 text-sm outline-none transition-colors"
-              style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E', color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
+              className="w-full pl-9 pr-9 py-2.5 text-sm outline-none transition-colors bg-brand-dark border border-brand-muted text-brand-gold font-body focus:border-brand-gold"
             />
             {search && (
-              <button onClick={() => { setSearch(''); setActiveIndex(-1); }} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: '#6C6D6E' }}><X size={14} /></button>
+              <button onClick={() => { setSearch(''); setActiveIndex(-1); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-muted"><X size={14} /></button>
             )}
 
             {/* Live suggestions dropdown */}
             {showSuggestions && (
-              <div className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden" style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
+              <div className="absolute left-0 right-0 top-full mt-2 z-30 overflow-hidden bg-brand-dark border border-brand-muted">
                 {suggestions.length === 0 ? (
-                  <p className="px-4 py-3 text-xs" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
+                  <p className="px-4 py-3 text-xs text-brand-muted font-body">
                     No orders match "{search.trim()}".
                   </p>
                 ) : (
@@ -195,25 +228,26 @@ const MyOrders = () => {
                         type="button"
                         onClick={() => jumpToOrder(order)}
                         onMouseEnter={() => setActiveIndex(i)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors"
-                        style={{ backgroundColor: activeIndex === i ? '#6C6D6E' : 'transparent' }}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors ${
+                          activeIndex === i ? 'bg-brand-muted' : 'bg-transparent'
+                        }`}
                       >
-                        <div className="flex-shrink-0 flex items-center justify-center overflow-hidden" style={{ width: 40, height: 40, backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
+                        <div className="flex-shrink-0 flex items-center justify-center overflow-hidden w-10 h-10 bg-brand-dark border border-brand-muted">
                           {firstItem.image ? (
-                            <img src={firstItem.image} alt={firstItem.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <img src={firstItem.image} alt={firstItem.name} className="w-full h-full object-cover" />
                           ) : (
-                            <Package size={16} style={{ color: '#6C6D6E' }} />
+                            <Package size={16} className="text-brand-muted" />
                           )}
                         </div>
                         <span className="flex-1 min-w-0">
-                          <span className="block text-sm truncate" style={{ color: '#FCFFFC' }}>
-                            {firstItem.name}{extraCount > 0 && <span style={{ color: '#6C6D6E' }}> +{extraCount} more</span>}
+                          <span className="block text-sm truncate text-brand-gold">
+                            {firstItem.name}{extraCount > 0 && <span className="text-brand-muted"> +{extraCount} more</span>}
                           </span>
-                          <span className="block text-[11px]" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
+                          <span className="block text-[11px] text-brand-muted font-body">
                             {shortId} · {order.orderStatus}
                           </span>
                         </span>
-                        <span className="text-sm font-semibold flex-shrink-0" style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}>
+                        <span className="text-sm font-semibold flex-shrink-0 text-brand-gold font-body">
                           ₹{order.total.toLocaleString()}
                         </span>
                       </button>
@@ -228,8 +262,11 @@ const MyOrders = () => {
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className="px-3 py-2 text-[10px] font-semibold tracking-widest uppercase transition-all duration-200"
-                style={{ backgroundColor: filter === f ? '#C0202A' : '#1D1D1D', border: `1px solid ${filter === f ? '#C0202A' : '#6C6D6E'}`, color: filter === f ? '#fff' : '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}
+                className={`px-3 py-2 text-[10px] font-semibold tracking-widest uppercase transition-all duration-200 border font-body ${
+                  filter === f
+                    ? 'bg-brand-btn border-brand-btn text-white'
+                    : 'bg-brand-dark border-brand-muted text-brand-muted'
+                }`}
               >
                 {f}
               </button>
@@ -247,12 +284,11 @@ const MyOrders = () => {
               <div
                 key={order._id}
                 id={`order-${order._id}`}
-                style={{
-                  transition: 'box-shadow 0.3s ease',
-                  boxShadow: highlightedId === order._id ? '0 0 0 2px #FCFFFC' : 'none',
-                }}
+                className={`transition-shadow duration-300 ${
+                  highlightedId === order._id ? 'ring-2 ring-brand-gold' : ''
+                }`}
               >
-                <OrderCard order={order} onCancel={o => setCancelTarget(o)} onTrack={o => setTrackTarget(o)} />
+                <OrderCard order={order} onCancel={o => setCancelTarget(o)} onTrack={o => setTrackTarget(o)} onReturn={o => setReturnTarget(o)} />
               </div>
             ))
           )}
@@ -260,13 +296,22 @@ const MyOrders = () => {
       </div>
 
       <div className="px-4 sm:px-6 pb-12 flex justify-center">
-        <a href="/" className="inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase transition-opacity hover:opacity-70" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
+        <a href="/" className="inline-flex items-center gap-2 text-xs font-medium tracking-widest uppercase transition-opacity hover:opacity-70 text-brand-muted font-body">
           <ShoppingBag size={13} /> Continue Shopping
         </a>
       </div>
 
       {cancelTarget && <CancelModal order={cancelTarget} onConfirm={handleConfirmCancel} onClose={() => setCancelTarget(null)} />}
       {trackTarget && <TrackModal order={trackTarget} onClose={() => setTrackTarget(null)} />}
+      {returnTarget && (
+        <ReturnExchangeModal
+          order={returnTarget}
+          exchangeableProductIds={exchangeableProductIds}
+          productSizes={productSizes}
+          onSubmitted={handleReturnSubmitted}
+          onClose={() => setReturnTarget(null)}
+        />
+      )}
     </div>
   );
 };

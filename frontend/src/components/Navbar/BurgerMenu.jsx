@@ -34,10 +34,7 @@ export default function BurgerMenu({ isOpen, onClose }) {
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-brand-border">
-          <span
-            className="font-display font-bold text-xl tracking-wider text-brand-red"
-            style={{ letterSpacing: "0.15em" }}
-          >
+          <span className="font-display font-bold text-xl tracking-[0.15em] text-brand-btn">
             MENU
           </span>
           <button
@@ -69,7 +66,7 @@ export default function BurgerMenu({ isOpen, onClose }) {
                 </span>
                 <div className="flex items-center gap-2">
                   {item.badge && (
-                    <span className="text-xs px-2 py-0.5 rounded bg-brand-red text-white font-mono font-bold">
+                    <span className="text-xs px-2 py-0.5 rounded bg-brand-btn text-brand-gold font-body font-bold">
                       {item.badge}
                     </span>
                   )}
@@ -85,8 +82,8 @@ export default function BurgerMenu({ isOpen, onClose }) {
 
         {/* Bottom tagline */}
         <div className="absolute bottom-8 left-0 right-0 px-6">
-          <p className="text-xs text-brand-border font-mono tracking-widest uppercase">
-            Est. 2024 · Retroriwaaz™
+          <p className="text-xs text-brand-border font-body tracking-widest uppercase">
+            Est. 2026 · Retroriwaaz
           </p>
         </div>
       </nav>

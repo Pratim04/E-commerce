@@ -3,190 +3,104 @@
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart2, Package, ClipboardList, ArrowRight, Clock, Tag, Mail } from "lucide-react";
+import { BarChart2, Package, ClipboardList, ArrowRight, Clock, Tag, Mail, RefreshCw } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+
+const cardTagBase = "text-[11px] px-2.5 py-[3px] rounded-full font-body";
+const cardBase = "bg-brand-dark border border-brand-border rounded-lg p-8 cursor-pointer transition-colors hover:border-brand-btn";
+const iconWrapBase = "w-12 h-12 rounded-lg flex items-center justify-center mb-5";
 
 export default function AdminHome() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
+  const workingCards = [
+    { icon: Package, path: "/admin/products", title: "Product Management", desc: "Add, edit, remove products. Update stock, pricing, images, sizes and badges.", tags: ["Add Product", "Edit", "Stock", "Pricing"] },
+    { icon: ClipboardList, path: "/admin/orders", title: "Order Management", desc: "View customer orders, track shipping and delivery status, and update order state.", tags: ["Track", "Update Status", "Delivered", "Cancelled"] },
+    { icon: RefreshCw, path: "/admin/returns", title: "Returns & Exchanges", desc: "Approve requests, track pickup and receipt, and release refunds or wallet credit.", tags: ["Approve", "Refund", "Wallet", "Exchange"] },
+    { icon: Mail, path: "/admin/subscribers", title: "Newsletter Subscribers", desc: "View and manage everyone who signed up for updates via the footer form.", tags: ["View List", "Search", "Remove"] },
+    { icon: Tag, path: "/admin/coupons", title: "Coupon Management", desc: "Create discount coupons, toggle them on or off, and set the welcome-popup offer.", tags: ["Add Coupon", "Activate/Off", "Welcome Offer"] },
+  ];
+
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
 
       {/* Header */}
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+      <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
+        <div className="max-w-[1100px] mx-auto">
+          <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
             Admin Panel · Retroriwaaz
           </p>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 42px)", fontWeight: 800, margin: "0 0 8px", letterSpacing: "-0.02em" }}>
+          <h1 className="text-[clamp(26px,5vw,42px)] font-extrabold tracking-[-0.02em] mb-2 text-brand-heading font-display">
             Welcome, {user?.name?.split(" ")[0] || "Admin"}
           </h1>
-          <p style={{ fontSize: 13, color: "#6C6D6E", margin: 0 }}>
+          <p className="text-[13px] text-brand-muted m-0 font-body">
             Manage your store from one place.
           </p>
         </div>
       </div>
 
       {/* Cards */}
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 24px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+      <div className="max-w-[1100px] mx-auto px-6 py-10">
+        <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))" }}>
 
           {/* Stats — Coming Soon */}
-          <div
-            style={{
-              background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8,
-              padding: 32, position: "relative", overflow: "hidden", opacity: 0.7,
-            }}
-          >
+          <div className="bg-brand-dark border border-brand-border rounded-lg p-8 relative overflow-hidden opacity-70">
             {/* Coming soon badge */}
-            <div style={{ position: "absolute", top: 16, right: 16, background: "#6C6D6E", borderRadius: 20, padding: "4px 12px", display: "flex", alignItems: "center", gap: 5 }}>
-              <Clock size={11} stroke="#FCFFFC" />
-              <span style={{ fontSize: 10, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em" }}>COMING SOON</span>
+            <div className="absolute top-4 right-4 bg-brand-muted rounded-full px-3 py-1 flex items-center gap-1.5">
+              <Clock size={11} className="text-brand-gold" stroke="currentColor" />
+              <span className="text-[10px] text-brand-gold font-body tracking-[0.1em]">COMING SOON</span>
             </div>
 
-            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#6C6D6E22", border: "1px solid #6C6D6E44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <BarChart2 size={22} stroke="#FCFFFC" />
+            <div className="w-12 h-12 rounded-lg bg-brand-muted/[13%] border border-brand-muted/[27%] flex items-center justify-center mb-5">
+              <BarChart2 size={22} className="text-brand-gold" stroke="currentColor" />
             </div>
 
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#FCFFFC" }}>
+            <h2 className="text-xl font-bold mb-2 text-brand-gold font-body">
               Statistics Dashboard
             </h2>
-            <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6, margin: "0 0 24px" }}>
+            <p className="text-[13px] text-brand-muted leading-relaxed mb-6 font-body">
               Revenue, orders, top products, customer insights and more — all in one place.
             </p>
 
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <div className="flex flex-wrap gap-2">
+              {/* FIX: original used same color for bg and text here (#6C6D6E/#6C6D6E),
+                  making the tag text invisible. Switched to the tinted-bg pattern used
+                  by every other card on this page. */}
               {["Revenue", "Orders", "Customers", "Top Products"].map(tag => (
-                <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#6C6D6E", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
+                <span key={tag} className={`${cardTagBase} bg-brand-muted/[20%] text-brand-muted`}>
                   {tag}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Product Management — Working */}
-          <div
-            onClick={() => navigate("/admin/products")}
-            style={{
-              background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8,
-              padding: 32, cursor: "pointer", transition: "border-color 0.2s",
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
-            onMouseLeave={e => e.currentTarget.style.borderColor = "#6C6D6E"}
-          >
-            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <Package size={22} stroke="#C0202A" />
-            </div>
-
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#FCFFFC" }}>
-              Product Management
-            </h2>
-            <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6, margin: "0 0 24px" }}>
-              Add, edit, remove products. Update stock, pricing, images, sizes and badges.
-            </p>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["Add Product", "Edit", "Stock", "Pricing"].map(tag => (
-                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "'Alegreya SC', serif" }}>
-                    {tag}
-                  </span>
-                ))}
+          {/* Working cards */}
+          {workingCards.map(({ icon: Icon, path, title, desc, tags }) => (
+            <div key={path} onClick={() => navigate(path)} className={cardBase}>
+              <div className={`${iconWrapBase} bg-brand-btn/[13%] border border-brand-btn/[27%]`}>
+                <Icon size={22} className="text-brand-btn" stroke="currentColor" />
               </div>
-              <ArrowRight size={18} stroke="#C0202A" />
-            </div>
-          </div>
 
-          {/* Order Management — Working */}
-          <div
-            onClick={() => navigate("/admin/orders")}
-            style={{
-              background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8,
-              padding: 32, cursor: "pointer", transition: "border-color 0.2s",
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
-            onMouseLeave={e => e.currentTarget.style.borderColor = "#6C6D6E"}
-          >
-            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <ClipboardList size={22} stroke="#C0202A" />
-            </div>
+              <h2 className="text-xl font-bold mb-2 text-brand-gold font-body">
+                {title}
+              </h2>
+              <p className="text-[13px] text-brand-muted leading-relaxed mb-6 font-body">
+                {desc}
+              </p>
 
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#FCFFFC" }}>
-              Order Management
-            </h2>
-            <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6, margin: "0 0 24px" }}>
-              View customer orders, track shipping and delivery status, and update order state.
-            </p>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["Track", "Update Status", "Delivered", "Cancelled"].map(tag => (
-                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "'Alegreya SC', serif" }}>
-                    {tag}
-                  </span>
-                ))}
+              <div className="flex items-center justify-between">
+                <div className="flex flex-wrap gap-2">
+                  {tags.map(tag => (
+                    <span key={tag} className={`${cardTagBase} bg-brand-btn/[13%] text-brand-btn`}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <ArrowRight size={18} className="text-brand-btn" stroke="currentColor" />
               </div>
-              <ArrowRight size={18} stroke="#C0202A" />
             </div>
-          </div>
-
-          {/* Newsletter Subscribers — Working */}
-          <div
-            onClick={() => navigate("/admin/subscribers")}
-            style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: 32, cursor: "pointer", transition: "border-color 0.2s" }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
-            onMouseLeave={e => e.currentTarget.style.borderColor = "#6C6D6E"}
-          >
-            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <Mail size={22} stroke="#C0202A" />
-            </div>
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#FCFFFC" }}>Newsletter Subscribers</h2>
-            <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6, margin: "0 0 24px" }}>
-              View and manage everyone who signed up for updates via the footer form.
-            </p>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["View List", "Search", "Remove"].map(tag => (
-                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "'Alegreya SC', serif" }}>{tag}</span>
-                ))}
-              </div>
-              <ArrowRight size={18} stroke="#C0202A" />
-            </div>
-          </div>
-
-          {/* Coupon Management — Working */}
-          <div
-            onClick={() => navigate("/admin/coupons")}
-            style={{
-              background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8,
-              padding: 32, cursor: "pointer", transition: "border-color 0.2s",
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = "#C0202A"}
-            onMouseLeave={e => e.currentTarget.style.borderColor = "#6C6D6E"}
-          >
-            <div style={{ width: 48, height: 48, borderRadius: 8, background: "#C0202A22", border: "1px solid #C0202A44", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
-              <Tag size={22} stroke="#C0202A" />
-            </div>
-
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 8px", color: "#FCFFFC" }}>
-              Coupon Management
-            </h2>
-            <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6, margin: "0 0 24px" }}>
-              Create discount coupons, toggle them on or off, and set the welcome-popup offer.
-            </p>
-
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {["Add Coupon", "Activate/Off", "Welcome Offer"].map(tag => (
-                  <span key={tag} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: "#C0202A22", color: "#C0202A", fontFamily: "'Alegreya SC', serif" }}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <ArrowRight size={18} stroke="#C0202A" />
-            </div>
-          </div>
+          ))}
 
         </div>
       </div>

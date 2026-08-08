@@ -84,7 +84,7 @@ const GarmentSVG = ({ type = 'kurta', size = 80 }) => {
       width={size}
       height={size}
       xmlns="http://www.w3.org/2000/svg"
-      style={{ flexShrink: 0 }}
+      className="shrink-0"
     >
       <defs>
         <radialGradient id={`glow-${type}`} cx="50%" cy="40%" r="55%">

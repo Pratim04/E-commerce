@@ -52,6 +52,14 @@ const productSchema = new mongoose.Schema(
             type: Boolean,
             default: true,
         },
+        // Admin-controlled flag — only products marked exchangeable can be
+        // requested for a size exchange by the customer. Exchange is
+        // strictly size-for-size on the same product, never a swap to a
+        // different product.
+        exchangeable: {
+            type: Boolean,
+            default: false,
+        },
         rating: {
             type: Number,
             default: 0,

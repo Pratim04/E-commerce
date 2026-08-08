@@ -42,6 +42,7 @@ import AdminHome from "./pages/admin/AdminHome";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminProductForm from "./pages/admin/AdminProductForm";
 import AdminOrders from "./pages/admin/AdminOrders";
+import AdminReturns from "./pages/admin/AdminReturns";
 import AdminCoupons from "./pages/admin/AdminCoupons";
 import AdminSubscribers from "./pages/admin/AdminSubscribers.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -67,6 +68,7 @@ const VALID_ROUTE_PATHS = [
   "/admin/products/new",
   "/admin/products/:id/edit",
   "/admin/orders",
+  "/admin/returns",
   "/admin/coupons",
   "/admin/subscribers",
   "/verify-email/:token",
@@ -152,12 +154,12 @@ function AppInner() {
 
       {/* Promotional ticker */}
       <div className="fixed top-0 left-0 right-0 z-50">
-        <MarqueeTicker/>
-          <Navbar
-            cartCount={totalCartItems}
-            wishlistCount={totalWishlistItems}
-            cart={cart}
-          />
+        <MarqueeTicker />
+        <Navbar
+          cartCount={totalCartItems}
+          wishlistCount={totalWishlistItems}
+          cart={cart}
+        />
       </div>
       <WelcomePopup />
 
@@ -230,6 +232,14 @@ function AppInner() {
           element={
             <AdminRoute>
               <AdminOrders />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/returns"
+          element={
+            <AdminRoute>
+              <AdminReturns />
             </AdminRoute>
           }
         />

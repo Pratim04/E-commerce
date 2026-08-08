@@ -32,22 +32,11 @@ export default function NotifyMeButton({ productId, compact = false }) {
   if (status === "success") {
     return (
       <div
-        style={{
-          flex: compact ? "none" : 1,
-          minWidth: compact ? "auto" : 180,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 6,
-          padding: compact ? "6px 10px" : "13px 20px",
-          borderRadius: 4,
-          border: "1px solid #2A5A2A",
-          background: "#1A3A1A",
-          color: "#5B8C5A",
-          fontSize: compact ? 11 : 13,
-          fontWeight: 600,
-          fontFamily: "'Alegreya SC', serif",
-        }}
+        className={`flex items-center justify-center gap-1.5 rounded border border-brand-success bg-brand-successBg text-brand-success font-display font-semibold ${
+          compact
+            ? "flex-none min-w-0 px-2.5 py-1.5 text-[11px]"
+            : "flex-1 min-w-[180px] px-5 py-3.5 text-[13px]"
+        }`}
       >
         <Check size={compact ? 12 : 16} /> {compact ? "Notified" : "We'll email you!"}
       </div>
@@ -60,7 +49,7 @@ export default function NotifyMeButton({ productId, compact = false }) {
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        style={{ flex: compact ? "none" : 1, minWidth: compact ? 170 : 180, display: "flex", gap: 6 }}
+        className={`flex gap-1.5 ${compact ? "flex-none min-w-[170px]" : "flex-1 min-w-[180px]"}`}
       >
         <input
           type="email"
@@ -69,33 +58,16 @@ export default function NotifyMeButton({ productId, compact = false }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Your email"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            padding: compact ? "6px 8px" : "13px 12px",
-            borderRadius: 4,
-            border: "1px solid #6C6D6E",
-            background: "#1D1D1D",
-            color: "#FCFFFC",
-            fontSize: compact ? 11 : 13,
-            fontFamily: "'Alegreya SC', serif",
-          }}
+          className={`flex-1 min-w-0 rounded border border-brand-border bg-brand-dark text-brand-gold font-display ${
+            compact ? "px-2 py-1.5 text-[11px]" : "px-3 py-3.5 text-[13px]"
+          }`}
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          style={{
-            padding: compact ? "6px 10px" : "13px 16px",
-            borderRadius: 4,
-            border: "none",
-            background: "#500006",
-            color: "#FCFFFC",
-            fontSize: compact ? 11 : 13,
-            fontWeight: 700,
-            fontFamily: "'Alegreya SC', serif",
-            cursor: status === "loading" ? "wait" : "pointer",
-            whiteSpace: "nowrap",
-          }}
+          className={`rounded border-none bg-brand-btn text-brand-gold font-bold font-display whitespace-nowrap ${
+            compact ? "px-2.5 py-1.5 text-[11px]" : "px-4 py-3.5 text-[13px]"
+          } ${status === "loading" ? "cursor-wait" : "cursor-pointer"}`}
         >
           {status === "loading" ? "..." : "Notify me"}
         </button>
@@ -105,33 +77,20 @@ export default function NotifyMeButton({ productId, compact = false }) {
 
   // ── Default / error state ──────────────────────────────────────
   return (
-    <div style={compact ? undefined : { flex: 1, minWidth: 180 }}>
+    <div className={compact ? undefined : "flex-1 min-w-[180px]"}>
       <button
         onClick={(e) => {
           e.stopPropagation();
           setOpen(true);
         }}
-        style={{
-          width: compact ? "auto" : "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: compact ? 4 : 8,
-          padding: compact ? "6px 10px" : "13px 20px",
-          borderRadius: 4,
-          border: "1px solid #FCFFFC",
-          background: "transparent",
-          color: "#FCFFFC",
-          fontSize: compact ? 11 : 13,
-          fontWeight: 700,
-          fontFamily: "'Alegreya SC', serif",
-          cursor: "pointer",
-        }}
+        className={`flex items-center justify-center rounded border border-brand-gold bg-transparent text-brand-gold font-bold font-display cursor-pointer ${
+          compact ? "w-auto gap-1 px-2.5 py-1.5 text-[11px]" : "w-full gap-2 px-5 py-3.5 text-[13px]"
+        }`}
       >
         <Bell size={compact ? 12 : 16} /> Notify Me
       </button>
       {status === "error" && (
-        <p style={{ fontSize: 10, color: "#C0202A", margin: "6px 0 0" }}>{message}</p>
+        <p className="text-[10px] text-brand-btn mt-1.5 mb-0">{message}</p>
       )}
     </div>
   );

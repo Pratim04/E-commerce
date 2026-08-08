@@ -13,11 +13,8 @@ const FIELDS = [
   { key: "country",      label: "Country",                span: 1 },
 ];
 
-const inputStyle = {
-  width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E",
-  borderRadius: 3, padding: "9px 11px", fontSize: 13, color: "#FCFFFC",
-  outline: "none", boxSizing: "border-box", fontFamily: "'Alegreya SC', serif",
-};
+const inputClasses =
+  "w-full bg-brand-dark border border-brand-border rounded-[3px] px-[11px] py-[9px] text-[13px] text-brand-gold outline-none box-border font-body focus:border-brand-gold";
 
 const AddressSection = ({ address, onSave }) => {
   const [editing, setEditing] = useState(false);
@@ -41,26 +38,19 @@ const AddressSection = ({ address, onSave }) => {
   const hasAddress = address && Object.values(address).some(v => v);
 
   return (
-    <div style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
+    <div className="bg-brand-dark border border-brand-border">
       {/* Header */}
-      <div
-        className="flex items-center justify-between px-5 py-4"
-        style={{ borderBottom: '1px solid #6C6D6E' }}
-      >
+      <div className="flex items-center justify-between px-5 py-4 border-b border-brand-border">
         <div className="flex items-center gap-2">
-          <MapPin size={15} style={{ color: '#C0202A' }} />
-          <span
-            className="text-[10px] tracking-[0.25em] uppercase"
-            style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
-          >
+          <MapPin size={15} className="text-brand-btn" />
+          <span className="text-[10px] tracking-[0.25em] uppercase text-brand-gold font-body">
             Saved Address
           </span>
         </div>
         {!editing ? (
           <button
             onClick={() => setEditing(true)}
-            className="flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80"
-            style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
+            className="flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-80 text-brand-gold font-body"
           >
             <Edit2 size={12} /> {hasAddress ? "Edit" : "Add Address"}
           </button>
@@ -68,15 +58,13 @@ const AddressSection = ({ address, onSave }) => {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSave}
-              className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{ color: '#5B8C5A', fontFamily: "'Alegreya SC', serif" }}
+              className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80 text-brand-success font-body"
             >
               <Save size={12} /> Save
             </button>
             <button
               onClick={handleCancel}
-              className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}
+              className="flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80 text-brand-muted font-body"
             >
               <X size={13} /> Cancel
             </button>
@@ -87,36 +75,34 @@ const AddressSection = ({ address, onSave }) => {
       {/* Content */}
       <div className="p-5">
         {!hasAddress && !editing ? (
-          <p className="text-sm text-center py-4" style={{ color: '#6C6D6E', fontFamily: "'Alegreya SC', serif" }}>
+          <p className="text-sm text-center py-4 text-brand-muted font-body">
             No saved address yet. Click "Add Address" to add one.
           </p>
         ) : editing ? (
           /* Edit form */
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+          <div className="grid grid-cols-2 gap-3.5">
             {FIELDS.map(({ key, label, span }) => (
-              <div key={key} style={{ gridColumn: span === 2 ? "1 / -1" : undefined }}>
-                <label style={{ fontSize: 10, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.2em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+              <div key={key} className={span === 2 ? "col-span-2" : undefined}>
+                <label className="text-[10px] text-brand-muted font-body tracking-[0.2em] uppercase block mb-1.5">
                   {label}
                 </label>
                 <input
                   type="text"
                   value={form[key] || ""}
                   onChange={e => updateField(key, e.target.value)}
-                  style={inputStyle}
-                  onFocus={e => (e.target.style.borderColor = '#FCFFFC')}
-                  onBlur={e => (e.target.style.borderColor = '#6C6D6E')}
+                  className={inputClasses}
                 />
               </div>
             ))}
           </div>
         ) : (
           /* Display saved address */
-          <div style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.8 }}>
-            <p style={{ color: "#6C6D6E", fontWeight: 600, marginBottom: 2 }}>{address.fullName}</p>
+          <div className="text-[13px] text-brand-muted leading-[1.8]">
+            <p className="text-brand-muted font-semibold mb-0.5">{address.fullName}</p>
             <p>{address.addressLine1}</p>
             {address.addressLine2 && <p>{address.addressLine2}</p>}
             <p>{address.city}{address.city && address.state ? ", " : ""}{address.state}{address.pincode ? ` — ${address.pincode}` : ""}</p>
-            {address.phone && <p style={{ marginTop: 4 }}>{address.phone}</p>}
+            {address.phone && <p className="mt-1">{address.phone}</p>}
             {address.email && <p>{address.email}</p>}
           </div>
         )}

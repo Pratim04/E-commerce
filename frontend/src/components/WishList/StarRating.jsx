@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 
 export default function StarRating({ rating }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+    <div className="flex items-center gap-[3px]">
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}

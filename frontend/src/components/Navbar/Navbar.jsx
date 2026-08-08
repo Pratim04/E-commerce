@@ -126,7 +126,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
             <div className="flex-1 flex items-center">
               <button
                 onClick={() => setIsOpen(true)}
-                className={`p-3 rounded ${iconColor} focus:outline-none focus:ring-2 focus:ring-brand-red`}              >
+                className={`p-3 rounded ${iconColor} focus:outline-none focus:ring-2 focus:ring-brand-btn`}              >
                 <Menu size={26} strokeWidth={1} />
               </button>
             </div>
@@ -169,7 +169,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
               >
                 <Heart size={22} strokeWidth={1} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-red text-white text-[10px] flex items-center justify-center font-mono font-bold">
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-btn text-brand-gold text-[10px] flex items-center justify-center font-body font-bold">
                     {wishlistCount}
                   </span>
                 )}
@@ -182,7 +182,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
               >
                 <ShoppingBag size={22} strokeWidth={1} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-red text-white text-[10px] flex items-center justify-center font-mono font-bold">
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-brand-btn text-brand-gold text-[10px] flex items-center justify-center font-body font-bold">
                     {cartCount}
                   </span>
                 )}
@@ -195,7 +195,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
         <div
           ref={searchBoxRef}
           className={`transition-all duration-300 ease-in-out overflow-hidden ${searchOpen ? "max-h-[28rem] opacity-100" : "max-h-0 opacity-0"
-            } bg-brand-dark/95 backdrop-blur-md border-t border-brand-border`}
+            } bg-brand-dark backdrop-blur-md border-t border-brand-border`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 pt-2">
             <div className="relative">
@@ -217,7 +217,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                 onKeyDown={handleKeyDown}
                 placeholder="Search for clothing, styles, collections..."
                 autoFocus={searchOpen}
-                className="w-full bg-brand-muted text-brand-cream placeholder:text-brand-border pl-9 pr-4 py-2.5 rounded text-sm outline-none border border-brand-border focus:border-brand-red transition-colors font-body"
+                className="w-full bg-brand-muted text-brand-cream placeholder:text-brand-border pl-9 pr-4 py-2.5 rounded text-sm outline-none border border-brand-border focus:border-brand-btn transition-colors font-body"
               />
             </div>
 
@@ -225,9 +225,9 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
             {showSuggestions && (
               <div className="mt-2 rounded border border-brand-border bg-brand-dark overflow-hidden">
                 {!productsLoaded ? (
-                  <p className="px-4 py-3 text-xs text-brand-border font-mono">Searching...</p>
+                  <p className="px-4 py-3 text-xs text-brand-border font-body">Searching...</p>
                 ) : suggestions.length === 0 ? (
-                  <p className="px-4 py-3 text-xs text-brand-border font-mono">
+                  <p className="px-4 py-3 text-xs text-brand-border font-body">
                     No products match "{searchQuery.trim()}".
                   </p>
                 ) : (
@@ -248,15 +248,15 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                         />
                         <span className="flex-1 min-w-0">
                           <span className="block text-sm text-brand-cream truncate font-body">{product.name}</span>
-                          <span className="block text-[11px] text-brand-border font-mono">{product.category}</span>
+                          <span className="block text-[11px] text-brand-border font-body">{product.category}</span>
                         </span>
-                        <span className="text-sm text-brand-cream font-mono flex-shrink-0">₹{product.price}</span>
+                        <span className="text-sm text-brand-cream font-body flex-shrink-0">₹{product.price}</span>
                       </button>
                     ))}
                     <button
                       type="button"
                       onClick={submitSearch}
-                      className="w-full px-3 py-2.5 text-center text-[11px] tracking-widest uppercase font-mono text-brand-red  border-t border-brand-border"
+                      className="w-full px-3 py-2.5 text-center text-[11px] tracking-widest uppercase font-body text-brand-btn  border-t border-brand-border"
                     >
                       View all results for "{searchQuery.trim()}"
                     </button>

@@ -15,112 +15,75 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: 12,
-        padding: "14px 0",
-        borderBottom: "1px solid #6C6D6E",
-      }}
-    >
+    <div className="flex gap-3 py-3.5 border-b border-brand-muted">
       {/* Product Image */}
-      <div
-        style={{
-          width: 80,
-          height: 96,
-          flexShrink: 0,
-          borderRadius: 6,
-          overflow: "hidden",
-          background: "#1D1D1D",
-          border: "1px solid #6C6D6E",
-        }}
-      >
+      <div className="w-20 h-24 flex-shrink-0 rounded-md overflow-hidden bg-brand-dark border border-brand-muted">
         {item.image ? (
           <img
             src={item.image}
             alt={item.name}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
+            className="w-full h-full object-cover block"
           />
         ) : (
-          <div
-            style={{
-              width: "100%",
-              height: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 9,
-              color: "#6C6D6E",
-              fontFamily: "'Alegreya SC', serif",
-              textTransform: "uppercase",
-            }}
-          >
+          <div className="w-full h-full flex items-center justify-center text-[9px] text-brand-muted font-body uppercase">
             No Image
           </div>
         )}
       </div>
 
       {/* Details */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 5 }}>
+      <div className="flex-1 flex flex-col gap-1.5">
 
         {/* Category */}
-        <p style={{ fontSize: 10, color: "#6C6D6E", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "'Alegreya SC', serif", margin: 0 }}>
+        <p className="text-[10px] text-brand-muted uppercase tracking-[0.15em] font-body m-0">
           {item.category}
         </p>
 
         {/* Name */}
-        <p style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC", margin: 0, lineHeight: 1.3 }}>
+        <p className="text-[13px] font-semibold text-brand-gold m-0 leading-tight">
           {item.name}
         </p>
 
         {/* Size + Color */}
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{
-            fontSize: 10, padding: "2px 7px", border: "1px solid #6C6D6E",
-            borderRadius: 3, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif",
-          }}>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] px-[7px] py-0.5 border border-brand-muted rounded text-brand-muted font-body">
             {item.selectedSize}
           </span>
           {item.colors?.[0] && (
-            <div style={{
-              width: 12, height: 12, borderRadius: "50%",
-              background: item.colors[0], border: "1.5px solid #6C6D6E",
-            }} />
+            <div
+              className="w-3 h-3 rounded-full border-[1.5px] border-brand-muted"
+              style={{ background: item.colors[0] }}
+            />
           )}
         </div>
 
         {/* Price */}
-        <p style={{ fontSize: 13, fontWeight: 700, color: "#FCFFFC", margin: 0 }}>
+        <p className="text-[13px] font-bold text-brand-gold m-0">
           ₹{subtotal.toLocaleString()}
           {item.quantity > 1 && (
-            <span style={{ fontSize: 11, color: "#6C6D6E", fontWeight: 400, marginLeft: 5 }}>
+            <span className="text-[11px] text-brand-muted font-normal ml-[5px]">
               (₹{item.price.toLocaleString()} × {item.quantity})
             </span>
           )}
         </p>
 
         {/* Quantity controls + Remove */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
+        <div className="flex items-center justify-between mt-1">
 
           {/* +/- */}
-          <div style={{ display: "flex", alignItems: "center", gap: 0, border: "1px solid #6C6D6E", borderRadius: 4, overflow: "hidden" }}>
+          <div className="flex items-center border border-brand-muted rounded overflow-hidden">
             <button
               onClick={() => onDecrease(item.id, item.selectedSize)}
-              style={{ width: 28, height: 28, background: "transparent", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+              className="w-7 h-7 bg-transparent border-none text-brand-muted cursor-pointer flex items-center justify-center"
             >
               <Minus size={12} />
             </button>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC", padding: "0 10px", borderLeft: "1px solid #6C6D6E", borderRight: "1px solid #6C6D6E", lineHeight: "28px" }}>
+            <span className="text-[13px] font-semibold text-brand-gold px-2.5 border-l border-r border-brand-muted leading-7">
               {item.quantity}
             </span>
             <button
               onClick={handleIncrease}
-              style={{ width: 28, height: 28, background: "transparent", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+              className="w-7 h-7 bg-transparent border-none text-brand-muted cursor-pointer flex items-center justify-center"
             >
               <Plus size={12} />
             </button>
@@ -129,13 +92,13 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
           {/* Remove */}
           <button
             onClick={() => onRemove(item.id, item.selectedSize)}
-            style={{ background: "transparent", border: "none", cursor: "pointer", color: "#6C6D6E", padding: 4 }}
+            className="bg-transparent border-none cursor-pointer text-brand-muted p-1"
           >
-            <Trash2 size={15} stroke="#C0202A" />
+            <Trash2 size={15} className="stroke-brand-btn" />
           </button>
         </div>
         {qtyError && (
-          <p style={{ fontSize: 11, color: "#C0202A", margin: "2px 0 0" }}>{qtyError}</p>
+          <p className="text-[11px] text-brand-btn m-0 mt-0.5">{qtyError}</p>
         )}
       </div>
     </div>

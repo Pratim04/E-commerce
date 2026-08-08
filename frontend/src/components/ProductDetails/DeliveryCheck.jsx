@@ -39,12 +39,12 @@ export default function DeliveryCheck() {
   };
 
   return (
-    <div style={{ marginBottom: 20, padding: 16, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6 }}>
-      <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
+    <div className="mb-5 p-4 bg-brand-dark border border-brand-border rounded-md">
+      <p className="text-[11px] text-brand-muted font-display tracking-[0.1em] uppercase mb-2.5 flex items-center gap-1.5">
         <Truck size={13} /> Check Delivery
       </p>
 
-      <div style={{ display: "flex", gap: 8 }}>
+      <div className="flex gap-2">
         <input
           type="text"
           inputMode="numeric"
@@ -53,36 +53,31 @@ export default function DeliveryCheck() {
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
           onKeyDown={handleKeyDown}
           placeholder="Enter pincode"
-          style={{
-            flex: 1, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
-            padding: "9px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", fontFamily: "'Alegreya SC', serif",
-          }}
+          className="flex-1 bg-brand-dark border border-brand-border rounded text-brand-gold outline-none font-display text-[13px] px-3 py-2.5"
         />
         <button
           onClick={handleCheck}
           disabled={loading}
-          style={{
-            padding: "9px 18px", background: "#500006", color: "#FCFFFC", border: "none", borderRadius: 4,
-            fontSize: 12, fontWeight: 700, fontFamily: "'Alegreya SC', serif", cursor: loading ? "not-allowed" : "pointer",
-            display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
-          }}
+          className={`px-4.5 py-2.5 bg-brand-btn text-brand-gold border-none rounded text-xs font-bold font-display flex items-center gap-1.5 whitespace-nowrap ${
+            loading ? "cursor-not-allowed" : "cursor-pointer"
+          }`}
         >
           {loading ? <Loader2 size={13} className="delivery-check-spin" /> : "Check"}
         </button>
       </div>
 
       {error && (
-        <p style={{ fontSize: 12, color: "#C0202A", marginTop: 10 }}>{error}</p>
+        <p className="text-xs text-brand-btn mt-2.5">{error}</p>
       )}
 
       {result && result.serviceable && (
-        <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "flex-start" }}>
-          <MapPin size={14} color="#5B8C5A" style={{ marginTop: 2, flexShrink: 0 }} />
+        <div className="mt-3 flex gap-2 items-start">
+          <MapPin size={14} className="text-brand-success mt-0.5 flex-shrink-0" />
           <div>
-            <p style={{ fontSize: 13, color: "#5B8C5A", fontWeight: 700, margin: 0 }}>
+            <p className="text-[13px] text-brand-success font-bold m-0">
               Delivery by {result.estimatedDeliveryMin} – {result.estimatedDeliveryMax}
             </p>
-            <p style={{ fontSize: 12, color: "#6C6D6E", margin: "4px 0 0" }}>
+            <p className="text-xs text-brand-muted mt-1 mb-0">
               Delivering to {result.city}, {result.state}
             </p>
           </div>
@@ -90,7 +85,7 @@ export default function DeliveryCheck() {
       )}
 
       {result && !result.serviceable && (
-        <p style={{ fontSize: 12, color: "#C0202A", marginTop: 10 }}>
+        <p className="text-xs text-brand-btn mt-2.5">
           {result.message || "Sorry, we don't currently deliver to this area."}
         </p>
       )}

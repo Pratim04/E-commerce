@@ -4,6 +4,7 @@ import ProfileSection from './ProfileSection';
 import AddressSection from './AddressSection';
 import SecuritySection from './SecuritySection';
 import CouponsSection from './CouponsSection';
+import WalletSection from './WalletSection';
 import LogoutButton from './LogoutButton';
 import { useAuth } from "../../context/AuthContext";
 import { useCartWishlist } from "../../context/CartWishlistContext";
@@ -94,36 +95,27 @@ const Account = () => {
 
   if (pageLoading) {
     return (
-      <div style={{ minHeight: "100vh", background: "#1D1D1D", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", fontSize: 13 }}>Loading account...</p>
+      <div className="min-h-screen bg-brand-dark flex items-center justify-center">
+        <p className="text-brand-muted font-body text-[13px]">Loading account...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ backgroundColor: '#1D1D1D', minHeight: '100vh' }}>
+    <div className="bg-brand-dark min-h-screen">
       {/* Page header */}
-      <div
-        className="px-4 sm:px-6 pt-16 pb-6"
-        style={{ borderBottom: '1px solid #6C6D6E', backgroundColor: '#141310' }}
-      >
+      <div className="px-4 sm:px-6 pt-16 pb-6 border-b border-brand-border bg-brand-dark">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-8 h-px" style={{ backgroundColor: '#C0202A' }} />
-            <span
-              className="text-[10px] tracking-[0.35em] uppercase"
-              style={{ color: '#C0202A', fontFamily: "'Alegreya SC', serif" }}
-            >
+            <div className="w-8 h-px bg-brand-btn" />
+            <span className="text-[10px] tracking-[0.35em] uppercase text-brand-btn font-body">
               Account
             </span>
           </div>
-          <h1
-            className="text-3xl sm:text-4xl font-bold text-[#FCFFFC]"
-            style={{ fontFamily: "'Prata', serif" }}
-          >
+          <h1 className="text-3xl sm:text-4xl font-bold text-brand-gold font-display">
             My Account
           </h1>
-          <p className="text-sm text-[#6C6D6E] mt-1 flex items-center gap-2">
+          <p className="text-sm text-brand-muted mt-1 flex items-center gap-2">
             <UserIcon size={13} /> {user.name}
           </p>
         </div>
@@ -131,7 +123,7 @@ const Account = () => {
 
       {/* Success message */}
       {successMsg && (
-        <div style={{ background: "#0A1A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 20px", margin: "16px auto", maxWidth: "768px", fontSize: 13, color: "#2ECC71", fontFamily: "'Alegreya SC', serif" }}>
+        <div className="bg-brand-successBg border border-brand-success rounded text-[13px] text-brand-success font-body px-5 py-2.5 my-4 mx-auto max-w-3xl">
           ✓ {successMsg}
         </div>
       )}
@@ -141,6 +133,7 @@ const Account = () => {
         <div className="max-w-3xl mx-auto flex flex-col gap-6">
           <ProfileSection user={user} onSave={handleSaveProfile} />
           <AddressSection address={address} onSave={handleSaveAddress} />
+          <WalletSection />
           <CouponsSection />
           <SecuritySection onChangePassword={handleChangePassword} />
           <LogoutButton onLogout={handleLogout} />

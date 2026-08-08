@@ -47,24 +47,13 @@ export default function AllProducts() {
   // ── Type toggle pills (Customized / Non-Customized / All) ───────────────
   const typeToggle = (
     <div
-      style={{
-        display: "flex", gap: 8, marginBottom: 16,
-        borderBottom: "1px solid #6C6D6E", paddingBottom: 16,
-      }}
+      className="flex gap-2 mb-4 border-b border-b-brand-muted pb-4"
     >
       {productTypes.map(type => (
         <button
           key={type}
           onClick={() => setSelectedType(type)}
-          style={{
-            padding: "8px 18px", borderRadius: 4, border: "1px solid",
-            fontSize: 12, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap",
-            fontFamily: "'Alegreya SC', serif", textTransform: "uppercase", letterSpacing: "0.08em",
-            transition: "all 0.15s",
-            background:  selectedType === type ? "#C0202A" : "transparent",
-            borderColor: selectedType === type ? "#C0202A" : "#6C6D6E",
-            color:       selectedType === type ? "#fff" : "#6C6D6E",
-          }}
+          className={`py-2 px-[18px] rounded border text-xs font-bold cursor-pointer whitespace-nowrap font-display uppercase tracking-[0.08em] [transition:all_0.15s] ${selectedType === type ? "bg-brand-btn" : "bg-transparent"} ${selectedType === type ? "border-brand-btn" : "border-brand-muted"} ${selectedType === type ? "text-[#fff]" : "text-brand-muted"}`}
         >
           {type}
         </button>
@@ -74,25 +63,22 @@ export default function AllProducts() {
 
   // ── Render ────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
-
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-display">
       {/* Page Header */}
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+      <div className="border-b border-b-brand-muted pt-12 px-6 pb-7 bg-brand-dark">
+        <div className="max-w-[1200px] my-0 mx-auto">
+          <p className="text-[11px] text-brand-gold tracking-[0.3em] uppercase font-display mt-0 mx-0 mb-2">
             The Full Range · Customized & Everyday
           </p>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
+          <h1 className="text-[clamp(26px, 5vw, 46px)] font-extrabold mt-0 mx-0 mb-2.5 tracking-[-0.02em] text-brand-gold">
             All Products
           </h1>
-          <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
+          <p className="text-sm text-brand-muted m-0 max-w-[480px] leading-[1.6]">
             Browse our complete collection — brand-crafted exclusives and everyday essentials, all in one place.
           </p>
         </div>
       </div>
-
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
-
+      <div className="max-w-[1200px] my-0 mx-auto py-6 px-4">
         {/* Filters — type toggle + category pills + toolbar + panel, all reused */}
         <ProductFilters
           categories={allCategories}
@@ -112,22 +98,20 @@ export default function AllProducts() {
           onClearAll={handleClearAll}
           resultCount={filteredProducts.length}
         />
-
         {/* Product Grid — same ProductCard component, combined data */}
         {filteredProducts.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "80px 20px", color: "#6C6D6E" }}>
-            <p style={{ fontSize: 16, margin: "0 0 12px" }}>No products match your filters.</p>
+          <div className="text-center py-20 px-5 text-brand-muted">
+            <p className="text-base mt-0 mx-0 mb-3">No products match your filters.</p>
             <button
               onClick={() => { setSelectedType("All"); setSelectedCategory("All"); handleClearAll(); }}
-              style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}
+              className="text-brand-gold border-0 cursor-pointer text-[13px]"
             >
               Clear all filters
             </button>
           </div>
         ) : (
           <div
-            className="product-grid"
-            style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}
+            className="product-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
           >
             {filteredProducts.map(product => (
               <ProductCard
@@ -140,12 +124,7 @@ export default function AllProducts() {
           </div>
         )}
       </div>
-
       {/* Responsive grid breakpoints — same as other product pages */}
-      <style>{`
-        @media (min-width: 640px)  { .product-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 16px !important; } }
-        @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
-      `}</style>
     </div>
   );
 }

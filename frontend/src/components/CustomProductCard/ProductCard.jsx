@@ -46,57 +46,32 @@ export default function ProductCard({ product }) {
   return (
     <div
       onClick={goToDetails}
-      style={{
-        background: "#1D1D1D",
-        border: "1px solid #6C6D6E",
-        borderRadius: 6,
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        cursor: "pointer",
-        transition: "border-color 0.2s",
-      }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = "#6C6D6E55")}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = "#6C6D6E")}
+      className="bg-brand-dark border border-brand-muted hover:border-brand-muted/[33%] rounded-md overflow-hidden flex flex-col cursor-pointer transition-colors duration-200"
     >
       {/* Image */}
-      <div style={{ position: "relative", aspectRatio: "5/6", background: "#1D1D1D" }}>
+      <div className="relative aspect-[5/6] bg-brand-dark">
         {product.images?.[0] ? (
           <img
             src={product.images[0]}
             alt={product.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div style={{ width: "100%", height: "100%", background: "#1D1D1D", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontSize: 11, fontFamily: "'Alegreya SC', serif" }}>
+          <div className="w-full h-full bg-brand-dark flex items-center justify-center text-brand-muted text-[11px] font-body">
             No image
           </div>
         )}
 
         {/* Top-left: badge + exclusive */}
-        <div style={{ position: "absolute", top: 8, left: 8, display: "flex", gap: 4, flexWrap: "wrap" }}>
+        <div className="absolute top-2 left-2 flex gap-1 flex-wrap">
           {product.badge && <BadgePill text={product.badge} />}
-          <span
-            style={{
-              fontSize: 9, fontWeight: 700, letterSpacing: "0.08em",
-              padding: "2px 6px", borderRadius: 3,
-              background: "#1D1D1D", border: "1px solid #6C6D6E",
-              color: "#FCFFFC", fontFamily: "'Alegreya SC', serif",
-            }}
-          >
+          <span className="text-[9px] font-bold tracking-[0.08em] px-1.5 py-0.5 rounded bg-brand-dark border border-brand-muted text-brand-gold font-body">
             EXCLUSIVE
           </span>
         </div>
 
         {/* Top-right: discount */}
-        <div
-          style={{
-            position: "absolute", top: 8, right: 8,
-            background: "#C0202A", color: "#fff",
-            fontSize: 10, fontWeight: 700,
-            padding: "2px 6px", borderRadius: 3, fontFamily: "'Alegreya SC', serif",
-          }}
-        >
+        <div className="absolute top-2 right-2 bg-brand-btn text-white text-[10px] font-bold px-1.5 py-0.5 rounded font-body">
           -{discount}%
         </div>
 
@@ -104,72 +79,60 @@ export default function ProductCard({ product }) {
         <button
           onClick={handleWishlist}
           title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          style={{
-            position: "absolute", bottom: 8, right: 8,
-            background: "#1D1D1D", border: "1px solid #6C6D6E",
-            borderRadius: "50%", width: 30, height: 30,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            cursor: "pointer",
-          }}
+          className="absolute bottom-2 right-2 bg-brand-dark border border-brand-muted rounded-full w-[30px] h-[30px] flex items-center justify-center cursor-pointer"
         >
           <Heart
             size={14}
             fill={wishlisted ? "#C0202A" : "none"}
-            stroke={wishlisted ? "#C0202A" : "#6C6D6E"}
+            className={wishlisted ? "stroke-brand-btn" : "stroke-brand-muted"}
           />
         </button>
 
         {/* Bottom-left: color swatches */}
-        <div style={{ position: "absolute", bottom: 8, left: 8, display: "flex", gap: 3 }}>
+        <div className="absolute bottom-2 left-2 flex gap-[3px]">
           {product.colors.map((c, i) => (
             <div
               key={i}
-              style={{
-                width: 11, height: 11, borderRadius: "50%",
-                background: c, border: "1.5px solid #6C6D6E",
-              }}
+              className="w-[11px] h-[11px] rounded-full border-[1.5px] border-brand-muted"
+              style={{ background: c }}
             />
           ))}
         </div>
       </div>
 
       {/* Info */}
-      <div style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
+      <div className="px-3 py-2.5 flex flex-col gap-1.5 flex-1">
         <div>
-          <p style={{ fontSize: 10, color: "#6C6D6E", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "'Alegreya SC', serif", margin: 0 }}>
+          <p className="text-[10px] text-brand-muted uppercase tracking-[0.15em] font-body m-0">
             {product.category}
           </p>
-          <p style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC", margin: "2px 0 0", lineHeight: 1.3 }}>
+          <p className="text-[13px] font-semibold text-brand-gold mt-0.5 mb-0 leading-tight">
             {product.name}
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+        <div className="flex items-center gap-[5px]">
           <StarRating rating={product.rating} />
-          <span style={{ fontSize: 10, color: "#6C6D6E" }}>({product.reviews})</span>
+          <span className="text-[10px] text-brand-muted">({product.reviews})</span>
         </div>
 
-        <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
+        <div className="flex gap-[3px] flex-wrap">
           {product.sizes.map(s => (
             <span
               key={s}
-              style={{
-                fontSize: 10, padding: "1px 5px",
-                border: "1px solid #6C6D6E", borderRadius: 3,
-                color: "#6C6D6E", fontFamily: "'Alegreya SC', serif",
-              }}
+              className="text-[10px] px-[5px] py-px border border-brand-muted rounded text-brand-muted font-body"
             >
               {s}
             </span>
           ))}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: 4 }}>
+        <div className="flex items-center justify-between mt-auto pt-1">
           <div>
-            <span style={{ fontSize: 15, fontWeight: 700, color: "#FCFFFC" }}>
+            <span className="text-[15px] font-bold text-brand-gold">
               ₹{product.price.toLocaleString()}
             </span>
-            <span style={{ fontSize: 11, color: "#6C6D6E", textDecoration: "line-through", marginLeft: 5 }}>
+            <span className="text-[11px] text-brand-muted line-through ml-[5px]">
               ₹{product.originalPrice.toLocaleString()}
             </span>
           </div>
@@ -177,25 +140,14 @@ export default function ProductCard({ product }) {
             <button
               disabled
               title="Orders open soon"
-              style={{
-                display: "flex", alignItems: "center", gap: 4,
-                background: "#6C6D6E", color: "#6C6D6E",
-                border: "1px solid #6C6D6E", borderRadius: 4,
-                padding: "6px 10px", fontSize: 10, fontWeight: 600,
-                cursor: "not-allowed", fontFamily: "'Alegreya SC', serif",
-              }}
+              className="flex items-center gap-1 bg-brand-muted text-brand-muted border border-brand-muted rounded px-2.5 py-1.5 text-[10px] font-semibold cursor-not-allowed font-body"
             >
               Coming Soon
             </button>
           ) : product.inStock ? (
             <button
               onClick={handleAddToCart}
-              style={{
-                display: "flex", alignItems: "center", gap: 4,
-                background: "#C0202A", color: "#fff",
-                border: "none", borderRadius: 4,
-                padding: "6px 10px", fontSize: 11, fontWeight: 600, cursor: "pointer",
-              }}
+              className="flex items-center gap-1 bg-brand-btn text-white border-none rounded px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer"
             >
               <ShoppingBag size={12} /> Add
             </button>
@@ -204,7 +156,7 @@ export default function ProductCard({ product }) {
           )}
         </div>
         {cartError && (
-          <p style={{ fontSize: 10, color: "#C0202A", margin: "-2px 0 0", textAlign: "right" }}>
+          <p className="text-[10px] text-brand-btn mt-[-2px] mb-0 text-right">
             {cartError}
           </p>
         )}

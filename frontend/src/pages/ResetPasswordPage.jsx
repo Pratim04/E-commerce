@@ -50,44 +50,33 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#1D1D1D",
-        color: "#FCFFFC",
-        fontFamily: "'Alegreya SC', serif",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "96px 16px 48px",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: 420 }}>
+    <div className="min-h-screen bg-brand-dark text-brand-gold font-body flex items-center justify-center px-4 pt-24 pb-12">
+      <div className="w-full max-w-[420px]">
 
         {/* Brand eyebrow */}
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+        <div className="text-center mb-7">
+          <p className="text-[11px] text-brand-gold tracking-[0.3em] uppercase font-body mb-2">
             Retroriwaaz
           </p>
-          <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
+          <h1 className="text-[28px] font-extrabold tracking-[-0.02em] text-brand-heading font-display m-0">
             Reset Password
           </h1>
-          <p style={{ fontSize: 13, color: "#6C6D6E", marginTop: 8, lineHeight: 1.5 }}>
+          <p className="text-[13px] text-brand-muted mt-2 leading-relaxed font-body">
             Enter your new password below.
           </p>
         </div>
 
         {/* Card */}
-        <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: "28px 24px" }}>
+        <div className="bg-brand-dark border border-brand-border rounded-lg px-6 py-7">
 
           {/* Success state */}
           {success ? (
-            <div style={{ textAlign: "center", padding: "12px 0" }}>
-              <div style={{ fontSize: 36, marginBottom: 12 }}>✓</div>
-              <p style={{ fontSize: 15, fontWeight: 700, color: "#FCFFFC", marginBottom: 8 }}>
+            <div className="text-center py-3">
+              <div className="text-4xl mb-3">✓</div>
+              <p className="text-[15px] font-bold text-brand-gold mb-2 font-body">
                 Password Reset Successful!
               </p>
-              <p style={{ fontSize: 13, color: "#6C6D6E", lineHeight: 1.6 }}>
+              <p className="text-[13px] text-brand-muted leading-relaxed font-body">
                 Redirecting you to login in 3 seconds...
               </p>
             </div>
@@ -96,71 +85,65 @@ export default function ResetPasswordPage() {
 
               {/* Server error */}
               {serverError && (
-                <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
+                <div className="bg-brand-errorBg border border-brand-btn rounded px-3.5 py-2.5 mb-4 text-[13px] text-brand-btn font-body">
                   {serverError}
                 </div>
               )}
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div className="flex flex-col gap-4">
 
                 {/* New Password */}
                 <div>
-                  <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                  <label className="text-[11px] text-brand-muted font-body tracking-[0.1em] uppercase block mb-1.5">
                     New Password
                   </label>
-                  <div style={{ position: "relative" }}>
-                    <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
                     <input
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={e => { setPassword(e.target.value); setErrors(p => ({ ...p, password: undefined })); }}
                       placeholder="••••••••"
-                      style={{
-                        width: "100%", background: "#1D1D1D",
-                        border: `1px solid ${errors.password ? "#C0202A" : "#6C6D6E"}`,
-                        borderRadius: 4, padding: "10px 38px 10px 38px",
-                        fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
-                      }}
+                      className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 box-border font-body border ${
+                        errors.password ? "border-brand-btn" : "border-brand-border"
+                      }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(s => !s)}
-                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none text-brand-muted cursor-pointer flex"
                     >
                       {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
                   </div>
-                  {errors.password && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.password}</p>}
+                  {errors.password && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.password}</p>}
                 </div>
 
                 {/* Confirm Password */}
                 <div>
-                  <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                  <label className="text-[11px] text-brand-muted font-body tracking-[0.1em] uppercase block mb-1.5">
                     Confirm Password
                   </label>
-                  <div style={{ position: "relative" }}>
-                    <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
                     <input
                       type={showConfirm ? "text" : "password"}
                       value={confirmPassword}
                       onChange={e => { setConfirm(e.target.value); setErrors(p => ({ ...p, confirmPassword: undefined })); }}
                       placeholder="••••••••"
-                      style={{
-                        width: "100%", background: "#1D1D1D",
-                        border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#6C6D6E"}`,
-                        borderRadius: 4, padding: "10px 38px 10px 38px",
-                        fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
-                      }}
+                      className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 box-border font-body border ${
+                        errors.confirmPassword ? "border-brand-btn" : "border-brand-border"
+                      }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm(s => !s)}
-                      style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none text-brand-muted cursor-pointer flex"
                     >
                       {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
                   </div>
-                  {errors.confirmPassword && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.confirmPassword}</p>}
+                  {errors.confirmPassword && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.confirmPassword}</p>}
                 </div>
 
               </div>
@@ -169,12 +152,9 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                style={{
-                  width: "100%", background: loading ? "#6C6D6E" : "#C0202A",
-                  color: "#fff", border: "none", borderRadius: 4,
-                  padding: "12px 16px", fontSize: 13, fontWeight: 700,
-                  letterSpacing: "0.03em", cursor: loading ? "not-allowed" : "pointer", marginTop: 22,
-                }}
+                className={`w-full text-white border-none rounded px-4 py-3 text-[13px] font-bold tracking-[0.03em] mt-[22px] font-body ${
+                  loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
+                }`}
               >
                 {loading ? "Resetting..." : "Reset Password"}
               </button>
@@ -184,8 +164,8 @@ export default function ResetPasswordPage() {
         </div>
 
         {/* Back to login */}
-        <p style={{ textAlign: "center", fontSize: 12, marginTop: 20 }}>
-          <Link to="/login" style={{ color: "#6C6D6E" }}>← Back to login</Link>
+        <p className="text-center text-xs mt-5 font-body">
+          <Link to="/login" className="text-brand-muted">← Back to login</Link>
         </p>
 
       </div>

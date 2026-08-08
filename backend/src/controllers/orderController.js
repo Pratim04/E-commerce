@@ -1,5 +1,6 @@
 const Order   = require("../models/Order");
 const Product = require("../models/Product");
+const User    = require("../models/User");
 const Coupon  = require("../models/Coupon");
 const CouponClaim = require("../models/CouponClaim");
 const crypto  = require("crypto");
@@ -7,6 +8,7 @@ const sendEmail = require("../utils/sendEmail");
 const { orderConfirmationEmail, shippedEmail } = require("../utils/orderEmailTemplates");
 const generateInvoice = require("../utils/generateInvoice");
 const { isExpired, isUsageExhausted, computeDiscount } = require("../utils/couponHelpers");
+const { creditWallet, debitWallet } = require("../utils/walletHelpers");
 const razorpay = require("../config/razorpay"); // FIX: shared, validated Razorpay
                                                   // instance instead of creating a
                                                   // new one inline on every order —
@@ -108,7 +110,7 @@ const releaseStock = async (items) => {
 const placeOrder = async (req, res) => {
   try {
     const {
-      items: rawItems, shippingAddress, paymentMethod, couponCode,
+      items: rawItems, shippingAddress, paymentMethod, couponCode, useWalletAmount,
     } = req.body;
 
     if (!rawItems || rawItems.length === 0) {
@@ -180,6 +182,15 @@ const placeOrder = async (req, res) => {
 
     const total = Math.max(0, subtotal + deliveryCharge - discount);
 
+    // ── Apply store-wallet credit, if the customer opted to use it. Clamped
+    // server-side to both their actual balance and the order total — never
+    // trust a client-sent amount directly. ──────────────────────────────────
+    const requestedWallet = Math.max(0, Number(useWalletAmount) || 0);
+    const walletAmountUsed = requestedWallet > 0
+      ? Math.min(Math.floor(requestedWallet), Math.floor(req.user.walletBalance || 0), total)
+      : 0;
+    const payableTotal = Math.max(0, total - walletAmountUsed);
+
     // ── Reserve stock atomically before creating the order. ─────────────────
     let reserved;
     try {
@@ -189,6 +200,21 @@ const placeOrder = async (req, res) => {
         return res.status(400).json({ message: error.message });
       }
       throw error;
+    }
+
+    // ── Debit the wallet now that stock is safely reserved. If this fails
+    // (e.g. a race condition dropped the balance since we checked), give the
+    // stock back and fail the whole order rather than under-charging. ──────
+    if (walletAmountUsed > 0) {
+      try {
+        await debitWallet(req.user._id, walletAmountUsed, "Used at checkout", { relatedOrder: null });
+      } catch (error) {
+        await releaseStock(reserved.map((r) => ({ product: r.productId, quantity: r.quantity })));
+        if (error.isWalletError) {
+          return res.status(400).json({ message: "Your wallet balance has changed. Please refresh and try again." });
+        }
+        throw error;
+      }
     }
 
     // Create order in DB
@@ -209,19 +235,43 @@ const placeOrder = async (req, res) => {
         deliveryCharge,
         discount,
         couponCode:     normalizedCouponCode,
-        total,
+        walletAmountUsed,
+        total: payableTotal,
       });
     } catch (error) {
-      // Order creation failed after stock was reserved — give it back.
+      // Order creation failed after stock was reserved (and wallet debited) — give both back.
       await releaseStock(reserved.map((r) => ({ product: r.productId, quantity: r.quantity })));
+      if (walletAmountUsed > 0) {
+        await creditWallet(req.user._id, walletAmountUsed, "Refund — order creation failed").catch(() => {});
+      }
       throw error;
+    }
+
+    // ── Wallet covered the entire order — nothing left to pay online or on
+    // delivery. Confirm immediately, same as a completed payment. ──────────
+    if (payableTotal === 0) {
+      order.paymentStatus = "paid";
+      order.orderStatus = "confirmed";
+      await order.save();
+
+      await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+      sendEmail(
+        order.shippingAddress.email,
+        "Your Retroriwaaz order is confirmed",
+        orderConfirmationEmail(order)
+      );
+
+      return res.status(201).json({
+        message: "Order placed successfully! Paid fully with wallet balance.",
+        orderId: order._id,
+      });
     }
 
     // If Razorpay — create Razorpay order
     if (paymentMethod === "razorpay") {
       try {
         const razorpayOrder = await razorpay.orders.create({
-          amount:   Math.round(total * 100), // paise
+          amount:   Math.round(payableTotal * 100), // paise
           currency: "INR",
           receipt:  order._id.toString(),
         });
@@ -243,9 +293,13 @@ const placeOrder = async (req, res) => {
         // Render logs on the very next failed attempt.
         console.error("Razorpay error:", JSON.stringify(err, Object.getOwnPropertyNames(err), 2));
         // Razorpay order creation failed immediately — this order will never
-        // be paid, so give the stock back and mark it cancelled rather than
-        // leaving a phantom "placed" order holding inventory forever.
+        // be paid, so give the stock (and any wallet amount used) back and
+        // mark it cancelled rather than leaving a phantom "placed" order
+        // holding inventory/wallet funds forever.
         await releaseStock(items);
+        if (walletAmountUsed > 0) {
+          await creditWallet(req.user._id, walletAmountUsed, "Refund — payment gateway error").catch(() => {});
+        }
         order.orderStatus = "cancelled";
         order.cancelReason = "Payment gateway error during order creation.";
         await order.save().catch(() => {});
@@ -354,8 +408,12 @@ const cancelOrder = async (req, res) => {
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) return res.status(404).json({ message: "Order not found." });
 
-    if (!["placed", "confirmed"].includes(order.orderStatus)) {
-      return res.status(400).json({ message: "Order cannot be cancelled at this stage." });
+    // ── Business rule: customer self-service cancellation is only allowed
+    // while the order is still "placed" — i.e. before the brand has started
+    // acting on it (confirming, processing, shipping via Ekart). Once it
+    // moves past that, cancellation is off; the admin decides from there. ──
+    if (order.orderStatus !== "placed") {
+      return res.status(400).json({ message: "This order can no longer be cancelled — it's already being processed." });
     }
 
     order.orderStatus = "cancelled";
@@ -364,11 +422,124 @@ const cancelOrder = async (req, res) => {
 
     await releaseStock(order.items);
 
+    // Give back any wallet amount spent on this order.
+    if (order.walletAmountUsed > 0) {
+      await creditWallet(
+        order.user,
+        order.walletAmountUsed,
+        `Refund — cancelled order #${order._id.toString().slice(-8).toUpperCase()}`,
+        { relatedOrder: order._id }
+      ).catch(() => {});
+    }
+
     res.json({ message: "Order cancelled successfully.", order });
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });
   }
 };
+// ── ADMIN: CREATE ORDER MANUALLY ─────────────────────────────────────────────
+// POST /api/orders/admin/create
+// For phone/in-person orders the admin takes down and enters themselves.
+// The customer must already have a Retroriwaaz account (found by email) —
+// this reuses the same stock/price rebuilding logic as the storefront
+// checkout so admin-entered orders can't accidentally sell more stock than
+// exists. Always Cash on Delivery — there's no in-admin payment collection
+// flow; the brand is expected to have already agreed payment with the
+// customer over phone before entering the order.
+const adminCreateOrder = async (req, res) => {
+  try {
+    const { userEmail, items: rawItems, shippingAddress, couponCode } = req.body;
+
+    if (!userEmail) return res.status(400).json({ message: "Customer email is required." });
+    if (!rawItems || rawItems.length === 0) return res.status(400).json({ message: "No items in order." });
+    if (!shippingAddress) return res.status(400).json({ message: "Shipping address is required." });
+
+    const customer = await User.findOne({ email: userEmail.trim().toLowerCase() });
+    if (!customer) {
+      return res.status(404).json({ message: "No account found for that email. The customer needs to sign up first." });
+    }
+
+    const items = [];
+    for (const raw of rawItems) {
+      const productId = raw.product || raw._id || raw.id;
+      const quantity = Number(raw.quantity) || 0;
+      if (!productId || quantity <= 0) {
+        return res.status(400).json({ message: "Invalid item in order." });
+      }
+      const product = await Product.findById(productId);
+      if (!product) return res.status(400).json({ message: "One of the items no longer exists." });
+      if (!product.inStock || product.stock < quantity) {
+        return res.status(400).json({ message: `"${product.name}" only has ${product.stock} left in stock.` });
+      }
+      items.push({
+        product:  product._id,
+        name:     product.name,
+        image:    product.images?.[0] || "",
+        price:    product.price,
+        quantity,
+        size:     raw.size || "",
+      });
+    }
+
+    const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const deliveryCharge = computeDeliveryCharge(subtotal);
+
+    let discount = 0;
+    let normalizedCouponCode = "";
+    if (couponCode) {
+      const coupon = await Coupon.findOne({ code: couponCode.trim().toUpperCase() });
+      if (coupon && coupon.isActive && !isExpired(coupon) && !isUsageExhausted(coupon) && subtotal >= coupon.minOrderValue) {
+        discount = computeDiscount(coupon, subtotal);
+        normalizedCouponCode = coupon.code;
+      }
+    }
+
+    const total = Math.max(0, subtotal + deliveryCharge - discount);
+
+    let reserved;
+    try {
+      reserved = await reserveStock(items);
+    } catch (error) {
+      if (error.isStockError) return res.status(400).json({ message: error.message });
+      throw error;
+    }
+
+    let order;
+    try {
+      order = await Order.create({
+        user:           customer._id,
+        orderNumber:    generateOrderNumber(),
+        items,
+        shippingAddress,
+        paymentMethod:  "cod",
+        paymentStatus:  "pending",
+        orderStatus:    "confirmed", // admin already spoke to the customer — skip the "placed" pending step
+        subtotal,
+        deliveryCharge,
+        discount,
+        couponCode:     normalizedCouponCode,
+        total,
+        placedByAdmin:  true,
+      });
+    } catch (error) {
+      await releaseStock(reserved.map((r) => ({ product: r.productId, quantity: r.quantity })));
+      throw error;
+    }
+
+    await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+    sendEmail(
+      order.shippingAddress.email,
+      "Your Retroriwaaz order is confirmed",
+      orderConfirmationEmail(order)
+    );
+
+    res.status(201).json({ message: "Order created successfully.", order });
+  } catch (error) {
+    console.error("adminCreateOrder failed:", error);
+    res.status(500).json({ message: "Server error.", error: error.message });
+  }
+};
+
 // ── ADMIN: GET ALL ORDERS ──────────────────────────────────────────────────────
 // GET /api/orders/admin/all
 const getAllOrders = async (req, res) => {
@@ -409,6 +580,14 @@ const updateOrderStatus = async (req, res) => {
 
     if (isNewlyCancelled) {
       await releaseStock(order.items);
+      if (order.walletAmountUsed > 0) {
+        await creditWallet(
+          order.user,
+          order.walletAmountUsed,
+          `Refund — cancelled order #${order._id.toString().slice(-8).toUpperCase()}`,
+          { relatedOrder: order._id }
+        ).catch(() => {});
+      }
     }
 
     // Notify the customer when the order ships
@@ -456,4 +635,5 @@ module.exports = {
   getAllOrders,
   updateOrderStatus,
   downloadInvoice,
+  adminCreateOrder,
 };

@@ -150,49 +150,45 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh", background: "#1D1D1D", color: "#FCFFFC",
-      fontFamily: "'Alegreya SC', serif", display: "flex", alignItems: "center",
-      justifyContent: "center", padding: "96px 16px 48px",
-    }}>
-      <div style={{ width: "100%", maxWidth: 420 }}>
+    <div className="min-h-screen bg-brand-dark text-brand-description font-body flex items-center justify-center px-4 pt-24 pb-12">
+      <div className="w-full max-w-[420px]">
 
         {/* Brand eyebrow */}
-        <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+        <div className="text-center mb-7">
+          <p className="text-[11px] text-brand-gold font-body tracking-[0.3em] uppercase mb-2">
             Retroriwaaz
           </p>
-          <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
+          <h1 className="text-[28px] font-extrabold m-0 tracking-[-0.02em] text-brand-heading font-display">
             {mode === "login" && "Welcome Back"}
             {mode === "signup" && "Create Account"}
             {mode === "forgot" && "Reset Password"}
             {mode === "otp" && "Verify Your Email"}
           </h1>
-          <p style={{ fontSize: 13, color: "#6C6D6E", marginTop: 8, lineHeight: 1.5 }}>
+          <p className="text-[13px] text-brand-description font-body mt-2 leading-relaxed">
             {mode === "login" && "Log in to continue to your account."}
             {mode === "signup" && "Join us for exclusive drops and faster checkout."}
             {mode === "forgot" && "We'll email you a link to reset your password."}
-            {mode === "otp" && <>We sent a 6-digit code to <strong style={{ color: "#FCFFFC" }}>{form.email}</strong></>}
+            {mode === "otp" && <>We sent a 6-digit code to <strong className="text-brand-gold">{form.email}</strong></>}
           </p>
         </div>
 
         {/* Card */}
-        <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: "28px 24px" }}>
+        <div className="bg-brand-dark border border-brand-border rounded-lg px-6 py-7">
 
           {mode === "forgot" && (
             <button
               onClick={() => switchMode("login")}
-              style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", color: "#6C6D6E", fontSize: 12, cursor: "pointer", padding: 0, marginBottom: 20 }}
+              className="flex items-center gap-1.5 bg-transparent border-none text-brand-description text-xs cursor-pointer p-0 mb-5 font-body"
             >
               <ArrowLeft size={14} /> Back to login
             </button>
           )}
 
           {mode === "forgot" && forgotSent ? (
-            <div style={{ textAlign: "center", padding: "12px 0" }}>
-              <p style={{ fontSize: 14, color: "#FCFFFC", marginBottom: 8 }}>Reset link sent!</p>
-              <p style={{ fontSize: 12, color: "#6C6D6E", lineHeight: 1.6 }}>
-                Check <strong style={{ color: "#FCFFFC" }}>{form.email}</strong> for instructions to reset your password.
+            <div className="text-center py-3">
+              <p className="text-sm text-brand-gold mb-2 font-body">Reset link sent!</p>
+              <p className="text-xs text-brand-description leading-relaxed font-body">
+                Check <strong className="text-brand-gold">{form.email}</strong> for instructions to reset your password.
               </p>
             </div>
           ) : (
@@ -200,12 +196,17 @@ export default function LoginPage() {
 
               {/* Error / Info banners */}
               {serverError && (
-                <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
+                // TODO: background "#2A0A0A" is hardcoded — no matching token in tailwind.config.js.
+                // Add a token (e.g. colors.brand.errorBg) or tell me which existing token to reuse.
+                <div className="rounded border border-brand-btn text-brand-btn text-[13px] px-3.5 py-2.5 mb-4 font-body" style={{ background: "#2A0A0A" }}>
                   {serverError}
                 </div>
               )}
               {otpInfo && (
-                <div style={{ background: "#1A2A1A", border: "1px solid #2E7D32", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#7FD988" }}>
+                // NOTE: mapped to brand-success / brand-successBg tokens — original hardcoded
+                // hex (#1A2A1A bg / #2E7D32 border / #7FD988 text) was a slightly different green.
+                // Confirm this reuse is fine, or I'll add a dedicated token instead.
+                <div className="rounded text-[13px] px-3.5 py-2.5 mb-4 font-body bg-brand-successBg border border-brand-success text-brand-success">
                   {otpInfo}
                 </div>
               )}
@@ -216,36 +217,30 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => handleGoogleLogin()}
-                    style={{
-                      width: "100%", display: "flex", alignItems: "center",
-                      justifyContent: "center", gap: 10,
-                      background: "#FCFFFC", color: "#1D1D1D", border: "none",
-                      borderRadius: 4, padding: "11px 16px", fontSize: 13,
-                      fontWeight: 600, cursor: "pointer", marginBottom: 18,
-                    }}
+                    className="w-full flex items-center justify-center gap-2.5 bg-brand-gold text-brand-dark border-none rounded px-4 py-[11px] text-[13px] font-semibold cursor-pointer mb-[18px] font-body"
                   >
                     <GoogleIcon size={18} />
                     {mode === "login" ? "Continue with Google" : "Sign up with Google"}
                   </button>
 
                   {/* Divider */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-                    <div style={{ flex: 1, height: 1, background: "#6C6D6E" }} />
-                    <span style={{ fontSize: 10, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", textTransform: "uppercase", letterSpacing: "0.15em" }}>or</span>
-                    <div style={{ flex: 1, height: 1, background: "#6C6D6E" }} />
+                  <div className="flex items-center gap-3 mb-[18px]">
+                    <div className="flex-1 h-px bg-brand-border" />
+                    <span className="text-[10px] text-brand-description font-body uppercase tracking-[0.15em]">or</span>
+                    <div className="flex-1 h-px bg-brand-border" />
                   </div>
                 </>
               )}
 
               {/* ── OTP input ── */}
               {mode === "otp" ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div className="flex flex-col gap-3.5">
                   <div>
-                    <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>
+                    <label className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase block mb-1.5">
                       Verification Code
                     </label>
-                    <div style={{ position: "relative" }}>
-                      <ShieldCheck size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                    <div className="relative">
+                      <ShieldCheck size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-description" />
                       <input
                         type="text"
                         inputMode="numeric"
@@ -257,109 +252,115 @@ export default function LoginPage() {
                         }}
                         placeholder="123456"
                         autoFocus
-                        style={{
-                          width: "100%", background: "#1D1D1D",
-                          border: `1px solid ${errors.otp ? "#C0202A" : "#6C6D6E"}`,
-                          borderRadius: 4, padding: "10px 12px 10px 38px",
-                          fontSize: 18, letterSpacing: "0.3em", textAlign: "center",
-                          color: "#FCFFFC", outline: "none",
-                        }}
+                        className={`w-full bg-brand-dark rounded text-brand-gold outline-none text-lg tracking-[0.3em] text-center pl-[38px] pr-3 py-2.5 font-body border ${
+                          errors.otp ? "border-brand-btn" : "border-brand-border"
+                        }`}
                       />
                     </div>
-                    {errors.otp && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.otp}</p>}
+                    {errors.otp && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.otp}</p>}
                   </div>
                   <button
                     type="button"
                     onClick={handleResendOtp}
                     disabled={resending}
-                    style={{ fontSize: 11, color: "#FCFFFC", background: "none", border: "none", cursor: resending ? "not-allowed" : "pointer", padding: 0, textAlign: "left" }}
+                    className={`text-[11px] text-brand-gold bg-transparent border-none p-0 text-left font-body ${
+                      resending ? "cursor-not-allowed" : "cursor-pointer"
+                    }`}
                   >
                     {resending ? "Resending..." : "Didn't get a code? Resend"}
                   </button>
                 </div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div className="flex flex-col gap-3.5">
 
                   {/* Name — signup only */}
                   {mode === "signup" && (
                     <div>
-                      <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Full Name</label>
-                      <div style={{ position: "relative" }}>
-                        <User size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                      <label className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase block mb-1.5">Full Name</label>
+                      <div className="relative">
+                        <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-description" />
                         <input
                           type="text"
                           value={form.name}
                           onChange={e => updateField("name", e.target.value)}
                           placeholder="Aarav Sharma"
-                          style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.name ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
+                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none pl-[38px] pr-3 py-2.5 font-body border ${
+                            errors.name ? "border-brand-btn" : "border-brand-border"
+                          }`}
                         />
                       </div>
-                      {errors.name && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.name}</p>}
+                      {errors.name && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.name}</p>}
                     </div>
                   )}
 
                   {/* Email */}
                   <div>
-                    <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Email</label>
-                    <div style={{ position: "relative" }}>
-                      <Mail size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                    <label className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase block mb-1.5">Email</label>
+                    <div className="relative">
+                      <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-description" />
                       <input
                         type="email"
                         value={form.email}
                         onChange={e => updateField("email", e.target.value)}
                         placeholder="you@example.com"
-                        style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.email ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
+                        className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none pl-[38px] pr-3 py-2.5 font-body border ${
+                          errors.email ? "border-brand-btn" : "border-brand-border"
+                        }`}
                       />
                     </div>
-                    {errors.email && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.email}</p>}
+                    {errors.email && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.email}</p>}
                   </div>
 
                   {/* Password */}
                   {mode !== "forgot" && (
                     <div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-                        <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase" }}>Password</label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase">Password</label>
                         {mode === "login" && (
-                          <button type="button" onClick={() => switchMode("forgot")} style={{ fontSize: 11, color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                          <button type="button" onClick={() => switchMode("forgot")} className="text-[11px] text-brand-gold bg-transparent border-none cursor-pointer p-0 font-body">
                             Forgot password?
                           </button>
                         )}
                       </div>
-                      <div style={{ position: "relative" }}>
-                        <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                      <div className="relative">
+                        <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-description" />
                         <input
                           type={showPassword ? "text" : "password"}
                           value={form.password}
                           onChange={e => updateField("password", e.target.value)}
                           placeholder="••••••••"
-                          style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.password ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
+                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 font-body border ${
+                            errors.password ? "border-brand-btn" : "border-brand-border"
+                          }`}
                         />
-                        <button type="button" onClick={() => setShowPassword(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}>
+                        <button type="button" onClick={() => setShowPassword(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none text-brand-description cursor-pointer flex">
                           {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
-                      {errors.password && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.password}</p>}
+                      {errors.password && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.password}</p>}
                     </div>
                   )}
 
                   {/* Confirm password — signup only */}
                   {mode === "signup" && (
                     <div>
-                      <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 6 }}>Confirm Password</label>
-                      <div style={{ position: "relative" }}>
-                        <Lock size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+                      <label className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase block mb-1.5">Confirm Password</label>
+                      <div className="relative">
+                        <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-description" />
                         <input
                           type={showConfirm ? "text" : "password"}
                           value={form.confirmPassword}
                           onChange={e => updateField("confirmPassword", e.target.value)}
                           placeholder="••••••••"
-                          style={{ width: "100%", background: "#1D1D1D", border: `1px solid ${errors.confirmPassword ? "#C0202A" : "#6C6D6E"}`, borderRadius: 4, padding: "10px 38px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none" }}
+                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 font-body border ${
+                            errors.confirmPassword ? "border-brand-btn" : "border-brand-border"
+                          }`}
                         />
-                        <button type="button" onClick={() => setShowConfirm(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#6C6D6E", cursor: "pointer", display: "flex" }}>
+                        <button type="button" onClick={() => setShowConfirm(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none text-brand-description cursor-pointer flex">
                           {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
                         </button>
                       </div>
-                      {errors.confirmPassword && <p style={{ fontSize: 11, color: "#C0202A", marginTop: 5 }}>{errors.confirmPassword}</p>}
+                      {errors.confirmPassword && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.confirmPassword}</p>}
                     </div>
                   )}
                 </div>
@@ -369,12 +370,9 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                style={{
-                  width: "100%", background: loading ? "#6C6D6E" : "#C0202A",
-                  color: "#fff", border: "none", borderRadius: 4,
-                  padding: "12px 16px", fontSize: 13, fontWeight: 700,
-                  letterSpacing: "0.03em", cursor: loading ? "not-allowed" : "pointer", marginTop: 22,
-                }}
+                className={`w-full text-brand-gold border-none rounded px-4 py-3 text-[13px] font-bold tracking-[0.03em] mt-[22px] font-body ${
+                  loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
+                }`}
               >
                 {loading ? "Please wait..." : mode === "login" ? "Log In" : mode === "signup" ? "Create Account" : mode === "otp" ? "Verify" : "Send Reset Link"}
               </button>
@@ -384,17 +382,17 @@ export default function LoginPage() {
 
         {/* Switch login/signup */}
         {mode !== "forgot" && mode !== "otp" && (
-          <p style={{ textAlign: "center", fontSize: 13, color: "#6C6D6E", marginTop: 20 }}>
+          <p className="text-center text-[13px] text-brand-description mt-5 font-body">
             {mode === "login" ? (
-              <>Don't have an account?{" "}<button onClick={() => switchMode("signup")} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Sign up</button></>
+              <>Don't have an account?{" "}<button onClick={() => switchMode("signup")} className="text-brand-gold bg-transparent border-none cursor-pointer font-semibold p-0 font-body">Sign up</button></>
             ) : (
-              <>Already have an account?{" "}<button onClick={() => switchMode("login")} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontWeight: 600, padding: 0 }}>Log in</button></>
+              <>Already have an account?{" "}<button onClick={() => switchMode("login")} className="text-brand-gold bg-transparent border-none cursor-pointer font-semibold p-0 font-body">Log in</button></>
             )}
           </p>
         )}
 
-        <p style={{ textAlign: "center", fontSize: 12, marginTop: 16 }}>
-          <Link to="/" style={{ color: "#6C6D6E" }}>← Back to home</Link>
+        <p className="text-center text-xs mt-4 font-body">
+          <Link to="/" className="text-brand-description">← Back to home</Link>
         </p>
       </div>
     </div>

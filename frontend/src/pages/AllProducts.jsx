@@ -77,9 +77,9 @@ export default function AllProducts() {
     <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
       <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
         <div className="max-w-[1200px] mx-auto">
-          <h1 className="text-[clamp(26px,5vw,46px)] font-extrabold mb-2.5 tracking-[-0.02em] text-brand-gold font-display">
+          {/* <h1 className="text-[clamp(26px,5vw,46px)] font-extrabold mb-2.5 tracking-[-0.02em] text-brand-gold font-display">
             All Products
-          </h1>
+          </h1> */}
           {searchQuery && (
             <div className="mt-3.5 inline-flex items-center gap-2 bg-brand-dark border border-brand-border rounded pl-3.5 pr-2.5 py-1.5 text-xs text-brand-gold font-body">
               Results for "<strong className="text-brand-gold font-display">{searchQuery}</strong>"

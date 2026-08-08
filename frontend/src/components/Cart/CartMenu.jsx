@@ -30,51 +30,31 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
       {isOpen && (
         <div
           onClick={onClose}
-          style={{
-            position: "fixed", inset: 0,
-            background: "rgba(0,0,0,0.6)",
-            backdropFilter: "blur(2px)",
-            zIndex: 40,
-          }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-40"
         />
       )}
 
       {/* Drawer */}
       <div
-        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        style={{
-          width: "min(360px, 100vw)",
-          background: "#1D1D1D",
-          borderLeft: "1px solid #6C6D6E",
-          display: "flex",
-          flexDirection: "column",
-        }}
+        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 flex flex-col w-[min(360px,100vw)] bg-brand-dark border-l border-brand-muted ${
+          isOpen ? "translate-x-0" : "translate-x-full"
+        }`}
       >
         {/* Header */}
-        <div style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "20px 24px", borderBottom: "1px solid #6C6D6E", flexShrink: 0,
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <h2 className="font-display text-brand-cream text-xl font-bold tracking-wider m-0">              
+        <div className="flex items-center justify-between px-6 py-5 border-b border-brand-muted flex-shrink-0">
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-brand-heading text-xl font-bold tracking-wider m-0">
               CART
             </h2>
             {totalItems > 0 && (
-              <span style={{
-                background: "#C0202A", color: "#fff",
-                fontSize: 11, fontWeight: 700,
-                width: 20, height: 20, borderRadius: "50%",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: "'Alegreya SC', serif",
-              }}>
+              <span className="bg-brand-btn text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center font-body">
                 {totalItems}
               </span>
             )}
           </div>
           <button
             onClick={onClose}
-            style={{ background: "transparent", border: "none", cursor: "pointer", color: "#6C6D6E", padding: 4 }}
+            className="bg-transparent border-none cursor-pointer text-brand-muted p-1"
           >
             <X size={20} />
           </button>
@@ -82,18 +62,18 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
 
         {/* Empty state */}
         {items.length === 0 && (
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center" }}>
-            <ShoppingBag size={48} stroke="#6C6D6E" style={{ marginBottom: 16 }} />
-            <p style={{ fontSize: 16, fontWeight: 600, color: "#6C6D6E", margin: "0 0 8px" }}>
+          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+            <ShoppingBag size={48} className="stroke-brand-muted mb-4" />
+            <p className="text-base font-semibold text-brand-muted m-0 mb-2 font-body">
               Your cart is empty
             </p>
-            <p style={{ fontSize: 13, color: "#6C6D6E", margin: "0 0 24px" }}>
+            <p className="text-[13px] text-brand-muted m-0 mb-6 font-body">
               Add items from the shop to get started
             </p>
             <Link
               to="/ShopAll"
               onClick={onClose}
-              style={{ padding: "9px 24px", background: "#C0202A", color: "#fff", border: "none", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", letterSpacing: "0.05em" }}
+              className="px-6 py-[9px] bg-brand-btn text-white border-none rounded-full text-[13px] font-semibold cursor-pointer tracking-wide font-body"
             >
               Browse Shop
             </Link>
@@ -103,7 +83,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
         {/* Cart Items — scrollable */}
         {items.length > 0 && (
           <>
-            <div style={{ flex: 1, overflowY: "auto", padding: "0 24px" }}>
+            <div className="flex-1 overflow-y-auto px-6">
               {items.map((item) => (
                 <CartItem
                   key={`${item.id}-${item.selectedSize}`}
@@ -116,7 +96,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
             </div>
 
             {/* Summary pinned to bottom */}
-            <div style={{ flexShrink: 0 }}>
+            <div className="flex-shrink-0">
               <CartSummary
                 subtotal={subtotal}
                 deliveryCharge={deliveryCharge}

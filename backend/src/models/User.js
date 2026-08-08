@@ -51,6 +51,10 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
     savedAddress: { type: addressSchema, default: () => ({}) },
+    // Store wallet — credited when the customer chooses "wallet" as their
+    // return refund preference, or debited when spent at checkout. All
+    // movements are also logged in WalletTransaction for a full history.
+    walletBalance: { type: Number, default: 0, min: 0 },
     isVerified: { type: Boolean, default: false },
     otp: String,
     otpExpire: Date,

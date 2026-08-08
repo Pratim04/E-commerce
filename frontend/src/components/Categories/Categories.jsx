@@ -40,12 +40,12 @@ export default function Categories() {
     >
       {/* Section header */}
       {/* <div className="text-center mb-10 sm:mb-16">
-        <p className="font-mono text-brand-gold text-xs tracking-[0.3em] uppercase mb-3">
+        <p className="font-body text-brand-gold text-xs tracking-[0.3em] uppercase mb-3">
           What Are You Looking For?
         </p>
         <h2
           id="categories-heading"
-          className="font-display font-black text-brand-cream text-4xl sm:text-5xl md:text-6xl"
+          className="font-display font-black text-brand-heading text-4xl sm:text-5xl md:text-6xl"
         >
           Shop by <span className="text-brand-red">Style</span>
         </h2>
@@ -69,13 +69,7 @@ export default function Categories() {
                 loading="lazy"
               />
               {/* Gradient */}
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, rgba(24,23,19,1) 0%, rgba(24,23,19,0.5) 50%, rgba(24,23,19,0.1) 100%)",
-                }}
-              />
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-dark from-0% via-brand-dark/50 via-50% to-brand-dark/10 to-100%" />
             </div>
 
             {/* Text */}
@@ -83,23 +77,23 @@ export default function Categories() {
               {/* Tag */}
               <div className="flex items-center gap-2 mb-3">
                 {cat.icon}
-                <span className="font-mono text-xs tracking-widest uppercase text-brand-gold">
+                <span className="font-body text-xs tracking-widest uppercase text-brand-gold">
                   {cat.tag}
                 </span>
               </div>
 
               {/* Title */}
-              <h3 className="font-display font-black text-brand-cream text-3xl sm:text-4xl mb-2 group-hover:text-brand-red transition-colors duration-300">
+              <h3 className="font-display font-black text-brand-heading text-3xl sm:text-4xl mb-2 group-hover:text-brand-red transition-colors duration-300">
                 {cat.label}
               </h3>
 
               {/* Desc */}
-              <p className="font-body text-brand-cream/60 text-sm sm:text-base max-w-sm mb-5 leading-relaxed">
+              <p className="font-body text-brand-description text-sm sm:text-base max-w-sm mb-5 leading-relaxed">
                 {cat.description}
               </p>
 
               {/* CTA pill */}
-              {/* <span className="inline-flex items-center gap-2 bg-brand-dark/80 border border-brand-border text-brand-cream text-sm font-body font-semibold px-5 py-2.5 rounded-full group-hover:bg-brand-red group-hover:border-brand-red transition-all duration-300">
+              {/* <span className="inline-flex items-center gap-2 bg-brand-dark/80 border border-brand-border text-brand-description text-sm font-body font-semibold px-5 py-2.5 rounded-full group-hover:bg-brand-red group-hover:border-brand-red transition-all duration-300">
                 {cat.ctaLabel}
                 <ArrowUpRight
                   size={15}

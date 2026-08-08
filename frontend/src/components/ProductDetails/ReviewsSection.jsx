@@ -87,25 +87,25 @@ export default function ReviewsSection({ productId }) {
   // const maxCount = Math.max(1, ...counts.map(c => c.count));
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: "48px 16px" }}>
-      <h2 style={{ fontSize: 22, fontWeight: 800, color: "#FCFFFC", marginBottom: 24 }}>
+    <div className="max-w-[1200px] mx-auto px-4 py-12">
+      <h2 className="text-[22px] font-extrabold text-brand-heading font-display mb-6">
         Customer Reviews
       </h2>
 
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 280px) 1fr", gap: 40, marginBottom: 32 }} className="reviews-summary-grid">
+      <div className="grid gap-10 mb-8 reviews-summary-grid" style={{ gridTemplateColumns: "minmax(0, 280px) 1fr" }}>
 
         {/* Left: average rating + breakdown */}
         <div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 6 }}>
-            <span style={{ fontSize: 40, fontWeight: 800, color: "#FCFFFC" }}>{average.toFixed(1)}</span>
-            <span style={{ fontSize: 13, color: "#6C6D6E" }}>out of 5</span>
+          <div className="flex items-baseline gap-2.5 mb-1.5">
+            <span className="text-[40px] font-extrabold text-brand-heading font-display">{average.toFixed(1)}</span>
+            <span className="text-[13px] text-brand-description font-body">out of 5</span>
           </div>
-          <div style={{ display: "flex", gap: 2, marginBottom: 6 }}>
+          <div className="flex gap-0.5 mb-1.5">
             {[1, 2, 3, 4, 5].map(i => (
               <Star key={i} size={16} fill={i <= Math.round(average) ? "#FCFFFC" : "none"} stroke={i <= Math.round(average) ? "#FCFFFC" : "#6C6D6E"} />
             ))}
           </div>
-          <p style={{ fontSize: 12, color: "#6C6D6E", marginBottom: 20 }}>
+          <p className="text-xs text-brand-description font-body mb-5">
             Based on {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
           </p>
 
@@ -130,26 +130,18 @@ export default function ReviewsSection({ productId }) {
           {!isLoggedIn ? (
             <button
               onClick={() => navigate("/login")}
-              style={{
-                padding: "10px 20px", borderRadius: 4, border: "1px solid #FCFFFC",
-                background: "transparent", color: "#FCFFFC", fontSize: 12, fontWeight: 600,
-                fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", cursor: "pointer", marginBottom: 20,
-              }}
+              className="px-5 py-2.5 rounded border border-brand-gold bg-transparent text-brand-gold text-xs font-semibold font-body tracking-wide cursor-pointer mb-5"
             >
               Log In to Write a Review
             </button>
           ) : myReview && !editing ? (
-            <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 12, color: "#6C6D6E", marginBottom: 8 }}>
+            <div className="mb-5">
+              <p className="text-xs text-brand-description font-body mb-2">
                 You've already reviewed this product.
               </p>
               <button
                 onClick={() => setEditing(true)}
-                style={{
-                  padding: "8px 16px", borderRadius: 4, border: "1px solid #6C6D6E",
-                  background: "#1D1D1D", color: "#FCFFFC", fontSize: 12, fontWeight: 600,
-                  fontFamily: "'Alegreya SC', serif", cursor: "pointer",
-                }}
+                className="px-4 py-2 rounded border border-brand-border bg-brand-dark text-brand-gold text-xs font-semibold font-body cursor-pointer"
               >
                 Edit Your Review
               </button>
@@ -168,9 +160,9 @@ export default function ReviewsSection({ productId }) {
           {/* Review list */}
           <div>
             {loading ? (
-              <p style={{ fontSize: 13, color: "#6C6D6E" }}>Loading reviews...</p>
+              <p className="text-[13px] text-brand-description font-body">Loading reviews...</p>
             ) : reviews.length === 0 ? (
-              <p style={{ fontSize: 13, color: "#6C6D6E" }}>No reviews yet. Be the first to share your thoughts.</p>
+              <p className="text-[13px] text-brand-description font-body">No reviews yet. Be the first to share your thoughts.</p>
             ) : (
               reviews.map(review => (
                 <ReviewCard

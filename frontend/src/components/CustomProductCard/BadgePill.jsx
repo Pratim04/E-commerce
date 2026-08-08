@@ -4,10 +4,12 @@
 import React from "react";
 
 const BADGE_COLORS = {
-  Bestseller: { bg: "#6C6D6E22", border: "#6C6D6E55", color: "#FCFFFC" },
-  New:        { bg: "#C0202A22", border: "#C0202A55", color: "#C0202A" },
-  Limited:    { bg: "#9B59B622", border: "#9B59B655", color: "#9B59B6" },
-  Trending:   { bg: "#2ECC7122", border: "#2ECC7155", color: "#2ECC71" },
+  Bestseller: "bg-brand-muted/[13%] border-brand-muted/[33%] text-brand-gold",
+  New:        "bg-brand-btn/[13%] border-brand-btn/[33%] text-brand-btn",
+  // NOTE: #9B59B6 (purple) has no matching token in tailwind.config.js — add one
+  // (e.g. brand.limited) to fully move this off an arbitrary value.
+  Limited:    "bg-[#9B59B6]/[13%] border-[#9B59B6]/[33%] text-[#9B59B6]",
+  Trending:   "bg-brand-success/[13%] border-brand-success/[33%] text-brand-success",
 };
 
 export default function BadgePill({ text }) {
@@ -15,18 +17,7 @@ export default function BadgePill({ text }) {
 
   return (
     <span
-      style={{
-        fontSize: 9,
-        fontWeight: 700,
-        letterSpacing: "0.1em",
-        padding: "2px 7px",
-        borderRadius: 3,
-        background: c.bg,
-        border: `1px solid ${c.border}`,
-        color: c.color,
-        textTransform: "uppercase",
-        fontFamily: "'Alegreya SC', serif",
-      }}
+      className={`text-[9px] font-bold tracking-[0.1em] px-[7px] py-0.5 rounded border uppercase font-body ${c}`}
     >
       {text}
     </span>

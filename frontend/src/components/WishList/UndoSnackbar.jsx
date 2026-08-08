@@ -3,39 +3,16 @@ import React from "react";
 export default function UndoSnackbar({ removed, onUndo }) {
   return (
     <div
-      style={{
-        position: "fixed",
-        bottom: 24,
-        left: "50%",
-        transform: `translateX(-50%) translateY(${removed ? 0 : 80}px)`,
-        transition: "transform 0.3s ease",
-        background: "#6C6D6E",
-        border: "1px solid #6C6D6E",
-        borderRadius: 6,
-        padding: "12px 20px",
-        display: "flex",
-        alignItems: "center",
-        gap: 16,
-        boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
-        zIndex: 99,
-        whiteSpace: "nowrap",
-      }}
+      className="fixed bottom-6 left-1/2 rounded-md px-5 py-3 flex items-center gap-4 z-[99] whitespace-nowrap bg-brand-muted border border-brand-muted transition-transform duration-300 ease-in-out shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+      style={{ transform: `translateX(-50%) translateY(${removed ? 0 : 80}px)` }}
     >
-      <span style={{ fontSize: 13, color: "#6C6D6E" }}>
+      <span className="text-[13px] text-brand-muted font-body">
         Removed{" "}
-        <strong style={{ color: "#FCFFFC" }}>{removed?.name}</strong>
+        <strong className="text-brand-gold">{removed?.name}</strong>
       </span>
       <button
         onClick={onUndo}
-        style={{
-          fontSize: 12,
-          fontWeight: 700,
-          color: "#FCFFFC",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          letterSpacing: "0.05em",
-        }}
+        className="text-xs font-bold text-brand-gold bg-transparent border-none cursor-pointer tracking-wide font-body"
       >
         UNDO
       </button>

@@ -76,7 +76,7 @@ export default function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-muted font-display">
+      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-muted font-body">
         Loading product...
       </div>
     );
@@ -84,9 +84,9 @@ export default function ProductDetailsPage() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-cream">
-        <p style={{ fontSize: 16, marginBottom: 16 }}>Product not found.</p>
-        <Link to="/ShopAll" style={{ color: "#FCFFFC", fontSize: 13 }}>← Back to all products</Link>
+      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-description font-body">
+        <p className="text-base mb-4">Product not found.</p>
+        <Link to="/ShopAll" className="text-brand-gold text-[13px]">← Back to all products</Link>
       </div>
     );
   }
@@ -107,49 +107,51 @@ export default function ProductDetailsPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
 
       {/* Back link */}
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 16px 0" }}>
+      <div className="max-w-[1200px] mx-auto px-4 pt-5">
         <button
           onClick={() => navigate(-1)}
-          style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer" }}
+          className="inline-flex items-center gap-1 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer"
         >
           <ChevronLeft size={14} /> Back to products
         </button>
       </div>
 
-      <div className="product-details-grid" style={{ maxWidth: 1200, margin: "0 auto", padding: "20px 16px 0", display: "grid", gridTemplateColumns: "1fr", gap: 32 }}>
+      <div className="product-details-grid max-w-[1200px] mx-auto px-4 pt-5 grid grid-cols-1 gap-8 md:grid-cols-2">
 
         {/* Images */}
         <div>
           {/* Main image */}
-          <div style={{ position: "relative", aspectRatio: "5/6", background: "#1D1D1D", borderRadius: 8, overflow: "hidden", border: "1px solid #6C6D6E", marginBottom: 8 }}>
+          <div className="relative aspect-[5/6] bg-brand-dark rounded-lg overflow-hidden border border-brand-border mb-2">
             {product.images?.[activeImage] ? (
-              <img src={product.images[activeImage]} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              <img src={product.images[activeImage]} alt={product.name} className="w-full h-full object-cover" />
             ) : (
-              <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E" }}>No image</div>
+              <div className="w-full h-full flex items-center justify-center text-brand-muted">No image</div>
             )}
             {product.badge && (
-              <span style={{ position: "absolute", top: 12, left: 12, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", padding: "4px 8px", borderRadius: 3, background: "#1D1D1D", border: "1px solid #6C6D6E", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
+              <span className="absolute top-3 left-3 text-[10px] font-bold tracking-[0.08em] px-2 py-1 rounded-[3px] bg-brand-dark border border-brand-border text-brand-gold font-body">
                 {product.badge.toUpperCase()}
               </span>
             )}
-            <div style={{ position: "absolute", top: 12, right: 12, background: "#C0202A", color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 8px", borderRadius: 3, fontFamily: "'Alegreya SC', serif" }}>
+            <div className="absolute top-3 right-3 bg-brand-btn text-white text-[11px] font-bold px-2 py-1 rounded-[3px] font-body">
               -{discount}%
             </div>
           </div>
 
           {/* Thumbnail strip */}
           {product.images?.length > 1 && (
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="flex gap-2">
               {product.images.map((img, i) => (
                 <div
                   key={i}
                   onClick={() => setActiveImage(i)}
-                  style={{ width: 60, height: 60, borderRadius: 4, overflow: "hidden", border: `2px solid ${activeImage === i ? "#FCFFFC" : "#6C6D6E"}`, cursor: "pointer", flexShrink: 0 }}
+                  className={`w-[60px] h-[60px] rounded overflow-hidden border-2 cursor-pointer flex-shrink-0 ${
+                    activeImage === i ? "border-brand-gold" : "border-brand-border"
+                  }`}
                 >
-                  <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <img src={img} alt="" className="w-full h-full object-cover" />
                 </div>
               ))}
             </div>
@@ -158,42 +160,49 @@ export default function ProductDetailsPage() {
 
         {/* Info */}
         <div>
-          <p style={{ fontSize: 11, color: "#6C6D6E", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "'Alegreya SC', serif", margin: "0 0 6px" }}>
+          <p className="text-[11px] text-brand-muted uppercase tracking-[0.15em] font-body mb-1.5">
             {product.category} {product.type ? `· ${product.type}` : ""}
           </p>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: "#FCFFFC", margin: "0 0 10px", lineHeight: 1.2 }}>
+          <h1 className="text-[28px] font-extrabold text-brand-heading font-display mb-2.5 leading-tight">
             {product.name}
           </h1>
 
           {/* Rating */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-            <div style={{ display: "flex", gap: 2 }}>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="flex gap-0.5">
               {[1, 2, 3, 4, 5].map(i => (
-                <Star key={i} size={14} fill={i <= Math.round(product.rating) ? "#FCFFFC" : "none"} stroke={i <= Math.round(product.rating) ? "#FCFFFC" : "#6C6D6E"} />
+                <Star
+                  key={i}
+                  size={14}
+                  className={i <= Math.round(product.rating) ? "text-brand-gold" : "text-brand-border"}
+                  fill={i <= Math.round(product.rating) ? "currentColor" : "none"}
+                  stroke="currentColor"
+                />
               ))}
             </div>
-            <span style={{ fontSize: 12, color: "#6C6D6E" }}>{product.rating} ({product.reviews} reviews)</span>
+            <span className="text-xs text-brand-muted font-body">{product.rating} ({product.reviews} reviews)</span>
           </div>
 
           {/* Price */}
-          <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 18 }}>
-            <span style={{ fontSize: 26, fontWeight: 800, color: "#FCFFFC" }}>₹{product.price.toLocaleString()}</span>
-            <span style={{ fontSize: 14, color: "#6C6D6E", textDecoration: "line-through" }}>₹{product.originalPrice.toLocaleString()}</span>
-            <span style={{ fontSize: 13, color: "#5B8C5A", fontWeight: 600 }}>{discount}% off</span>
+          <div className="flex items-baseline gap-2.5 mb-[18px]">
+            <span className="text-[26px] font-extrabold text-brand-gold font-body">₹{product.price.toLocaleString()}</span>
+            <span className="text-sm text-brand-muted line-through font-body">₹{product.originalPrice.toLocaleString()}</span>
+            <span className="text-[13px] text-brand-success font-semibold font-body">{discount}% off</span>
           </div>
 
           {/* Description */}
-          <p style={{ fontSize: 14, color: "#6C6D6E", lineHeight: 1.7, marginBottom: 20 }}>
+          <p className="text-sm text-brand-muted leading-relaxed mb-5 font-body">
             {product.description || "A premium piece crafted with attention to detail, made for everyday comfort and standout style."}
           </p>
 
           {/* Colors */}
           {product.colors?.length > 0 && (
-            <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>Color</p>
-              <div style={{ display: "flex", gap: 8 }}>
+            <div className="mb-5">
+              <p className="text-[11px] text-brand-muted font-body tracking-[0.1em] uppercase mb-2">Color</p>
+              <div className="flex gap-2">
                 {product.colors.map((c, i) => (
-                  <div key={i} style={{ width: 24, height: 24, borderRadius: "50%", background: c, border: "2px solid #6C6D6E" }} />
+                  // NOTE: dynamic per-product color from API data — not a design token, stays inline.
+                  <div key={i} className="w-6 h-6 rounded-full border-2 border-brand-border" style={{ background: c }} />
                 ))}
               </div>
             </div>
@@ -205,14 +214,14 @@ export default function ProductDetailsPage() {
             selectedSize={selectedSize}
             onSelectSize={(s) => { setSelectedSize(s); setSizeError(""); }}
           />
-          {sizeError && <p style={{ fontSize: 12, color: "#C0202A", marginTop: -14, marginBottom: 18 }}>{sizeError}</p>}
+          {sizeError && <p className="text-xs text-brand-btn -mt-3.5 mb-[18px] font-body">{sizeError}</p>}
 
           {/* Stock status */}
-          <div style={{ marginBottom: 16 }}>
+          <div className="mb-4">
             {product.inStock ? (
-              <span style={{ fontSize: 12, color: "#2ECC71", fontFamily: "'Alegreya SC', serif" }}>● In Stock {product.stock > 0 ? `(${product.stock} left)` : ""}</span>
+              <span className="text-xs text-brand-success font-body">● In Stock {product.stock > 0 ? `(${product.stock} left)` : ""}</span>
             ) : (
-              <span style={{ fontSize: 12, color: "#C0202A", fontFamily: "'Alegreya SC', serif" }}>● Out of Stock</span>
+              <span className="text-xs text-brand-btn font-body">● Out of Stock</span>
             )}
           </div>
 
@@ -221,25 +230,25 @@ export default function ProductDetailsPage() {
 
           {/* Cart flash */}
           {cartFlash && (
-            <div style={{ marginBottom: 12, padding: "8px 14px", background: "#1A3A1A", border: "1px solid #2A5A2A", borderRadius: 4, fontSize: 12, color: "#5B8C5A", fontFamily: "'Alegreya SC', serif" }}>
+            <div className="mb-3 px-3.5 py-2 bg-brand-successBg border border-brand-success rounded text-xs text-brand-success font-body">
               ✓ Added to cart!
             </div>
           )}
 
           {/* Action buttons */}
-          <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+          <div className="flex gap-2.5 mb-3.5 flex-wrap">
             {locked ? (
               <button
                 disabled
                 title="Orders open soon"
-                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "1px solid #6C6D6E", background: "#1D1D1D", color: "#6C6D6E", fontSize: 13, fontWeight: 700, fontFamily: "'Alegreya SC', serif", cursor: "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                className="flex-1 min-w-[180px] px-5 py-[13px] rounded border border-brand-border bg-brand-dark text-brand-muted text-[13px] font-bold font-body cursor-not-allowed flex items-center justify-center gap-2"
               >
                 Launching Soon
               </button>
             ) : product.inStock ? (
               <button
                 onClick={handleAddToCart}
-                style={{ flex: 1, minWidth: 180, padding: "13px 20px", borderRadius: 4, border: "none", background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, fontFamily: "'Alegreya SC', serif", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                className="flex-1 min-w-[180px] px-5 py-[13px] rounded border-none bg-brand-btn text-white text-[13px] font-bold font-body cursor-pointer flex items-center justify-center gap-2"
               >
                 <ShoppingBag size={16} /> Add to Cart
               </button>
@@ -249,9 +258,14 @@ export default function ProductDetailsPage() {
 
             <button
               onClick={() => toggleWishlist({ ...product, id: product._id })}
-              style={{ width: 48, height: 48, borderRadius: 4, border: "1px solid #6C6D6E", background: "#1D1D1D", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+              className="w-12 h-12 rounded border border-brand-border bg-brand-dark flex items-center justify-center cursor-pointer"
             >
-              <Heart size={18} fill={wishlisted ? "#C0202A" : "none"} stroke={wishlisted ? "#C0202A" : "#6C6D6E"} />
+              <Heart
+                size={18}
+                className={wishlisted ? "text-brand-btn" : "text-brand-border"}
+                fill={wishlisted ? "currentColor" : "none"}
+                stroke="currentColor"
+              />
             </button>
 
             <ShareButton title={product.name} />
@@ -260,51 +274,22 @@ export default function ProductDetailsPage() {
       </div>
 
       {/* Reviews */}
-      <div style={{ borderTop: "1px solid #6C6D6E", marginTop: 48 }} id="reviews">
+      <div className="border-t border-brand-border mt-12" id="reviews">
         <ReviewsSection productId={product._id} />
       </div>
 
       {/* You May Also Like */}
-      <div style={{ maxWidth: 1200, margin: "48px auto", padding: "0 16px" }}>
-        <h2
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: "#FCFFFC",
-            marginBottom: 24,
-            fontFamily: "'Alegreya SC', serif",
-          }}
-        >
+      <div className="max-w-[1200px] mx-auto my-12 px-4">
+        <h2 className="text-[22px] font-extrabold text-brand-heading font-display mb-6">
           You May Also Like
         </h2>
 
-        <div className="recommended-products-grid">
+        <div className="recommended-products-grid grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
           {recommendedProducts.map((item) => (
             <ProductCard key={item._id} product={{ ...item, id: item._id }} />
           ))}
         </div>
       </div>
-
-      <style>{`
-        @media (min-width: 768px) {
-          .product-details-grid {
-            grid-template-columns: 1fr 1fr !important;
-          }
-        }
-
-        .recommended-products-grid {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 16px;
-        }
-
-      @media (min-width: 768px) {
-        .recommended-products-grid {
-          grid-template-columns: repeat(4, 1fr);
-          gap: 20px;
-        }
-      }
-    `}</style>
     </div>
   );
 }

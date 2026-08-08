@@ -22,13 +22,11 @@ export default function StockStatus({ status, onNotifyMe, onPreOrder }) {
   };
 
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div className="mb-5">
       {/* Status badge */}
       <div
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold font-body tracking-wide uppercase"
         style={{
-          display: "inline-flex", alignItems: "center", gap: 6,
-          padding: "4px 10px", borderRadius: 4, fontSize: 11, fontWeight: 700,
-          fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", textTransform: "uppercase",
           background: `${meta.color}1A`, border: `1px solid ${meta.color}55`, color: meta.color,
         }}
       >
@@ -41,44 +39,37 @@ export default function StockStatus({ status, onNotifyMe, onPreOrder }) {
 
       {/* Low stock warning */}
       {status === "low-stock" && (
-        <p style={{ fontSize: 12, color: "#FCFFFC", marginTop: 8 }}>
+        <p className="text-xs text-brand-warning font-body mt-2">
           Hurry — only a few pieces left at this price.
         </p>
       )}
 
       {/* Pre-order info */}
       {status === "pre-order" && (
-        <p style={{ fontSize: 12, color: "#6C6D6E", marginTop: 8 }}>
+        <p className="text-xs text-brand-description font-body mt-2">
           This piece is made to order. Expected dispatch in 2–3 weeks after purchase.
         </p>
       )}
 
       {/* Out of stock — notify me form + optional pre-order button */}
       {status === "out-of-stock" && (
-        <div style={{ marginTop: 12 }}>
+        <div className="mt-3">
           {notified ? (
-            <p style={{ fontSize: 12, color: "#5B8C5A", display: "flex", alignItems: "center", gap: 6 }}>
+            <p className="text-xs text-brand-success font-body flex items-center gap-1.5">
               <Check size={14} /> We'll email you when it's back in stock.
             </p>
           ) : (
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="flex gap-2">
               <input
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                style={{
-                  flex: 1, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
-                  padding: "9px 12px", fontSize: 12, color: "#FCFFFC", outline: "none",
-                }}
+                className="flex-1 bg-brand-dark border border-brand-border rounded text-xs text-brand-gold outline-none px-3 py-2.5 font-body"
               />
               <button
                 onClick={handleNotify}
-                style={{
-                  display: "flex", alignItems: "center", gap: 6, padding: "9px 16px",
-                  background: "#500006", color: "#FCFFFC", border: "none", borderRadius: 4,
-                  fontSize: 12, fontWeight: 700, fontFamily: "'Alegreya SC', serif", cursor: "pointer", whiteSpace: "nowrap",
-                }}
+                className="flex items-center gap-1.5 px-4 py-2.5 bg-brand-btn text-brand-gold border-none rounded text-xs font-bold font-body cursor-pointer whitespace-nowrap"
               >
                 <Bell size={13} /> Notify Me
               </button>
@@ -89,12 +80,7 @@ export default function StockStatus({ status, onNotifyMe, onPreOrder }) {
           {onPreOrder && (
             <button
               onClick={onPreOrder}
-              style={{
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                width: "100%", marginTop: 10, padding: "9px 16px",
-                background: "transparent", color: "#1A6B8B", border: "1px solid #1A6B8B55", borderRadius: 4,
-                fontSize: 12, fontWeight: 700, fontFamily: "'Alegreya SC', serif", cursor: "pointer",
-              }}
+              className="flex items-center justify-center gap-1.5 w-full mt-2.5 px-4 py-2.5 bg-transparent border border-[#1A6B8B] rounded text-[#1A6B8B] text-xs font-bold font-body cursor-pointer"
             >
               <Clock size={13} /> Pre-Order Instead
             </button>

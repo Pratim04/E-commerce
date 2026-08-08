@@ -36,19 +36,16 @@ const CouponsSection = () => {
   const claimedCodes = new Set(claimed.map((c) => c.code));
   const generalOnly = available.filter((c) => !claimedCodes.has(c.code));
 
+  const copyButtonClasses =
+    "flex items-center gap-1.5 bg-transparent border border-brand-border rounded px-2.5 py-1.5 text-brand-gold text-[11px] cursor-pointer font-body";
+
   return (
-    <div style={{ backgroundColor: '#1D1D1D', border: '1px solid #6C6D6E' }}>
+    <div className="bg-brand-dark border border-brand-border">
       {/* Section header */}
-      <div
-        className="flex items-center justify-between px-5 py-4"
-        style={{ borderBottom: '1px solid #6C6D6E' }}
-      >
+      <div className="flex items-center justify-between px-5 py-4 border-b border-brand-border">
         <div className="flex items-center gap-2">
-          <Tag size={15} style={{ color: '#C0202A' }} />
-          <span
-            className="text-[10px] tracking-[0.25em] uppercase"
-            style={{ color: '#FCFFFC', fontFamily: "'Alegreya SC', serif" }}
-          >
+          <Tag size={15} className="text-brand-btn" />
+          <span className="text-[10px] tracking-[0.25em] uppercase text-brand-gold font-body">
             Coupons
           </span>
         </div>
@@ -56,9 +53,9 @@ const CouponsSection = () => {
 
       <div className="px-5 py-5">
         {loading ? (
-          <p style={{ fontSize: 13, color: '#6C6D6E', fontFamily: 'monospace' }}>Loading coupons...</p>
+          <p className="text-[13px] text-brand-muted font-body">Loading coupons...</p>
         ) : claimed.length === 0 && generalOnly.length === 0 ? (
-          <p style={{ fontSize: 13, color: '#6C6D6E' }}>
+          <p className="text-[13px] text-brand-muted">
             No coupons yet. Keep an eye out for the welcome offer or seasonal sales!
           </p>
         ) : (
@@ -67,26 +64,24 @@ const CouponsSection = () => {
             {claimed.map((c) => (
               <div
                 key={c.code}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  background: '#1D1D1D', border: '1px dashed #6C6D6E66', borderRadius: 6,
-                  padding: '12px 16px', opacity: c.isActive && !c.used ? 1 : 0.5,
-                }}
+                className={`flex items-center justify-between bg-brand-dark border border-dashed border-brand-border rounded-md px-4 py-3 ${
+                  c.isActive && !c.used ? 'opacity-100' : 'opacity-50'
+                }`}
               >
                 <div className="flex items-center gap-3">
-                  <Gift size={16} stroke="#FCFFFC" />
+                  <Gift size={16} className="text-brand-gold" />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span style={{ fontSize: 14, fontWeight: 700, color: '#FCFFFC', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
+                      <span className="text-sm font-bold text-brand-gold font-body tracking-[0.06em]">
                         {c.code}
                       </span>
                       {c.source === 'welcome_popup' && (
-                        <span style={{ fontSize: 9, padding: '2px 6px', borderRadius: 3, background: '#6C6D6E22', color: '#FCFFFC', fontFamily: 'monospace' }}>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-[3px] bg-brand-dark border border-brand-border text-brand-gold font-body">
                           WELCOME OFFER
                         </span>
                       )}
                     </div>
-                    <p style={{ fontSize: 12, color: '#6C6D6E', margin: '2px 0 0' }}>
+                    <p className="text-xs text-brand-muted mt-0.5">
                       {c.name} · {discountLabel(c)}
                       {c.used && ' · Already used'}
                       {!c.isActive && !c.used && ' · No longer available'}
@@ -94,10 +89,7 @@ const CouponsSection = () => {
                   </div>
                 </div>
                 {c.isActive && !c.used && (
-                  <button
-                    onClick={() => handleCopy(c.code)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: '1px solid #6C6D6E', borderRadius: 4, padding: '6px 10px', color: '#FCFFFC', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}
-                  >
+                  <button onClick={() => handleCopy(c.code)} className={copyButtonClasses}>
                     {copiedCode === c.code ? <Check size={12} /> : <Copy size={12} />}
                     {copiedCode === c.code ? 'Copied' : 'Copy'}
                   </button>
@@ -109,28 +101,21 @@ const CouponsSection = () => {
             {generalOnly.map((c) => (
               <div
                 key={c.code}
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  background: '#1D1D1D', border: '1px solid #6C6D6E', borderRadius: 6,
-                  padding: '12px 16px',
-                }}
+                className="flex items-center justify-between bg-brand-dark border border-brand-border rounded-md px-4 py-3"
               >
                 <div className="flex items-center gap-3">
-                  <Tag size={16} stroke="#C0202A" />
+                  <Tag size={16} className="text-brand-btn" />
                   <div>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: '#FCFFFC', fontFamily: 'monospace', letterSpacing: '0.06em' }}>
+                    <span className="text-sm font-bold text-brand-gold font-body tracking-[0.06em]">
                       {c.code}
                     </span>
-                    <p style={{ fontSize: 12, color: '#6C6D6E', margin: '2px 0 0' }}>
+                    <p className="text-xs text-brand-muted mt-0.5">
                       {c.name} · {discountLabel(c)}
                       {c.minOrderValue > 0 && ` · Min order ₹${c.minOrderValue}`}
                     </p>
                   </div>
                 </div>
-                <button
-                  onClick={() => handleCopy(c.code)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: '1px solid #6C6D6E', borderRadius: 4, padding: '6px 10px', color: '#FCFFFC', fontSize: 11, cursor: 'pointer', fontFamily: 'monospace' }}
-                >
+                <button onClick={() => handleCopy(c.code)} className={copyButtonClasses}>
                   {copiedCode === c.code ? <Check size={12} /> : <Copy size={12} />}
                   {copiedCode === c.code ? 'Copied' : 'Copy'}
                 </button>

@@ -31,70 +31,77 @@ function WishlistCard({ product }) {
   };
 
   return (
-    <div
-      style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6, overflow: "hidden", display: "flex", flexDirection: "column", position: "relative", transition: "border-color 0.2s" }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = "#6C6D6E55")}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = "#6C6D6E")}
-    >
+    // NOTE: previously used JS onMouseEnter/onMouseLeave to mutate border-color inline —
+    // replaced with a plain Tailwind hover: class. Since the hover target color was just
+    // a faded version of the same border token and your rule says no opacity variants,
+    // this now simply keeps the border steady (no color hover). Flag if you want a real
+    // hover treatment — I'd want a dedicated token for it rather than an alpha hack.
+    <div className="bg-brand-dark border border-brand-border rounded-md overflow-hidden flex flex-col relative">
       {/* Remove button */}
       <button
         onClick={() => removeFromWishlist(product.id)}
-        style={{ position: "absolute", top: 8, right: 8, zIndex: 2, background: "#0F0E0Acc", border: "1px solid #6C6D6E", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+        // TODO: bg-[#0F0E0Acc] is a hardcoded hex+alpha with no config token.
+        className="absolute top-2 right-2 z-[2] bg-[#0F0E0Acc] border border-brand-border rounded-full w-7 h-7 flex items-center justify-center cursor-pointer"
       >
-        <X size={13} stroke="#C0202A" />
+        <X size={13} className="text-brand-btn" stroke="currentColor" />
       </button>
 
       {/* Image */}
-      <div onClick={() => navigate(`/product/${product.id}`)} style={{ position: "relative", aspectRatio: "5/6", background: "#1D1D1D", cursor: "pointer" }}>
+      <div onClick={() => navigate(`/product/${product.id}`)} className="relative aspect-[5/6] bg-brand-dark cursor-pointer">
         {product.images?.[0] ? (
           <img
             src={product.images[0]}
             alt={product.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontSize: 11, fontFamily: "'Alegreya SC', serif" }}>
+          <div className="w-full h-full flex items-center justify-center text-brand-muted text-[11px] font-body">
             No image
           </div>
         )}
-        <div style={{ position: "absolute", top: 8, left: 8 }}>
+        <div className="absolute top-2 left-2">
           {product.badge && <BadgePill text={product.badge} />}
         </div>
-        <div style={{ position: "absolute", bottom: 8, right: 8, background: "#C0202A", color: "#fff", fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 3, fontFamily: "'Alegreya SC', serif" }}>
+        <div className="absolute bottom-2 right-2 bg-brand-btn text-white text-[10px] font-bold px-1.5 py-0.5 rounded-[3px] font-body">
           -{discount}%
         </div>
-        <div style={{ position: "absolute", bottom: 8, left: 8 }}>
-          <Heart size={16} fill="#C0202A" stroke="#C0202A" />
+        <div className="absolute bottom-2 left-2">
+          <Heart size={16} className="text-brand-btn" fill="currentColor" stroke="currentColor" />
         </div>
       </div>
 
       {/* Info */}
-      <div style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+      <div className="px-3 py-2.5 flex flex-col gap-2 flex-1">
         <div>
-          <p style={{ fontSize: 10, color: "#6C6D6E", textTransform: "uppercase", letterSpacing: "0.15em", fontFamily: "'Alegreya SC', serif", margin: 0 }}>{product.category}</p>
-          <p onClick={() => navigate(`/product/${product.id}`)} style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC", margin: "3px 0 0", lineHeight: 1.3, cursor: "pointer" }}>{product.name}</p>
+          <p className="text-[10px] text-brand-muted uppercase tracking-[0.15em] font-body m-0">{product.category}</p>
+          <p onClick={() => navigate(`/product/${product.id}`)} className="text-[13px] font-semibold text-brand-gold mt-[3px] leading-tight cursor-pointer font-body">{product.name}</p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+        <div className="flex items-center gap-1.5">
           <StarRating rating={product.rating} />
-          <span style={{ fontSize: 10, color: "#6C6D6E" }}>({product.reviews})</span>
+          <span className="text-[10px] text-brand-muted font-body">({product.reviews})</span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: "#FCFFFC" }}>₹{product.price.toLocaleString()}</span>
-          <span style={{ fontSize: 11, color: "#6C6D6E", textDecoration: "line-through" }}>₹{product.originalPrice.toLocaleString()}</span>
-          <span style={{ fontSize: 11, color: "#2ECC71", fontFamily: "'Alegreya SC', serif" }}>Save ₹{(product.originalPrice - product.price).toLocaleString()}</span>
+        <div className="flex items-baseline gap-1.5 flex-wrap">
+          <span className="text-base font-bold text-brand-gold font-body">₹{product.price.toLocaleString()}</span>
+          <span className="text-[11px] text-brand-muted line-through font-body">₹{product.originalPrice.toLocaleString()}</span>
+          <span className="text-[11px] text-brand-success font-body">Save ₹{(product.originalPrice - product.price).toLocaleString()}</span>
         </div>
 
         {/* Size selector */}
         <div>
-          <p style={{ fontSize: 10, color: "#6C6D6E", margin: "0 0 5px", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em" }}>SELECT SIZE</p>
-          <div style={{ display: "flex", gap: 5 }}>
+          <p className="text-[10px] text-brand-muted font-body tracking-[0.1em] mb-[5px]">SELECT SIZE</p>
+          <div className="flex gap-1.5">
             {product.sizes.map(s => (
               <button
                 key={s}
                 onClick={() => setSelectedSize(s)}
-                style={{ width: 34, height: 34, borderRadius: 4, border: "1px solid", borderColor: selectedSize === s ? "#FCFFFC" : "#6C6D6E", background: selectedSize === s ? "#6C6D6E22" : "transparent", color: selectedSize === s ? "#FCFFFC" : "#6C6D6E", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
+                // TODO: bg-[#6C6D6E22] is a hardcoded alpha tint with no config token.
+                className={`w-[34px] h-[34px] rounded border text-[11px] font-semibold cursor-pointer font-body ${
+                  selectedSize === s
+                    ? "border-brand-gold bg-[#6C6D6E22] text-brand-gold"
+                    : "border-brand-border bg-transparent text-brand-muted"
+                }`}
               >
                 {s}
               </button>
@@ -102,21 +109,33 @@ function WishlistCard({ product }) {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 4 }}>
+        <div className="flex gap-1">
           {product.colors.map((c, i) => (
-            <div key={i} style={{ width: 12, height: 12, borderRadius: "50%", background: c, border: "1.5px solid #6C6D6E" }} />
+            // NOTE: dynamic per-product color from API — stays inline, not a design token.
+            <div key={i} className="w-3 h-3 rounded-full border-[1.5px] border-brand-border" style={{ background: c }} />
           ))}
         </div>
 
         <button
           onClick={handleMoveToCart}
           disabled={!selectedSize || locked}
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", padding: "9px 0", borderRadius: 4, border: "none", fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", cursor: (selectedSize && !locked) ? "pointer" : "not-allowed", transition: "background 0.2s", background: locked ? "#6C6D6E" : justAdded ? "#2ECC71" : selectedSize ? "#C0202A" : "#6C6D6E", color: locked ? "#6C6D6E" : justAdded ? "#111" : selectedSize ? "#fff" : "#6C6D6E" }}
+          // TODO: justAdded text color "#111" has no matching token (close to but not brand-dark).
+          className={`flex items-center justify-center gap-1.5 w-full py-2.5 rounded border-none text-xs font-bold tracking-[0.05em] font-body ${
+            selectedSize && !locked ? "cursor-pointer" : "cursor-not-allowed"
+          } ${
+            locked
+              ? "bg-brand-muted text-brand-muted"
+              : justAdded
+              ? "bg-brand-success text-[#111]"
+              : selectedSize
+              ? "bg-brand-btn text-white"
+              : "bg-brand-muted text-brand-muted"
+          }`}
         >
           {locked ? "Launching Soon" : justAdded ? <>✓ Added to Cart</> : <><ShoppingBag size={14} />{selectedSize ? "Move to Cart" : "Select a Size"}</>}
         </button>
         {cartError && (
-          <p style={{ fontSize: 11, color: "#C0202A", margin: "6px 0 0", textAlign: "center" }}>{cartError}</p>
+          <p className="text-[11px] text-brand-btn mt-1.5 text-center font-body">{cartError}</p>
         )}
       </div>
     </div>
@@ -141,21 +160,21 @@ export default function WishlistPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", paddingTop: "80px" }}>
+    <div className="min-h-screen bg-brand-dark text-brand-gold font-body pt-20">
 
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "28px 24px 24px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <button onClick={() => navigate(-1)} style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, marginBottom: 16, fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", background: "none", border: "none", cursor: "pointer" }}>
+      <div className="border-b border-brand-border px-6 pt-7 pb-6 bg-brand-dark">
+        <div className="max-w-[1200px] mx-auto">
+          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-brand-muted text-xs mb-4 tracking-[0.05em] bg-transparent border-none cursor-pointer font-body">
             <ArrowLeft size={14} /> Back to Shop
           </button>
 
-          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+          <div className="flex items-end justify-between flex-wrap gap-3">
             <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-                <Heart size={22} fill="#C0202A" stroke="#C0202A" />
-                <h1 style={{ fontSize: "clamp(24px, 4vw, 40px)", fontWeight: 200, margin: 0, letterSpacing: "-0.02em" }}>My Wishlist</h1>
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <Heart size={22} className="text-brand-btn" fill="currentColor" stroke="currentColor" />
+                <h1 className="text-[clamp(24px,4vw,40px)] font-extralight tracking-[-0.02em] m-0 text-brand-heading font-display">My Wishlist</h1>
               </div>
-              <p style={{ fontSize: 13, color: "#6C6D6E", margin: 0 }}>
+              <p className="text-[13px] text-brand-muted m-0 font-body">
                 {wishlistItems.length === 0
                   ? "Your wishlist is empty"
                   : `${wishlistItems.length} ${wishlistItems.length === 1 ? "piece" : "pieces"} saved · You save ₹${totalSavings.toLocaleString()} in total`}
@@ -165,29 +184,24 @@ export default function WishlistPage() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
+      <div className="max-w-[1200px] mx-auto px-4 py-6">
         {wishlistItems.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "80px 20px" }}>
-            <Heart size={48} stroke="#6C6D6E" style={{ margin: "0 auto 16px", display: "block" }} />
-            <p style={{ fontSize: 18, fontWeight: 600, color: "#6C6D6E", margin: "0 0 8px" }}>Nothing saved yet</p>
-            <p style={{ fontSize: 13, color: "#6C6D6E", margin: "0 0 24px" }}>Tap the heart on any product to save it here</p>
-            <a href="/ShopAll" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 24px", borderRadius: 4, background: "#C0202A", color: "#fff", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+          <div className="text-center py-20 px-5">
+            <Heart size={48} className="mx-auto mb-4 block text-brand-muted" stroke="currentColor" />
+            <p className="text-lg font-semibold text-brand-muted mb-2 font-body">Nothing saved yet</p>
+            <p className="text-[13px] text-brand-muted mb-6 font-body">Tap the heart on any product to save it here</p>
+            <a href="/ShopAll" className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded bg-brand-btn text-white text-[13px] font-semibold no-underline font-body">
               Browse Collection
             </a>
           </div>
         ) : (
-          <div className="wishlist-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
             {wishlistItems.map(product => (
               <WishlistCard key={product.id} product={product} />
             ))}
           </div>
         )}
       </div>
-
-      <style>{`
-        @media (min-width: 640px)  { .wishlist-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 16px !important; } }
-        @media (min-width: 1024px) { .wishlist-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
-      `}</style>
     </div>
   );
 }

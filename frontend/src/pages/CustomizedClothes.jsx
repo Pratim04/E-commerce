@@ -47,30 +47,32 @@ export default function CustomizedClothes() {
     });
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-description font-body">
+      <div className="border-b border-brand-border py-12 px-6 bg-brand-dark">
+        <div className="max-w-[1200px] mx-auto">
+          {/* <p style={{ fontSize: 11, color: "#FCFFFC", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
             Brand Crafted · Made to Order
-          </p>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
-            Customized Collection
-          </h1>
-          <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
+          </p> */}
+          {/* <h1 style={{ fontSize: "clamp(26px, 5vw, 46px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.02em", color: "#FCFFFC" }}>
+            Retroriwaaz Originals
+          </h1> */}
+          {/* <p style={{ fontSize: 14, color: "#6C6D6E", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
             Each piece is exclusively crafted by RetroRiwaaz — heritage techniques, modern silhouettes.
-          </p>
+          </p> */}
         </div>
       </div>
 
-      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 16px" }}>
+      <div className="max-w-[1200px] mx-auto px-4 py-6">
         {error && (
-          <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
+          // TODO: background "#2A0A0A" is hardcoded — no matching token in tailwind.config.js.
+          // Add a token (e.g. colors.brand.errorBg) or tell me which existing token to reuse.
+          <div className="rounded border border-brand-btn text-brand-btn text-[13px] px-3.5 py-2.5 mb-4" style={{ background: "#2A0A0A" }}>
             {error}
           </div>
         )}
 
         {loading ? (
-          <div style={{ textAlign: "center", padding: "80px 0", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
+          <div className="text-center py-20 text-brand-description font-body">
             Loading products...
           </div>
         ) : (
@@ -94,14 +96,17 @@ export default function CustomizedClothes() {
             />
 
             {filteredProducts.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "80px 20px", color: "#6C6D6E" }}>
-                <p style={{ fontSize: 16, margin: "0 0 12px" }}>No pieces match your filters.</p>
-                <button onClick={() => { setSelectedCategory("All"); handleClearAll(); }} style={{ color: "#FCFFFC", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+              <div className="text-center py-20 px-5 text-brand-description">
+                <p className="text-base mb-3 font-body">No pieces match your filters.</p>
+                <button
+                  onClick={() => { setSelectedCategory("All"); handleClearAll(); }}
+                  className="text-brand-gold bg-transparent border-none cursor-pointer text-[13px] font-body"
+                >
                   Clear all filters
                 </button>
               </div>
             ) : (
-              <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12 }}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
                 {filteredProducts.map(product => (
                   <ProductCard key={product._id} product={{ ...product, id: product._id }} />
                 ))}
@@ -110,11 +115,6 @@ export default function CustomizedClothes() {
           </>
         )}
       </div>
-
-      <style>{`
-        @media (min-width: 640px)  { .product-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 16px !important; } }
-        @media (min-width: 1024px) { .product-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 20px !important; } }
-      `}</style>
     </div>
   );
 }

@@ -26,7 +26,10 @@ const EMPTY_FORM = {
   badge:         "",
   stock:         "",
   inStock:       true,
+  exchangeable:  false,
 };
+
+const inputClass = "w-full bg-brand-dark border border-brand-border rounded px-3 py-2.5 text-[13px] text-brand-gold outline-none box-border font-body";
 
 export default function AdminProductForm() {
   const navigate          = useNavigate();
@@ -62,6 +65,7 @@ export default function AdminProductForm() {
           badge:         p.badge         || "",
           stock:         p.stock         ?? "",
           inStock:       p.inStock       ?? true,
+          exchangeable:  p.exchangeable  ?? false,
         });
       } catch {
         setError("Failed to load product.");
@@ -169,7 +173,7 @@ export default function AdminProductForm() {
 
   if (fetching) {
     return (
-      <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div className="min-h-screen pt-24 bg-brand-dark text-brand-muted font-body flex items-center justify-center">
         Loading product...
       </div>
     );
@@ -180,80 +184,80 @@ export default function AdminProductForm() {
     : 0;
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
 
       {/* Header */}
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 800, margin: "0 auto" }}>
+      <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
+        <div className="max-w-[800px] mx-auto">
           <button
             onClick={() => navigate("/admin/products")}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
+            className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer mb-4"
           >
             <ChevronLeft size={14} /> Back to Products
           </button>
-          <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+          <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
             Admin · {isEdit ? "Edit Product" : "Add Product"}
           </p>
-          <h1 style={{ fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
+          <h1 className="text-[clamp(24px,4vw,36px)] font-extrabold tracking-[-0.02em] m-0 text-brand-heading font-display">
             {isEdit ? "Edit Product" : "Add New Product"}
           </h1>
         </div>
       </div>
 
       {/* Form */}
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "32px 16px" }}>
+      <div className="max-w-[800px] mx-auto px-4 py-8">
         <form onSubmit={handleSubmit}>
 
           {error && (
-            <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 20, fontSize: 13, color: "#C0202A" }}>
+            <div className="bg-brand-errorBg border border-brand-btn rounded px-3.5 py-2.5 mb-5 text-[13px] text-brand-btn font-body">
               {error}
             </div>
           )}
           {success && (
-            <div style={{ background: "#0A2A0A", border: "1px solid #2ECC71", borderRadius: 4, padding: "10px 14px", marginBottom: 20, fontSize: 13, color: "#2ECC71" }}>
+            <div className="bg-brand-successBg border border-brand-success rounded px-3.5 py-2.5 mb-5 text-[13px] text-brand-success font-body">
               {success}
             </div>
           )}
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div className="flex flex-col gap-6">
 
             {/* ── BASIC INFO ─────────────────────────────────────── */}
             <Section title="Basic Info">
               <Field label="Product Name">
-                <input type="text" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Heritage Linen Shirt" style={inputStyle} />
+                <input type="text" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Heritage Linen Shirt" className={inputClass} />
               </Field>
 
-              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Category">
-                  <select value={form.category} onChange={e => update("category", e.target.value)} style={inputStyle}>
+                  <select value={form.category} onChange={e => update("category", e.target.value)} className={inputClass}>
                     <option value="">Select category</option>
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </Field>
                 <Field label="Type">
-                  <select value={form.type} onChange={e => update("type", e.target.value)} style={inputStyle}>
+                  <select value={form.type} onChange={e => update("type", e.target.value)} className={inputClass}>
                     {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </Field>
               </div>
 
               <Field label="Description">
-                <textarea value={form.description} onChange={e => update("description", e.target.value)} placeholder="Describe the product..." rows={3} style={{ ...inputStyle, resize: "vertical" }} />
+                <textarea value={form.description} onChange={e => update("description", e.target.value)} placeholder="Describe the product..." rows={3} className={`${inputClass} resize-y`} />
               </Field>
             </Section>
 
             {/* ── PRICING ────────────────────────────────────────── */}
             <Section title="Pricing">
-              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="MRP (Original Price ₹)">
-                  <input type="number" value={form.originalPrice} onChange={e => update("originalPrice", e.target.value)} placeholder="e.g. 2999" style={inputStyle} />
+                  <input type="number" value={form.originalPrice} onChange={e => update("originalPrice", e.target.value)} placeholder="e.g. 2999" className={inputClass} />
                 </Field>
                 <Field label="Selling Price ₹">
-                  <input type="number" value={form.price} onChange={e => update("price", e.target.value)} placeholder="e.g. 1999" style={inputStyle} />
+                  <input type="number" value={form.price} onChange={e => update("price", e.target.value)} placeholder="e.g. 1999" className={inputClass} />
                 </Field>
               </div>
               {discount > 0 && (
-                <p style={{ fontSize: 12, color: "#2ECC71", fontFamily: "'Alegreya SC', serif", marginTop: 4 }}>
+                <p className="text-xs text-brand-success font-body mt-1">
                   ✓ {discount}% discount will show on product card
                 </p>
               )}
@@ -261,24 +265,24 @@ export default function AdminProductForm() {
 
             {/* ── STOCK ──────────────────────────────────────────── */}
             <Section title="Stock">
-              <div className="admin-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 16 }}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Quantity in Stock">
-                  <input type="number" value={form.stock} onChange={e => update("stock", e.target.value)} placeholder="e.g. 50" style={inputStyle} />
+                  <input type="number" value={form.stock} onChange={e => update("stock", e.target.value)} placeholder="e.g. 50" className={inputClass} />
                 </Field>
                 <Field label="Stock Status">
-                  <div style={{ display: "flex", gap: 8, paddingTop: 4 }}>
+                  <div className="flex gap-2 pt-1">
                     {[true, false].map(val => (
                       <button
                         key={String(val)}
                         type="button"
                         onClick={() => update("inStock", val)}
-                        style={{
-                          flex: 1, padding: "10px 0", borderRadius: 4, border: "1px solid",
-                          fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
-                          background: form.inStock === val ? (val ? "#0A2A0A" : "#2A0A0A") : "transparent",
-                          borderColor: form.inStock === val ? (val ? "#2ECC71" : "#C0202A") : "#6C6D6E",
-                          color: form.inStock === val ? (val ? "#2ECC71" : "#C0202A") : "#6C6D6E",
-                        }}
+                        className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${
+                          form.inStock === val
+                            ? val
+                              ? "bg-brand-successBg border-brand-success text-brand-success"
+                              : "bg-brand-errorBg border-brand-btn text-brand-btn"
+                            : "bg-transparent border-brand-border text-brand-muted"
+                        }`}
                       >
                         {val ? "In Stock" : "Out of Stock"}
                       </button>
@@ -288,21 +292,46 @@ export default function AdminProductForm() {
               </div>
             </Section>
 
+            {/* ── EXCHANGE ELIGIBILITY ──────────────────────────── */}
+            <Section title="Exchange">
+              <Field label="Allow size exchange on this product">
+                <div className="flex gap-2 pt-1">
+                  {[true, false].map(val => (
+                    <button
+                      key={String(val)}
+                      type="button"
+                      onClick={() => update("exchangeable", val)}
+                      className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${
+                        form.exchangeable === val
+                          ? val
+                            ? "bg-brand-successBg border-brand-success text-brand-success"
+                            : "bg-brand-errorBg border-brand-btn text-brand-btn"
+                          : "bg-transparent border-brand-border text-brand-muted"
+                      }`}
+                    >
+                      {val ? "Exchangeable" : "Not Exchangeable"}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-brand-muted mt-1.5 font-body">
+                  When on, customers can request a size exchange for this product after delivery. Only the size changes — never the product itself.
+                </p>
+              </Field>
+            </Section>
+
             {/* ── SIZES ──────────────────────────────────────────── */}
             <Section title="Available Sizes">
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <div className="flex gap-2.5 flex-wrap">
                 {SIZES.map(size => (
                   <button
                     key={size}
                     type="button"
                     onClick={() => toggleSize(size)}
-                    style={{
-                      width: 48, height: 48, borderRadius: 4, border: "1px solid",
-                      fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
-                      background: form.sizes.includes(size) ? "#C0202A" : "transparent",
-                      borderColor: form.sizes.includes(size) ? "#C0202A" : "#6C6D6E",
-                      color: form.sizes.includes(size) ? "#fff" : "#6C6D6E",
-                    }}
+                    className={`w-12 h-12 rounded border text-[13px] font-bold cursor-pointer font-body ${
+                      form.sizes.includes(size)
+                        ? "bg-brand-btn border-brand-btn text-white"
+                        : "bg-transparent border-brand-border text-brand-muted"
+                    }`}
                   >
                     {size}
                   </button>
@@ -312,27 +341,28 @@ export default function AdminProductForm() {
 
             {/* ── COLORS ─────────────────────────────────────────── */}
             <Section title="Colors">
-              <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex gap-2 flex-wrap">
                   {form.colors.map((c, i) => (
-                    <div key={i} style={{ position: "relative" }}>
-                      <div style={{ width: 36, height: 36, borderRadius: "50%", background: c, border: "2px solid #6C6D6E" }} />
+                    <div key={i} className="relative">
+                      {/* NOTE: dynamic admin-picked color — stays inline, not a design token. */}
+                      <div className="w-9 h-9 rounded-full border-2 border-brand-border" style={{ background: c }} />
                       <button
                         type="button"
                         onClick={() => removeColor(c)}
-                        style={{ position: "absolute", top: -6, right: -6, width: 16, height: 16, borderRadius: "50%", background: "#C0202A", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                        className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-brand-btn border-none cursor-pointer flex items-center justify-center"
                       >
-                        <X size={9} stroke="#fff" />
+                        <X size={9} className="text-white" stroke="currentColor" />
                       </button>
                     </div>
                   ))}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <input type="color" value={newColor} onChange={e => setNewColor(e.target.value)} style={{ width: 36, height: 36, borderRadius: "50%", border: "none", cursor: "pointer", background: "none" }} />
+                <div className="flex items-center gap-2">
+                  <input type="color" value={newColor} onChange={e => setNewColor(e.target.value)} className="w-9 h-9 rounded-full border-none cursor-pointer bg-transparent" />
                   <button
                     type="button"
                     onClick={addColor}
-                    style={{ display: "flex", alignItems: "center", gap: 5, background: "transparent", border: "1px solid #6C6D6E", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#FCFFFC", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
+                    className="flex items-center gap-1.5 bg-transparent border border-brand-border rounded px-3.5 py-[7px] text-xs text-brand-gold cursor-pointer font-body"
                   >
                     <Plus size={13} /> Add Color
                   </button>
@@ -345,23 +375,23 @@ export default function AdminProductForm() {
 
               {/* Uploaded images preview */}
               {form.images.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
+                <div className="flex flex-wrap gap-2.5 mb-2">
                   {form.images.map((img, i) => (
-                    <div key={i} style={{ position: "relative", width: 80, height: 80 }}>
+                    <div key={i} className="relative w-20 h-20">
                       <img
                         src={img}
                         alt={`Product ${i + 1}`}
-                        style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 6, border: "1px solid #6C6D6E" }}
+                        className="w-full h-full object-cover rounded-md border border-brand-border"
                       />
                       <button
                         type="button"
                         onClick={() => removeImage(i)}
-                        style={{ position: "absolute", top: -6, right: -6, width: 20, height: 20, borderRadius: "50%", background: "#C0202A", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-brand-btn border-none cursor-pointer flex items-center justify-center"
                       >
-                        <X size={11} stroke="#fff" />
+                        <X size={11} className="text-white" stroke="currentColor" />
                       </button>
                       {i === 0 && (
-                        <span style={{ position: "absolute", bottom: 4, left: 4, fontSize: 9, background: "#500006", color: "#FCFFFC", padding: "1px 5px", borderRadius: 3, fontFamily: "'Alegreya SC', serif", fontWeight: 700 }}>
+                        <span className="absolute bottom-1 left-1 text-[9px] bg-brand-red text-brand-gold px-1.5 py-px rounded-[3px] font-bold font-body">
                           MAIN
                         </span>
                       )}
@@ -377,54 +407,39 @@ export default function AdminProductForm() {
                 accept="image/jpeg,image/png,image/webp"
                 multiple
                 onChange={handleImageUpload}
-                style={{ display: "none" }}
+                className="hidden"
               />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                style={{
-                  display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                  width: "100%", padding: "20px", border: "2px dashed #6C6D6E", borderRadius: 6,
-                  background: "transparent", cursor: uploading ? "not-allowed" : "pointer",
-                  color: uploading ? "#6C6D6E" : "#6C6D6E", fontSize: 13, fontFamily: "'Alegreya SC', serif",
-                  transition: "border-color 0.2s",
-                }}
-                onMouseEnter={e => !uploading && (e.currentTarget.style.borderColor = "#FCFFFC")}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = "#6C6D6E")}
+                className={`flex items-center justify-center gap-2 w-full py-5 border-2 border-dashed rounded-md bg-transparent text-[13px] font-body transition-colors ${
+                  uploading ? "cursor-not-allowed text-brand-muted border-brand-border" : "cursor-pointer text-brand-muted border-brand-border hover:border-brand-gold"
+                }`}
               >
                 {uploading
-                  ? <><Loader size={16} style={{ animation: "spin 1s linear infinite" }} /> Uploading...</>
+                  ? <><Loader size={16} className="animate-spin" /> Uploading...</>
                   : <><Upload size={16} /> Click to upload images (JPG, PNG, WebP)</>
                 }
               </button>
-              <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", marginTop: 6 }}>
+              <p className="text-[11px] text-brand-muted font-body mt-1.5">
                 You can select multiple images at once. First image will be the main product image.
               </p>
-
-              <style>{`
-                @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-                @media (min-width: 480px) {
-                  .admin-form-grid { grid-template-columns: 1fr 1fr !important; }
-                }
-              `}</style>
             </Section>
 
             {/* ── BADGE ──────────────────────────────────────────── */}
             <Section title="Badge (Optional)">
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className="flex gap-2 flex-wrap">
                 {BADGES.map(b => (
                   <button
                     key={b}
                     type="button"
                     onClick={() => update("badge", b)}
-                    style={{
-                      padding: "7px 16px", borderRadius: 4, border: "1px solid",
-                      fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
-                      background: form.badge === b ? "#6C6D6E22" : "transparent",
-                      borderColor: form.badge === b ? "#FCFFFC" : "#6C6D6E",
-                      color: form.badge === b ? "#FCFFFC" : "#6C6D6E",
-                    }}
+                    className={`px-4 py-[7px] rounded border text-xs font-bold cursor-pointer font-body ${
+                      form.badge === b
+                        ? "bg-brand-border/[13%] border-brand-gold text-brand-gold"
+                        : "bg-transparent border-brand-border text-brand-muted"
+                    }`}
                   >
                     {b === "" ? "None" : b}
                   </button>
@@ -435,18 +450,20 @@ export default function AdminProductForm() {
           </div>
 
           {/* Submit */}
-          <div style={{ marginTop: 32, paddingTop: 24, borderTop: "1px solid #6C6D6E", display: "flex", gap: 12, justifyContent: "flex-end" }}>
+          <div className="mt-8 pt-6 border-t border-brand-border flex gap-3 justify-end">
             <button
               type="button"
               onClick={() => navigate("/admin/products")}
-              style={{ padding: "12px 24px", borderRadius: 4, border: "1px solid #6C6D6E", background: "transparent", color: "#6C6D6E", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
+              className="px-6 py-3 rounded border border-brand-border bg-transparent text-brand-muted text-[13px] font-bold cursor-pointer font-body"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || uploading}
-              style={{ padding: "12px 32px", borderRadius: 4, border: "none", background: loading ? "#6C6D6E" : "#C0202A", color: "#fff", fontSize: 13, fontWeight: 700, cursor: loading ? "not-allowed" : "pointer", fontFamily: "'Alegreya SC', serif" }}
+              className={`px-8 py-3 rounded border-none text-white text-[13px] font-bold font-body ${
+                loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
+              }`}
             >
               {loading ? "Saving..." : isEdit ? "Save Changes" : "Add Product"}
             </button>
@@ -460,13 +477,14 @@ export default function AdminProductForm() {
 
 function Section({ title, children }) {
   return (
-    <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, overflow: "hidden" }}>
-      <div style={{ padding: "14px 20px", borderBottom: "1px solid #6C6D6E", background: "#141210" }}>
-        <p style={{ fontSize: 11, color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.15em", textTransform: "uppercase", margin: 0 }}>
+    <div className="bg-brand-dark border border-brand-border rounded-lg overflow-hidden">
+      {/* TODO: header bg "#141210" has no matching config token (not even close to brand.dark). */}
+      <div className="px-5 py-3.5 border-b border-brand-border" style={{ background: "#141210" }}>
+        <p className="text-[11px] text-brand-gold font-body tracking-[0.15em] uppercase m-0">
           {title}
         </p>
       </div>
-      <div style={{ padding: "20px", display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="p-5 flex flex-col gap-4">
         {children}
       </div>
     </div>
@@ -476,16 +494,10 @@ function Section({ title, children }) {
 function Field({ label, children }) {
   return (
     <div>
-      <label style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", display: "block", marginBottom: 8 }}>
+      <label className="text-[11px] text-brand-muted font-body tracking-[0.1em] uppercase block mb-2">
         {label}
       </label>
       {children}
     </div>
   );
 }
-
-const inputStyle = {
-  width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E",
-  borderRadius: 4, padding: "10px 12px", fontSize: 13, color: "#FCFFFC",
-  outline: "none", boxSizing: "border-box", fontFamily: "'Alegreya SC', serif",
-};

@@ -96,11 +96,7 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
     return (
       <button
         onClick={() => setOpen(true)}
-        style={{
-          padding: "10px 20px", borderRadius: 4, border: "1px solid #FCFFFC",
-          background: "transparent", color: "#FCFFFC", fontSize: 12, fontWeight: 600,
-          fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", cursor: "pointer",
-        }}
+        className="px-5 py-2.5 rounded border border-brand-gold bg-transparent text-brand-gold text-xs font-semibold font-body tracking-wide cursor-pointer"
       >
         Write a Review
       </button>
@@ -108,32 +104,32 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
   }
 
   return (
-    <div style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6, padding: 20, marginBottom: 24 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "#FCFFFC" }}>
+    <div className="bg-brand-dark border border-brand-border rounded-md p-5 mb-6">
+      <div className="flex items-center justify-between mb-4">
+        <span className="text-[13px] font-semibold text-brand-heading font-display">
           {isEditing ? "Edit Your Review" : "Write a Review"}
         </span>
         <button
           onClick={() => (isEditing ? onCancelEdit() : resetForm())}
-          style={{ background: "none", border: "none", color: "#6C6D6E", cursor: "pointer" }}
+          className="bg-transparent border-none text-brand-description cursor-pointer"
         >
           <X size={16} />
         </button>
       </div>
 
       {/* Star rating selector */}
-      <div style={{ marginBottom: 14 }}>
-        <p style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>
+      <div className="mb-3.5">
+        <p className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase mb-2">
           Your Rating
         </p>
-        <div style={{ display: "flex", gap: 4 }}>
+        <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map(i => (
             <button
               key={i}
               onClick={() => setRating(i)}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(0)}
-              style={{ background: "none", border: "none", cursor: "pointer", padding: 2 }}
+              className="bg-transparent border-none cursor-pointer p-0.5"
             >
               <Star
                 size={24}
@@ -146,43 +142,33 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
       </div>
 
       {/* Title */}
-      <div style={{ marginBottom: 14 }}>
+      <div className="mb-3.5">
         <input
           type="text"
           value={title}
           onChange={e => setTitle(e.target.value)}
           placeholder="Review title (optional)"
-          style={{
-            width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
-            padding: "10px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box",
-          }}
+          className="w-full bg-brand-dark border border-brand-border rounded text-[13px] text-brand-gold outline-none box-border px-3 py-2.5 font-body"
         />
       </div>
 
       {/* Text */}
-      <div style={{ marginBottom: 14 }}>
+      <div className="mb-3.5">
         <textarea
           value={text}
           onChange={e => setText(e.target.value)}
           placeholder="Share your experience with this product..."
           rows={4}
-          style={{
-            width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4,
-            padding: "10px 12px", fontSize: 13, color: "#FCFFFC", outline: "none", resize: "vertical",
-            fontFamily: "inherit", boxSizing: "border-box",
-          }}
+          className="w-full bg-brand-dark border border-brand-border rounded text-[13px] text-brand-gold outline-none resize-y font-body box-border px-3 py-2.5"
         />
       </div>
 
       {/* Image upload */}
-      <div style={{ marginBottom: 14 }}>
+      <div className="mb-3.5">
         <label
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12,
-            color: uploading ? "#6C6D6E" : "#6C6D6E",
-            border: "1px dashed #6C6D6E", borderRadius: 4, padding: "8px 14px",
-            cursor: uploading ? "not-allowed" : "pointer",
-          }}
+          className={`inline-flex items-center gap-1.5 text-xs text-brand-description border border-dashed border-brand-border rounded px-3.5 py-2 font-body ${
+            uploading ? "cursor-not-allowed" : "cursor-pointer"
+          }`}
         >
           <ImageIcon size={14} /> {uploading ? "Uploading..." : "Add Photos"}
           <input
@@ -191,22 +177,18 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
             multiple
             disabled={uploading}
             onChange={handleImageSelect}
-            style={{ display: "none" }}
+            className="hidden"
           />
         </label>
 
         {images.length > 0 && (
-          <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+          <div className="flex gap-2 mt-2.5 flex-wrap">
             {images.map((img, i) => (
-              <div key={i} style={{ position: "relative" }}>
-                <img src={img} alt={`Upload ${i + 1}`} style={{ width: 56, height: 56, objectFit: "cover", borderRadius: 4 }} />
+              <div key={i} className="relative">
+                <img src={img} alt={`Upload ${i + 1}`} className="w-14 h-14 object-cover rounded" />
                 <button
                   onClick={() => removeImage(i)}
-                  style={{
-                    position: "absolute", top: -6, right: -6, background: "#C0202A", color: "#fff",
-                    borderRadius: "50%", width: 18, height: 18, border: "none", cursor: "pointer",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}
+                  className="absolute -top-1.5 -right-1.5 bg-brand-btn text-brand-gold rounded-full w-[18px] h-[18px] border-none cursor-pointer flex items-center justify-center"
                 >
                   <X size={11} />
                 </button>
@@ -216,17 +198,14 @@ export default function WriteReviewForm({ productId, existingReview, onSubmitted
         )}
       </div>
 
-      {error && <p style={{ fontSize: 12, color: "#C0202A", marginBottom: 12 }}>{error}</p>}
+      {error && <p className="text-xs text-brand-btn mb-3">{error}</p>}
 
       <button
         onClick={handleSubmit}
         disabled={submitting || uploading}
-        style={{
-          padding: "10px 20px", borderRadius: 4, border: "none",
-          background: submitting ? "#7A1620" : "#C0202A", color: "#fff", fontSize: 12, fontWeight: 700,
-          fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em",
-          cursor: submitting || uploading ? "not-allowed" : "pointer",
-        }}
+        className={`px-5 py-2.5 rounded border-none text-brand-gold text-xs font-bold font-body tracking-wide ${
+          submitting ? "bg-[#7A1620]" : "bg-brand-btn"
+        } ${submitting || uploading ? "cursor-not-allowed" : "cursor-pointer"}`}
       >
         {submitting ? "Submitting..." : isEditing ? "Save Changes" : "Submit Review"}
       </button>

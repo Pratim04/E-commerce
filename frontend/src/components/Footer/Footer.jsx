@@ -63,10 +63,10 @@ export default function Footer() {
       <div className="border-b border-brand-border py-10 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
-            <p className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-1">
+            <p className="font-body text-brand-gold text-xs tracking-widest uppercase mb-1">
               Stay in the Loop
             </p>
-            <h3 className="font-display font-bold text-brand-cream text-xl sm:text-2xl">
+            <h3 className="font-display font-bold text-brand-heading text-xl sm:text-2xl">
               New drops. Early access. Your way.
             </h3>
           </div>
@@ -79,22 +79,19 @@ export default function Footer() {
                 placeholder="your@email.com"
                 required
                 disabled={status === "loading"}
-                className="bg-brand-dark border border-brand-border text-brand-cream font-body text-sm px-4 py-3 rounded-l-full outline-none focus:border-brand-gold placeholder:text-brand-border flex-1 sm:w-64"
+                className="bg-brand-dark border border-brand-border text-brand-description font-body text-sm px-4 py-3 rounded-l-full outline-none focus:border-brand-gold placeholder:text-brand-border flex-1 sm:w-64"
                 aria-label="Email for newsletter"
               />
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="bg-brand-red hover:bg-red-700 text-white font-body font-semibold text-sm px-6 py-3 rounded-r-full transition-colors whitespace-nowrap disabled:opacity-60"
+                className="bg-brand-btn hover:opacity-90 text-white font-body font-semibold text-sm px-6 py-3 rounded-r-full transition-opacity whitespace-nowrap disabled:opacity-60"
               >
                 {status === "loading" ? "..." : status === "success" ? <Check size={16} /> : "Subscribe"}
               </button>
             </div>
             {message && (
-              <p
-                className="text-xs font-body"
-                style={{ color: status === "success" ? "#5B8C5A" : "#C0202A" }}
-              >
+              <p className={`text-xs font-body ${status === "success" ? "text-brand-success" : "text-brand-btn"}`}>
                 {message}
               </p>
             )}
@@ -109,12 +106,12 @@ export default function Footer() {
         <div>
           <div className="mb-4">
             {/* <span className="font-display font-black text-brand-red text-2xl tracking-widest">RETRO</span> */}
-            {/* <span className="font-display font-black text-brand-cream text-2xl tracking-widest">RIWAAZ</span> */}
+            {/* <span className="font-display font-black text-brand-heading text-2xl tracking-widest">RIWAAZ</span> */}
             <a href="#">
               <img src={BrandLogo} alt="RetroRiwaaz" className="h-6 sm:h-8 md:h-10 w-auto object-contain" />
             </a>
           </div>
-          <p className="font-body text-brand-cream/50 text-sm leading-relaxed mb-5">
+          <p className="font-body text-brand-description text-sm leading-relaxed mb-5">
             Authentic fashion rooted in culture. We make clothing that tells your story — customized or curated, always original.
           </p>
           <div className="flex gap-3">
@@ -123,7 +120,7 @@ export default function Footer() {
                 key={s.label}
                 href={s.href}
                 aria-label={s.label}
-                className="w-9 h-9 rounded-full border border-brand-border flex items-center justify-center text-brand-cream/50 hover:border-brand-red hover:text-brand-red transition-all duration-200"
+                className="w-9 h-9 rounded-full border border-brand-border flex items-center justify-center text-brand-muted hover:border-brand-red hover:text-brand-red transition-all duration-200"
               >
                 {s.icon}
               </a>
@@ -135,7 +132,7 @@ export default function Footer() {
 
           {/* Quick links */}
           <div>
-            <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
+            <h4 className="font-body text-brand-gold text-xs tracking-widest uppercase mb-5">
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -143,7 +140,7 @@ export default function Footer() {
                 <li key={item.label}>
                   <Link
                     to={item.href}
-                    className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
+                    className="font-body text-brand-description text-sm hover:text-brand-gold transition-colors gold-underline"
                   >
                     {item.label}
                   </Link>
@@ -154,7 +151,7 @@ export default function Footer() {
 
           {/* Policies */}
           <div>
-            <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
+            <h4 className="font-body text-brand-gold text-xs tracking-widest uppercase mb-5">
               Policies
             </h4>
             <ul className="space-y-3">
@@ -162,7 +159,7 @@ export default function Footer() {
                 <li key={p.label}>
                   <Link
                     to={p.href}
-                    className="font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors gold-underline"
+                    className="font-body text-brand-description text-sm hover:text-brand-gold transition-colors gold-underline"
                   >
                     {p.label}
                   </Link>
@@ -174,14 +171,14 @@ export default function Footer() {
         </div>
         {/* Contact */}
         <div>
-          <h4 className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-5">
+          <h4 className="font-body text-brand-gold text-xs tracking-widest uppercase mb-5">
             Contact Us
           </h4>
           <ul className="space-y-4">
             <li>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="flex items-start gap-3 font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors group"
+                className="flex items-start gap-3 font-body text-brand-description text-sm hover:text-brand-gold transition-colors group"
               >
                 <Mail size={15} className="mt-0.5 shrink-0 group-hover:text-brand-red" />
                 {SUPPORT_EMAIL}
@@ -190,14 +187,14 @@ export default function Footer() {
             <li>
               <a
                 href={`tel:${SUPPORT_PHONE.replace(/\s+/g, "")}`}
-                className="flex items-start gap-3 font-body text-brand-cream/60 text-sm hover:text-brand-cream transition-colors group"
+                className="flex items-start gap-3 font-body text-brand-description text-sm hover:text-brand-gold transition-colors group"
               >
                 <Phone size={15} className="mt-0.5 shrink-0 group-hover:text-brand-red" />
                 {SUPPORT_PHONE} (Helpline)
               </a>
             </li>
             <li>
-              <div className="flex items-start gap-3 font-body text-brand-cream/60 text-sm">
+              <div className="flex items-start gap-3 font-body text-brand-description text-sm">
                 <MapPin size={15} className="mt-0.5 shrink-0" />
                 <span>Pan India Shipping · Ships in 5–7 business days</span>
               </div>
@@ -205,11 +202,11 @@ export default function Footer() {
           </ul>
 
           {/* <div className="mt-6 bg-brand-dark border border-brand-border rounded-xl px-4 py-3">
-            <p className="font-mono text-[10px] text-brand-gold tracking-widest uppercase mb-1">24/7 Support</p>
-            <p className="font-body text-brand-cream text-sm font-semibold">
+            <p className="font-body text-[10px] text-brand-gold tracking-widest uppercase mb-1">24/7 Support</p>
+            <p className="font-body text-brand-heading text-sm font-semibold">
               {SUPPORT_PHONE}
             </p>
-            <p className="font-body text-brand-cream/40 text-xs">Toll-free helpline</p>
+            <p className="font-body text-brand-muted text-xs">Toll-free helpline</p>
           </div> */}
         </div>
       </div>
@@ -217,10 +214,10 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-brand-border py-5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center">
-          <p className="font-mono text-brand-cream/30 text-xs tracking-wide">
+          <p className="font-body text-brand-muted text-xs tracking-wide">
             © 2026 Retroriwaaz. All rights reserved.
           </p>
-          <p className="font-mono text-brand-cream/30 text-xs tracking-wide">
+          <p className="font-body text-brand-muted text-xs tracking-wide">
             Made with ❤ in India
           </p>
         </div>

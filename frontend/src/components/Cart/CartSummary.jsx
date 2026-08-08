@@ -28,38 +28,40 @@ export default function CartSummary({
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+    <div className="flex flex-col">
 
       {/* Coupon */}
-      <div style={{ padding: "14px 24px", borderTop: "1px solid #6C6D6E" }}>
+      <div className="px-6 py-3.5 border-t border-brand-muted">
         {couponApplied ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#2ECC7115", border: "1px solid #2ECC7140", borderRadius: 6, padding: "8px 12px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-              <CheckCircle size={14} stroke="#2ECC71" />
-              <span style={{ fontSize: 12, color: "#2ECC71", fontFamily: "'Alegreya SC', serif", fontWeight: 600 }}>
+          <div className="flex items-center justify-between bg-brand-success/10 border border-brand-success/25 rounded-md px-3 py-2">
+            <div className="flex items-center gap-[7px]">
+              <CheckCircle size={14} className="stroke-brand-success" />
+              <span className="text-xs text-brand-success font-body font-semibold">
                 {appliedCoupon?.code || "Coupon"} applied — {appliedCoupon?.discountType === "flat" ? `₹${appliedCoupon.discountValue}` : `${appliedCoupon?.discountValue || ""}%`} off!
               </span>
             </div>
-            <button onClick={onRemoveCoupon} style={{ background: "none", border: "none", cursor: "pointer", color: "#6C6D6E" }}>
+            <button onClick={onRemoveCoupon} className="bg-none border-none cursor-pointer text-brand-muted">
               <X size={13} />
             </button>
           </div>
         ) : (
-          <div style={{ display: "flex", gap: 8 }}>
-            <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6, padding: "0 10px" }}>
-              <Tag size={13} stroke="#6C6D6E" />
+          <div className="flex gap-2">
+            <div className="flex-1 flex items-center gap-2 bg-brand-dark border border-brand-muted rounded-md px-2.5">
+              <Tag size={13} className="stroke-brand-muted" />
               <input
                 type="text"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                 placeholder="Coupon code"
-                style={{ background: "transparent", border: "none", outline: "none", color: "#FCFFFC", fontSize: 12, fontFamily: "'Alegreya SC', serif", width: "100%", padding: "8px 0", letterSpacing: "0.08em" }}
+                className="bg-transparent border-none outline-none text-brand-gold text-xs font-body w-full py-2 tracking-wide"
               />
             </div>
             <button
               onClick={handleApply}
               disabled={applying}
-              style={{ padding: "0 14px", background: "#6C6D6E", border: "1px solid #6C6D6E", borderRadius: 6, color: "#FCFFFC", fontSize: 12, fontWeight: 700, cursor: applying ? "default" : "pointer", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.05em", whiteSpace: "nowrap", opacity: applying ? 0.6 : 1 }}
+              className={`px-3.5 bg-brand-muted border border-brand-muted rounded-md text-brand-gold text-xs font-bold font-body tracking-wide whitespace-nowrap ${
+                applying ? "cursor-default opacity-60" : "cursor-pointer opacity-100"
+              }`}
             >
               {applying ? "Checking..." : "Apply"}
             </button>
@@ -68,66 +70,63 @@ export default function CartSummary({
 
         {/* Coupon message */}
         {couponMsg && (
-          <p style={{ fontSize: 11, margin: "6px 0 0", color: couponMsg.success ? "#2ECC71" : "#C0202A", fontFamily: "'Alegreya SC', serif" }}>
+          <p className={`text-[11px] mt-1.5 mb-0 font-body ${couponMsg.success ? "text-brand-success" : "text-brand-btn"}`}>
             {couponMsg.message}
           </p>
         )}
       </div>
 
       {/* Price breakdown */}
-      <div style={{ padding: "12px 24px", borderTop: "1px solid #6C6D6E", display: "flex", flexDirection: "column", gap: 8 }}>
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ fontSize: 12, color: "#6C6D6E" }}>Subtotal</span>
-          <span style={{ fontSize: 12, color: "#6C6D6E" }}>₹{subtotal.toLocaleString()}</span>
+      <div className="px-6 py-3 border-t border-brand-muted flex flex-col gap-2">
+        <div className="flex justify-between">
+          <span className="text-xs text-brand-muted">Subtotal</span>
+          <span className="text-xs text-brand-muted">₹{subtotal.toLocaleString()}</span>
         </div>
 
         {discount > 0 && (
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 12, color: "#2ECC71" }}>Discount{appliedCoupon?.code ? ` (${appliedCoupon.code})` : ""}</span>
-            <span style={{ fontSize: 12, color: "#2ECC71" }}>−₹{discount.toLocaleString()}</span>
+          <div className="flex justify-between">
+            <span className="text-xs text-brand-success">Discount{appliedCoupon?.code ? ` (${appliedCoupon.code})` : ""}</span>
+            <span className="text-xs text-brand-success">−₹{discount.toLocaleString()}</span>
           </div>
         )}
 
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ fontSize: 12, color: "#6C6D6E" }}>Delivery</span>
-          <span style={{ fontSize: 12, color: deliveryCharge === 0 ? "#2ECC71" : "#6C6D6E" }}>
+        <div className="flex justify-between">
+          <span className="text-xs text-brand-muted">Delivery</span>
+          <span className={`text-xs ${deliveryCharge === 0 ? "text-brand-success" : "text-brand-muted"}`}>
             {deliveryCharge === 0 ? "FREE" : `₹${deliveryCharge}`}
           </span>
         </div>
 
         {deliveryCharge === 0 && subtotal > 0 && (
-          <p style={{ fontSize: 10, color: "#6C6D6E", margin: 0, fontFamily: "'Alegreya SC', serif" }}>
+          <p className="text-[10px] text-brand-muted m-0 font-body">
             ✓ Free delivery on orders above ₹999
           </p>
         )}
 
         {deliveryCharge > 0 && (
-          <p style={{ fontSize: 10, color: "#6C6D6E", margin: 0, fontFamily: "'Alegreya SC', serif" }}>
+          <p className="text-[10px] text-brand-muted m-0 font-body">
             Add ₹{(999 - subtotal).toLocaleString()} more for free delivery
           </p>
         )}
 
         {/* Divider */}
-        <div style={{ borderTop: "1px solid #6C6D6E", paddingTop: 8, display: "flex", justifyContent: "space-between" }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: "#FCFFFC" }}>Total</span>
-          <span style={{ fontSize: 14, fontWeight: 700, color: "#FCFFFC" }}>₹{total.toLocaleString()}</span>
+        <div className="border-t border-brand-muted pt-2 flex justify-between">
+          <span className="text-sm font-bold text-brand-gold">Total</span>
+          <span className="text-sm font-bold text-brand-gold">₹{total.toLocaleString()}</span>
         </div>
       </div>
 
       {/* Checkout button */}
-      <div style={{ padding: "0 24px 24px" }}>
+      <div className="px-6 pb-6">
         <button
           onClick={onCheckout}
           disabled={locked}
           title={locked ? "Orders open soon" : undefined}
-          style={{
-            width: "100%", padding: "13px 0", borderRadius: 999,
-            background: locked ? "#6C6D6E" : "#C0202A",
-            color: locked ? "#6C6D6E" : "#fff",
-            border: locked ? "1px solid #6C6D6E" : "none",
-            fontSize: 14, fontWeight: 700, cursor: locked ? "not-allowed" : "pointer",
-            letterSpacing: "0.06em", textTransform: "uppercase",
-          }}
+          className={`w-full py-[13px] rounded-full text-sm font-bold tracking-wide uppercase ${
+            locked
+              ? "bg-brand-muted text-brand-muted border border-brand-muted cursor-not-allowed"
+              : "bg-brand-btn text-white border-none cursor-pointer"
+          }`}
         >
           {locked ? "Launching Soon" : "Proceed to Checkout"}
         </button>

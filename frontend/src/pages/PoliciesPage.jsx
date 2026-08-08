@@ -28,7 +28,7 @@ export default function PoliciesPage() {
   }, [location]);
 
   return (
-    <div className="bg-brand-dark text-brand-cream min-h-screen">
+    <div className="bg-brand-dark text-brand-cream min-h-screen pt-24">
       {/* Header */}
       <div className="border-b border-brand-border py-12 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">

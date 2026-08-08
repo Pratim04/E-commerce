@@ -12,6 +12,7 @@ const {
   getAllOrders,
   updateOrderStatus,
   downloadInvoice,
+  adminCreateOrder,
 } = require("../controllers/orderController");
 
 // ── USER ROUTES (must be logged in) ─────────────────────────────────
@@ -24,6 +25,7 @@ router.get("/:id/invoice",      protect, downloadInvoice);
 
 // ── ADMIN ROUTES ─────────────────────────────────────────────────────
 router.get("/admin/all",            adminOnly, getAllOrders);
+router.post("/admin/create",        adminOnly, adminCreateOrder);
 router.put("/admin/:id/status",     adminOnly, updateOrderStatus);
 
 module.exports = router;

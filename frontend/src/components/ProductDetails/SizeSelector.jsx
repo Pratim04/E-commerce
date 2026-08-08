@@ -16,17 +16,14 @@ export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeCh
   const [chartOpen, setChartOpen] = useState(false);
 
   return (
-    <div style={{ marginBottom: 24 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <span style={{ fontSize: 11, color: "#6C6D6E", fontFamily: "'Alegreya SC', serif", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+    <div className="mb-6">
+      <div className="flex items-center justify-between mb-2.5">
+        <span className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase">
           Select Size{selectedSize ? `: ${selectedSize}` : ""}
         </span>
         <button
           onClick={() => setChartOpen(o => !o)}
-          style={{
-            display: "flex", alignItems: "center", gap: 5, background: "none", border: "none",
-            color: "#FCFFFC", fontSize: 12, cursor: "pointer", padding: 0, fontFamily: "'Alegreya SC', serif",
-          }}
+          className="flex items-center gap-[5px] bg-transparent border-none text-brand-gold text-xs cursor-pointer p-0 font-body"
         >
           <Ruler size={13} /> Size Chart
           {chartOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
@@ -34,18 +31,16 @@ export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeCh
       </div>
 
       {/* Size buttons */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="flex gap-2 flex-wrap">
         {sizes.map(s => (
           <button
             key={s}
             onClick={() => onSelectSize(s)}
-            style={{
-              minWidth: 44, height: 44, padding: "0 12px", borderRadius: 4, border: "1px solid",
-              borderColor: selectedSize === s ? "#FCFFFC" : "#6C6D6E",
-              background: selectedSize === s ? "#6C6D6E22" : "transparent",
-              color: selectedSize === s ? "#FCFFFC" : "#6C6D6E",
-              fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'Alegreya SC', serif",
-            }}
+            className={`min-w-[44px] h-11 px-3 rounded border font-semibold text-[13px] cursor-pointer font-body ${
+              selectedSize === s
+                ? "border-brand-gold bg-brand-muted text-brand-gold"
+                : "border-brand-border bg-transparent text-brand-description"
+            }`}
           >
             {s}
           </button>
@@ -54,34 +49,34 @@ export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeCh
 
       {/* Expandable size chart */}
       {chartOpen && (
-        <div style={{ marginTop: 16, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 6, padding: 16 }}>
+        <div className="mt-4 bg-brand-dark border border-brand-border rounded-md p-4">
           {sizeChartImage ? (
             <img
               src={sizeChartImage}
               alt="Size chart"
-              style={{ width: "100%", maxWidth: 480, borderRadius: 4, display: "block", margin: "0 auto" }}
+              className="w-full max-w-[480px] rounded block mx-auto"
             />
           ) : (
             <>
-              <p style={{ fontSize: 11, color: "#6C6D6E", marginBottom: 10, fontFamily: "'Alegreya SC', serif" }}>
+              <p className="text-[11px] text-brand-description font-body mb-2.5">
                 All measurements in inches
               </p>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+              <table className="w-full border-collapse text-xs">
                 <thead>
-                  <tr style={{ borderBottom: "1px solid #6C6D6E" }}>
-                    <th style={{ textAlign: "left", padding: "6px 8px", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>Size</th>
-                    <th style={{ textAlign: "left", padding: "6px 8px", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>Chest</th>
-                    <th style={{ textAlign: "left", padding: "6px 8px", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>Length</th>
-                    <th style={{ textAlign: "left", padding: "6px 8px", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>Shoulder</th>
+                  <tr className="border-b border-brand-border">
+                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Size</th>
+                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Chest</th>
+                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Length</th>
+                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Shoulder</th>
                   </tr>
                 </thead>
                 <tbody>
                   {FALLBACK_CHART.map(row => (
-                    <tr key={row.size} style={{ borderBottom: "1px solid #6C6D6E" }}>
-                      <td style={{ padding: "6px 8px", color: "#FCFFFC", fontWeight: 600 }}>{row.size}</td>
-                      <td style={{ padding: "6px 8px", color: "#6C6D6E" }}>{row.chest}"</td>
-                      <td style={{ padding: "6px 8px", color: "#6C6D6E" }}>{row.length}"</td>
-                      <td style={{ padding: "6px 8px", color: "#6C6D6E" }}>{row.shoulder}"</td>
+                    <tr key={row.size} className="border-b border-brand-border">
+                      <td className="px-2 py-1.5 text-brand-gold font-semibold">{row.size}</td>
+                      <td className="px-2 py-1.5 text-brand-description">{row.chest}"</td>
+                      <td className="px-2 py-1.5 text-brand-description">{row.length}"</td>
+                      <td className="px-2 py-1.5 text-brand-description">{row.shoulder}"</td>
                     </tr>
                   ))}
                 </tbody>

@@ -65,29 +65,29 @@ export default function AdminProducts() {
   );
 
   return (
-    <div style={{ minHeight: "100vh", paddingTop: "96px", background: "#1D1D1D", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif" }}>
+    <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
 
       {/* Header */}
-      <div style={{ borderBottom: "1px solid #6C6D6E", padding: "48px 24px 28px", background: "#1D1D1D" }}>
-        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+      <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
+        <div className="max-w-[1100px] mx-auto">
           <button
             onClick={() => navigate("/admin")}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#6C6D6E", fontSize: 12, fontFamily: "'Alegreya SC', serif", background: "none", border: "none", cursor: "pointer", marginBottom: 16 }}
+            className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-body bg-transparent border-none cursor-pointer mb-4"
           >
             <ChevronLeft size={14} /> Back to Admin
           </button>
-          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
+          <div className="flex items-end justify-between flex-wrap gap-4">
             <div>
-              <p style={{ fontSize: 11, color: "#C0202A", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'Alegreya SC', serif", margin: "0 0 8px" }}>
+              <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-body mb-2">
                 Admin · Product Management
               </p>
-              <h1 style={{ fontSize: "clamp(24px, 4vw, 38px)", fontWeight: 800, margin: 0, letterSpacing: "-0.02em" }}>
+              <h1 className="text-[clamp(24px,4vw,38px)] font-extrabold tracking-[-0.02em] m-0 text-brand-heading font-display">
                 Products ({products.length})
               </h1>
             </div>
             <button
               onClick={() => navigate("/admin/products/new")}
-              style={{ display: "flex", alignItems: "center", gap: 8, background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 20px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
+              className="flex items-center gap-2 bg-brand-btn text-white border-none rounded px-5 py-2.5 text-[13px] font-bold cursor-pointer font-body"
             >
               <Plus size={16} /> Add Product
             </button>
@@ -95,75 +95,75 @@ export default function AdminProducts() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 16px" }}>
+      <div className="max-w-[1100px] mx-auto px-4 py-6">
 
         {/* Search */}
-        <div style={{ position: "relative", marginBottom: 24 }}>
-          <Search size={15} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#6C6D6E" }} />
+        <div className="relative mb-6">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
           <input
             type="text"
             placeholder="Search products..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={{ width: "100%", background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4, padding: "10px 12px 10px 38px", fontSize: 13, color: "#FCFFFC", outline: "none", boxSizing: "border-box" }}
+            className="w-full bg-brand-dark border border-brand-border rounded pl-[38px] pr-3 py-2.5 text-[13px] text-brand-gold outline-none box-border font-body"
           />
         </div>
 
         {/* Error */}
         {error && (
-          <div style={{ background: "#2A0A0A", border: "1px solid #C0202A", borderRadius: 4, padding: "10px 14px", marginBottom: 16, fontSize: 13, color: "#C0202A" }}>
+          <div className="bg-brand-errorBg border border-brand-btn rounded px-3.5 py-2.5 mb-4 text-[13px] text-brand-btn font-body">
             {error}
           </div>
         )}
 
         {/* Loading */}
         {loading ? (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#6C6D6E", fontFamily: "'Alegreya SC', serif" }}>
+          <div className="text-center py-16 text-brand-muted font-body">
             Loading products...
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "60px 0" }}>
-            <p style={{ color: "#6C6D6E", fontSize: 15, marginBottom: 16 }}>
+          <div className="text-center py-16">
+            <p className="text-brand-muted text-[15px] mb-4 font-body">
               {search ? "No products match your search." : "No products yet."}
             </p>
             {!search && (
               <button
                 onClick={() => navigate("/admin/products/new")}
-                style={{ background: "#C0202A", color: "#fff", border: "none", borderRadius: 4, padding: "10px 24px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
+                className="bg-brand-btn text-white border-none rounded px-6 py-2.5 text-[13px] font-bold cursor-pointer font-body"
               >
                 Add First Product
               </button>
             )}
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="flex flex-col gap-3">
             {filtered.map(product => (
               <div
                 key={product._id}
-                style={{ background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 8, padding: "16px 20px", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}
+                className="bg-brand-dark border border-brand-border rounded-lg px-5 py-4 flex items-center gap-4 flex-wrap"
               >
                 {/* Image */}
-                <div style={{ width: 56, height: 56, borderRadius: 6, overflow: "hidden", background: "#1D1D1D", flexShrink: 0, border: "1px solid #6C6D6E" }}>
+                <div className="w-14 h-14 rounded-md overflow-hidden bg-brand-dark border border-brand-border flex-shrink-0">
                   {product.images?.[0] ? (
-                    <img src={product.images[0]} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
                   ) : (
-                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#6C6D6E", fontSize: 10 }}>
+                    <div className="w-full h-full flex items-center justify-center text-brand-muted text-[10px] font-body">
                       No img
                     </div>
                   )}
                 </div>
 
                 {/* Info */}
-                <div style={{ flex: 1, minWidth: 160 }}>
-                  <p style={{ fontSize: 14, fontWeight: 600, color: "#FCFFFC", margin: "0 0 3px" }}>{product.name}</p>
-                  <p style={{ fontSize: 11, color: "#6C6D6E", margin: 0, fontFamily: "'Alegreya SC', serif" }}>
+                <div className="flex-1 min-w-[160px]">
+                  <p className="text-sm font-semibold text-brand-gold mb-[3px] font-body">{product.name}</p>
+                  <p className="text-[11px] text-brand-muted m-0 font-body">
                     {product.category} · ₹{product.price?.toLocaleString()} · Stock: {product.stock ?? "—"}
                   </p>
                 </div>
 
                 {/* Badge */}
                 {product.badge && (
-                  <span style={{ fontSize: 10, padding: "3px 8px", borderRadius: 3, background: "#6C6D6E22", color: "#FCFFFC", fontFamily: "'Alegreya SC', serif", border: "1px solid #6C6D6E44" }}>
+                  <span className="text-[10px] px-2 py-[3px] rounded-[3px] bg-brand-border/[13%] text-brand-gold border border-brand-border/[27%] font-body">
                     {product.badge}
                   </span>
                 )}
@@ -172,26 +172,28 @@ export default function AdminProducts() {
                 <button
                   onClick={() => handleToggleStock(product)}
                   disabled={toggling === product._id}
-                  style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", cursor: "pointer", fontSize: 12, fontFamily: "'Alegreya SC', serif", color: product.inStock ? "#2ECC71" : "#C0202A" }}
+                  className={`flex items-center gap-1.5 bg-transparent border-none cursor-pointer text-xs font-body ${
+                    product.inStock ? "text-brand-success" : "text-brand-btn"
+                  }`}
                 >
                   {product.inStock
-                    ? <><ToggleRight size={20} stroke="#2ECC71" /> In Stock</>
-                    : <><ToggleLeft size={20} stroke="#C0202A" /> Out of Stock</>
+                    ? <><ToggleRight size={20} className="text-brand-success" stroke="currentColor" /> In Stock</>
+                    : <><ToggleLeft size={20} className="text-brand-btn" stroke="currentColor" /> Out of Stock</>
                   }
                 </button>
 
                 {/* Actions */}
-                <div style={{ display: "flex", gap: 8 }}>
+                <div className="flex gap-2">
                   <button
                     onClick={() => navigate(`/admin/products/${product._id}/edit`)}
-                    style={{ display: "flex", alignItems: "center", gap: 6, background: "#1D1D1D", border: "1px solid #6C6D6E", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#FCFFFC", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
+                    className="flex items-center gap-1.5 bg-brand-dark border border-brand-border rounded px-3.5 py-[7px] text-xs text-brand-gold cursor-pointer font-body"
                   >
                     <Edit2 size={13} /> Edit
                   </button>
                   <button
                     onClick={() => handleDelete(product._id)}
                     disabled={deleting === product._id}
-                    style={{ display: "flex", alignItems: "center", gap: 6, background: "#2A0A0A", border: "1px solid #C0202A33", borderRadius: 4, padding: "7px 14px", fontSize: 12, color: "#C0202A", cursor: "pointer", fontFamily: "'Alegreya SC', serif" }}
+                    className="flex items-center gap-1.5 bg-brand-errorBg border border-brand-btn/20 rounded px-3.5 py-[7px] text-xs text-brand-btn cursor-pointer font-body"
                   >
                     <Trash2 size={13} /> {deleting === product._id ? "..." : "Delete"}
                   </button>

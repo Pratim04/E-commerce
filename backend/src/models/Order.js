@@ -56,12 +56,31 @@ const orderSchema = new mongoose.Schema(
     deliveryCharge: { type: Number, default: 0 },
     discount:       { type: Number, default: 0 },
     couponCode:     { type: String, default: "" },
+    walletAmountUsed: { type: Number, default: 0 }, // store-wallet credit applied at checkout
     total:          { type: Number, required: true },
 
     // Razorpay fields
     razorpayOrderId:   { type: String, default: "" },
     razorpayPaymentId: { type: String, default: "" },
     razorpaySignature: { type: String, default: "" },
+
+    // ── Return / Exchange linkage ──────────────────────────────────────────
+    // Points at the active Return/Exchange request against this order, if
+    // any. Prevents a customer from filing two requests for the same order
+    // at once. Cleared (set back to null) if a request is rejected/cancelled.
+    activeReturn: { type: mongoose.Schema.Types.ObjectId, ref: "Return", default: null },
+
+    // Set on the *new* order created automatically once an exchange's
+    // original item is received back in the warehouse. Lets the admin (and
+    // customer) trace an exchange order back to the return request and the
+    // original order it replaced.
+    isExchangeOrder: { type: Boolean, default: false },
+    parentReturn:    { type: mongoose.Schema.Types.ObjectId, ref: "Return", default: null },
+    parentOrder:      { type: mongoose.Schema.Types.ObjectId, ref: "Order", default: null },
+
+    // Set when this order was created directly by an admin (manual/phone
+    // orders), rather than by the customer through the storefront.
+    placedByAdmin: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

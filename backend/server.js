@@ -41,6 +41,8 @@ app.use("/api/subscribers", require("./src/routes/subscriberRoutes"));
 app.use("/api/delivery", require("./src/routes/deliveryRoutes"));
 app.use("/api/notify", require("./src/routes/notifyRoutes"));
 app.use("/api/launch", require("./src/routes/launchRoutes"));
+app.use("/api/returns", require("./src/routes/returnRoutes"));
+app.use("/api/wallet", require("./src/routes/walletRoutes"));
 
 // Health check
 app.get("/", (req, res) => res.json({ message: "Retroriwaaz API running" }));

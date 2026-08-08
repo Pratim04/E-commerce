@@ -1,478 +1,69 @@
-// pages/CheckoutPage.jsx
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save } from "lucide-react";
-import { useCartWishlist } from "../context/CartWishlistContext";
-import { useLaunchLock } from "../context/LaunchLockcontext";
-import api from "../services/api";
+import React, { useEffect } from "react";
 
-const EMPTY_ADDRESS = {
-    fullName: "", phone: "", email: "",
-    addressLine1: "", addressLine2: "",
-    city: "", state: "", pincode: "", country: "", notes: "",
-};
+export default function AboutPage() {
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, []);
 
-export default function CheckoutPage() {
-    const navigate = useNavigate();
-    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart, appliedCoupon, removeCoupon } = useCartWishlist();
-    const { locked } = useLaunchLock();
-
-    const [address, setAddress] = useState(EMPTY_ADDRESS);
-    const [paymentMethod, setPaymentMethod] = useState("razorpay");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [addressLoading, setAddressLoading] = useState(true);
-    const [saveAddress, setSaveAddress] = useState(true);
-    const [addressSaved, setAddressSaved] = useState(false); // shows confirmation
-
-    const updateAddress = (key, value) =>
-        setAddress(prev => ({ ...prev, [key]: value }));
-
-    // ── Auto-fill saved address on mount ──────────────────────────────
-    useEffect(() => {
-        const fetchAddress = async () => {
-            try {
-                const res = await api.get("/auth/address");
-                const saved = res.data.address;
-                if (saved && Object.values(saved).some(v => v)) {
-                    setAddress(prev => ({ ...prev, ...saved }));
-                }
-            } catch (err) {
-                // Not logged in or no address saved — leave form empty
-            } finally {
-                setAddressLoading(false);
-            }
-        };
-        fetchAddress();
-    }, []);
-
-    // ── Save address to profile (single source of truth) ──────────────
-    // FIX #2: persistAddress and handleSaveNow used to duplicate the same
-    // api.put(...) + confirmation logic. Consolidated into one function.
-    // Pass { force: true } to bypass the "save this address" checkbox
-    // (used by the manual "Save Now" button).
-    const persistAddress = async ({ force = false } = {}) => {
-        if (!force && !saveAddress) return;
-        try {
-            await api.put("/auth/address", address);
-            setAddressSaved(true);
-            setTimeout(() => setAddressSaved(false), 3000);
-        } catch (err) {
-            console.error("Failed to save address:", err);
-        }
-    };
-
-    const handleSaveNow = () => persistAddress({ force: true });
-
-    // ── Razorpay ──────────────────────────────────────────────────────
-    const loadRazorpayScript = () =>
-        new Promise(resolve => {
-            if (document.getElementById("razorpay-script")) return resolve(true);
-            const script = document.createElement("script");
-            script.id = "razorpay-script";
-            script.src = "https://checkout.razorpay.com/v1/checkout.js";
-            script.onload = () => resolve(true);
-            script.onerror = () => resolve(false);
-            document.body.appendChild(script);
-        });
-
-    const handleRazorpayPayment = async (orderId, amount) => {
-        const loaded = await loadRazorpayScript();
-        if (!loaded) {
-            setError("Failed to load payment gateway. Please try again.");
-            setLoading(false);
-            return;
-        }
-
-        const options = {
-            key: process.env.REACT_APP_RAZORPAY_KEY_ID,
-            amount: Math.round(amount * 100),
-            currency: "INR",
-            name: "RetroRiwaaz",
-            description: "Heritage Clothing Order",
-            order_id: orderId,
-            handler: async (response) => {
-                try {
-                    await api.post("/orders/verify-payment", {
-                        razorpay_order_id: response.razorpay_order_id,
-                        razorpay_payment_id: response.razorpay_payment_id,
-                        razorpay_signature: response.razorpay_signature,
-                    });
-                    await persistAddress();
-                    clearCart();
-                    removeCoupon();
-                    navigate("/orders");
-                } catch {
-                    setError("Payment verification failed. Contact support.");
-                } finally {
-                    setLoading(false);
-                }
-            },
-            prefill: {
-                name: address.fullName,
-                email: address.email,
-                contact: address.phone,
-            },
-            method: {
-                upi: true,
-                card: true,
-                netbanking: true,
-                wallet: true,
-            },
-            theme: { color: "#C0202A" },
-            modal: { ondismiss: () => setLoading(false) },
-        };
-
-        const rzp = new window.Razorpay(options);
-        rzp.on("payment.failed", function (response) {
-            setError("Payment failed: " + response.error.description);
-            setLoading(false);
-        });
-        try {
-            rzp.open();
-        } catch (err) {
-            setError("Failed to open payment gateway.");
-            setLoading(false);
-        }
-    };
-
-    // ── Submit ─────────────────────────────────────────────────────────
-    const handlePlaceOrder = async () => {
-        setError("");
-
-        if (!address.fullName.trim()) return setError("Full name is required.");
-        if (!address.phone.trim()) return setError("Phone number is required.");
-        if (!/^\d{10}$/.test(address.phone)) return setError("Enter a valid 10-digit phone number.");
-        if (!address.email.trim()) return setError("Email is required.");
-        if (!address.addressLine1.trim()) return setError("Address is required.");
-        if (!address.city.trim()) return setError("City is required.");
-        if (!address.state.trim()) return setError("State is required.");
-        if (!/^\d{6}$/.test(address.pincode)) return setError("Enter a valid 6-digit pincode.");
-        if (!address.country.trim()) return setError("Country is required.");
-        if (cartItems.length === 0) return setError("Your cart is empty.");
-
-        const orderPayload = {
-            items: cartItems.map(item => ({
-                // FIX #1: cart items store the Mongo ObjectId as `_id`
-                // (that's what your Product/Cart documents use), not
-                // `productId` or `id`. The old fallback chain
-                // (item.productId || item.id) evaluated to undefined for
-                // most items, which is exactly what was causing the
-                // POST /api/orders 400 — the backend's required `product`
-                // field failed validation. Added `_id` to the chain.
-                product: item.productId || item._id || item.id,
-                name: item.name,
-                image: item.image || item.images?.[0] || "",
-                price: item.price,
-                quantity: item.quantity,
-                // FIX #3: size/color are optional variants — some
-                // products (accessories, home decor) won't have them.
-                // Left as-is here since that's correct behavior, but
-                // flagging: make sure these are NOT `required: true`
-                // on the backend Order schema, or this will silently
-                // reproduce the same 400 for those product types.
-                size: item.selectedSize || item.size,
-                color: item.color,
-            })),
-            shippingAddress: address,
-            paymentMethod,
-            subtotal,
-            deliveryCharge,
-            discount,
-            couponCode: appliedCoupon?.code || "",
-            total,
-        };
-
-        setLoading(true);
-        try {
-            const res = await api.post("/orders", orderPayload);
-
-            if (paymentMethod === "razorpay") {
-                // FIX #4: if order creation succeeds (200) but the
-                // backend's Razorpay order-creation call silently failed,
-                // razorpayOrderId can come back undefined. Opening the
-                // Razorpay modal with a bad order_id fails confusingly.
-                // Guard against it explicitly.
-                if (!res.data.razorpayOrderId) {
-                    setError("Could not initiate payment. Please try again.");
-                    setLoading(false);
-                    return;
-                }
-                await handleRazorpayPayment(res.data.razorpayOrderId, total);
-            } else {
-                await persistAddress();
-                clearCart();
-                removeCoupon();
-                navigate("/orders");
-            }
-        } catch (err) {
-            setError(err.response?.data?.message || "Failed to place order. Please try again.");
-            setLoading(false);
-        }
-    };
-
-    if (cartItems.length === 0) {
-        return (
-            <div className="min-h-screen pt-24 bg-brand-dark text-brand-muted font-body flex flex-col items-center justify-center gap-4">
-                <p className="text-sm font-body">Your cart is empty.</p>
-                <button onClick={() => navigate("/ShopAll")} className="bg-brand-btn text-white border-none rounded px-6 py-2.5 font-display text-xs cursor-pointer">
-                    Shop Now
-                </button>
-            </div>
-        );
-    }
-
-    return (
-        <div className="min-h-screen pt-24 bg-brand-dark text-brand-gold font-body">
-
-            {/* Header */}
-            <div className="border-b border-brand-border px-6 pt-12 pb-7 bg-brand-dark">
-                <div className="max-w-[1100px] mx-auto">
-                    <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-brand-muted text-xs font-display bg-transparent border-none cursor-pointer mb-4">
-                        <ChevronLeft size={14} /> Back
-                    </button>
-                    <p className="text-[11px] text-brand-btn tracking-[0.3em] uppercase font-display mb-2">
-                        Secure Checkout
-                    </p>
-                    <h1 className="text-[clamp(24px,4vw,36px)] font-extrabold m-0 tracking-[-0.02em] font-display">
-                        Complete Your Order
-                    </h1>
-                </div>
-            </div>
-
-            {/* Body */}
-            <div className="max-w-[1100px] mx-auto px-4 py-8">
-
-                {error && (
-                    <div className="bg-[#2A0A0A] border border-brand-btn rounded px-3.5 py-2.5 mb-6 text-[13px] text-brand-btn font-body">
-                        {error}
-                    </div>
-                )}
-
-                {/* Address saved confirmation */}
-                {addressSaved && (
-                    <div className="bg-[#0A1A0A] border border-[#2ECC71] rounded px-3.5 py-2.5 mb-6 text-[13px] text-[#2ECC71] font-body">
-                        ✓ Address saved to your profile
-                    </div>
-                )}
-
-                <div className="checkout-layout grid grid-cols-1 min-[900px]:grid-cols-[1fr_380px] gap-6 items-start">
-
-                    {/* ── LEFT COLUMN ─────────────────────────────────────── */}
-                    <div className="flex flex-col gap-5">
-
-                        {/* Delivery Address */}
-                        <CheckSection icon={<MapPin size={14} />} title="Delivery Address">
-                            {addressLoading ? (
-                                <p className="text-xs text-brand-muted font-body m-0">
-                                    Loading saved address...
-                                </p>
-                            ) : (
-                                <>
-                                    <div className="checkout-address-grid grid grid-cols-1 min-[480px]:grid-cols-2 gap-3.5">
-                                        <Field label="Full Name" span={2}>
-                                            <input type="text" value={address.fullName} onChange={e => updateAddress("fullName", e.target.value)} placeholder="Arjun Mehta" className={inputClass} />
-                                        </Field>
-                                        <Field label="Phone Number">
-                                            <input type="tel" value={address.phone} onChange={e => updateAddress("phone", e.target.value)} placeholder="10-digit number" maxLength={10} className={inputClass} />
-                                        </Field>
-                                        <Field label="Email">
-                                            <input type="email" value={address.email} onChange={e => updateAddress("email", e.target.value)} placeholder="you@email.com" className={inputClass} />
-                                        </Field>
-                                        <Field label="Address Line 1" span={2}>
-                                            <input type="text" value={address.addressLine1} onChange={e => updateAddress("addressLine1", e.target.value)} placeholder="House / Flat No., Street" className={inputClass} />
-                                        </Field>
-                                        <Field label="Address Line 2 (optional)" span={2}>
-                                            <input type="text" value={address.addressLine2} onChange={e => updateAddress("addressLine2", e.target.value)} placeholder="Landmark, Area" className={inputClass} />
-                                        </Field>
-                                        <Field label="City">
-                                            <input type="text" value={address.city} onChange={e => updateAddress("city", e.target.value)} placeholder="Mumbai" className={inputClass} />
-                                        </Field>
-                                        <Field label="State">
-                                            <input type="text" value={address.state} onChange={e => updateAddress("state", e.target.value)} placeholder="Maharashtra" className={inputClass} />
-                                        </Field>
-                                        <Field label="Pincode">
-                                            <input type="text" value={address.pincode} onChange={e => updateAddress("pincode", e.target.value)} placeholder="400001" maxLength={6} className={inputClass} />
-                                        </Field>
-                                        <Field label="Country">
-                                            <input type="text" value={address.country} onChange={e => updateAddress("country", e.target.value)} placeholder="India" className={inputClass} />
-                                        </Field>
-                                    </div>
-
-                                    {/* Save address controls */}
-                                    <div className="mt-4 pt-4 border-t border-brand-border flex items-center justify-between flex-wrap gap-2.5">
-                                        {/* Checkbox */}
-                                        <label className="flex items-center gap-2 cursor-pointer">
-                                            <div
-                                                onClick={() => setSaveAddress(s => !s)}
-                                                className={`w-4 h-4 rounded-[3px] border-[1.5px] flex items-center justify-center cursor-pointer shrink-0 ${
-                                                    saveAddress ? "border-brand-gold bg-brand-muted/[0.13]" : "border-brand-border bg-transparent"
-                                                }`}
-                                            >
-                                                {saveAddress && <span className="text-[10px] text-brand-gold leading-none">✓</span>}
-                                            </div>
-                                            <span
-                                                onClick={() => setSaveAddress(s => !s)}
-                                                className="text-xs text-brand-muted font-body cursor-pointer"
-                                            >
-                                                Save this address for future orders
-                                            </span>
-                                        </label>
-
-                                        {/* Manual save button */}
-                                        <button
-                                            onClick={handleSaveNow}
-                                            className="inline-flex items-center gap-1.5 bg-transparent border border-brand-border rounded px-3 py-1.5 text-[11px] text-brand-muted font-display cursor-pointer tracking-[0.05em]"
-                                        >
-                                            <Save size={11} /> Save Now
-                                        </button>
-                                    </div>
-                                </>
-                            )}
-                        </CheckSection>
-
-                        {/* Order Notes */}
-                        <CheckSection icon={<FileText size={14} />} title="Order Notes (Optional)">
-                            <textarea value={address.notes} onChange={e => updateAddress("notes", e.target.value)} placeholder="Any special instructions for delivery..." rows={3} className={`${inputClass} resize-y`} />
-                        </CheckSection>
-
-                        {/* Payment Method */}
-                        <CheckSection icon={<CreditCard size={14} />} title="Payment Method">
-                            <div className="flex flex-col gap-2.5">
-                                <label
-                                    onClick={() => setPaymentMethod("razorpay")}
-                                    className={`flex items-center gap-3.5 px-4 py-3.5 rounded-md cursor-pointer border transition-all duration-150 ${
-                                        paymentMethod === "razorpay" ? "border-brand-btn bg-[#1E0A0A]" : "border-brand-border bg-brand-dark"
-                                    }`}
-                                >
-                                    <div className="w-[18px] h-[18px] rounded-full border-2 border-brand-border flex items-center justify-center shrink-0">
-                                        {paymentMethod === "razorpay" && <div className="w-2 h-2 rounded-full bg-brand-btn" />}
-                                    </div>
-                                    <CreditCard size={16} stroke={paymentMethod === "razorpay" ? "#C0202A" : "#6C6D6E"} />
-                                    <div>
-                                        <p className={`m-0 text-[13px] font-bold font-display ${paymentMethod === "razorpay" ? "text-brand-gold" : "text-brand-muted"}`}>Pay Online</p>
-                                        <p className="mt-0.5 mb-0 text-[11px] text-brand-muted font-body">UPI, Cards, Net Banking via Razorpay</p>
-                                    </div>
-                                </label>
-
-                                <label
-                                    onClick={() => setPaymentMethod("cod")}
-                                    className={`flex items-center gap-3.5 px-4 py-3.5 rounded-md cursor-pointer border bg-brand-dark transition-all duration-150 ${
-                                        paymentMethod === "cod" ? "border-brand-gold" : "border-brand-border"
-                                    }`}
-                                >
-                                    <div className={`w-[18px] h-[18px] rounded-full border-2 flex items-center justify-center shrink-0 ${paymentMethod === "cod" ? "border-brand-gold" : "border-brand-border"}`}>
-                                        {paymentMethod === "cod" && <div className="w-2 h-2 rounded-full bg-brand-red" />}
-                                    </div>
-                                    <Truck size={16} stroke={paymentMethod === "cod" ? "#FCFFFC" : "#6C6D6E"} />
-                                    <div>
-                                        <p className={`m-0 text-[13px] font-bold font-display ${paymentMethod === "cod" ? "text-brand-gold" : "text-brand-muted"}`}>Cash on Delivery</p>
-                                        <p className="mt-0.5 mb-0 text-[11px] text-brand-muted font-body">Pay when your order arrives</p>
-                                    </div>
-                                </label>
-                            </div>
-                        </CheckSection>
-
-                    </div>
-
-                    {/* ── RIGHT COLUMN — Order Summary ─────────────────────── */}
-                    <div className="checkout-summary flex flex-col gap-4 static min-[900px]:sticky min-[900px]:top-[110px]">
-                        <div className="bg-brand-dark border border-brand-border rounded-lg overflow-hidden">
-                            <div className="px-5 py-3.5 border-b border-brand-border bg-[#141210]">
-                                <p className="text-[11px] text-brand-gold font-display tracking-[0.15em] uppercase m-0">Order Summary</p>
-                            </div>
-
-                            <div className="px-5 py-4 flex flex-col gap-3 border-b border-brand-border max-h-[280px] overflow-y-auto">
-                                {cartItems.map((item, i) => (
-                                    <div key={i} className="flex gap-3 items-center">
-                                        <div className="w-[52px] h-[52px] rounded overflow-hidden bg-brand-dark border border-brand-border shrink-0">
-                                            {(item.image || item.images?.[0]) && (
-                                                <img src={item.image || item.images[0]} alt={item.name} className="w-full h-full object-cover" />
-                                            )}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="m-0 text-xs font-bold font-display text-brand-gold whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</p>
-                                            <p className="mt-[3px] mb-0 text-[11px] text-brand-muted font-body">
-                                                {(item.selectedSize || item.size) && `Size: ${item.selectedSize || item.size}`}
-                                            </p>
-                                            <p className="mt-0.5 mb-0 text-[11px] text-brand-muted font-body">Qty: {item.quantity}</p>
-                                        </div>
-                                        <p className="m-0 text-[13px] font-bold font-display text-brand-gold shrink-0">
-                                            ₹{(item.price * item.quantity).toLocaleString()}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="px-5 py-4 flex flex-col gap-2.5 border-b border-brand-border">
-                                <PriceLine label="Subtotal" value={`₹${subtotal.toLocaleString()}`} />
-                                <PriceLine label="Delivery" value={deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`} valueColor={deliveryCharge === 0 ? "text-[#2ECC71]" : "text-brand-gold"} />
-                                {discount > 0 && <PriceLine label="Discount" value={`-₹${discount.toLocaleString()}`} valueColor="text-[#2ECC71]" />}
-                                <div className="border-t border-brand-border pt-2.5 flex justify-between items-center">
-                                    <span className="text-[13px] font-bold font-display text-brand-gold">Total</span>
-                                    <span className="text-lg font-extrabold font-display text-brand-gold">₹{total.toLocaleString()}</span>
-                                </div>
-                            </div>
-
-                            <div className="px-5 py-4">
-                                {locked && (
-                                    <p className="text-[11px] text-brand-gold font-body text-center mb-2.5 mt-0">
-                                        We're launching soon — orders aren't open yet.
-                                    </p>
-                                )}
-                                <button
-                                    onClick={handlePlaceOrder}
-                                    disabled={loading || locked}
-                                    className={`w-full py-3.5 rounded border-none text-white text-[13px] font-extrabold font-display tracking-[0.05em] uppercase transition-colors duration-150 ${
-                                        (loading || locked) ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
-                                    }`}
-                                >
-                                    {locked ? "Launching Soon" : loading ? "Processing..." : paymentMethod === "razorpay" ? `Pay ₹${total.toLocaleString()}` : "Place Order"}
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center justify-center gap-2 py-2.5">
-                            <ShieldCheck size={14} stroke="#6C6D6E" />
-                            <p className="m-0 text-[11px] text-brand-muted font-body">Secure & encrypted checkout</p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
+  return (
+    <div className="bg-brand-dark text-brand-description min-h-screen pt-24">
+      {/* Header */}
+      <div className="border-b border-brand-border py-12 px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto">
+          <p className="font-body text-brand-gold text-xs tracking-widest uppercase mb-2">
+            Our Story
+          </p>
+          <h1 className="font-display font-black text-brand-heading text-3xl sm:text-4xl">
+            About Us
+          </h1>
+          <p className="font-body text-brand-description text-sm mt-3">
+            Where denim meets art.
+          </p>
         </div>
-    );
-}
+      </div>
 
-function CheckSection({ icon, title, children }) {
-    return (
-        <div className="bg-brand-dark border border-brand-border rounded-lg overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-brand-border bg-[#141210] flex items-center gap-2">
-                <span className="text-brand-gold">{icon}</span>
-                <p className="text-[11px] text-brand-gold font-display tracking-[0.15em] uppercase m-0">{title}</p>
-            </div>
-            <div className="p-5">{children}</div>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+        <div className="font-body text-brand-description text-sm sm:text-base leading-relaxed space-y-6">
+          <p>
+            RetroRiwaaz began with a simple conversation between two sisters who shared a
+            lifelong love for art.
+          </p>
+
+          <p>
+            We are college students, and we grew up painting, sketching, and learning hand
+            embroidery and traditional stitching techniques. Art had always been a part of who
+            we were. One day, while talking on the phone, we asked ourselves a simple question:
+            what if our art didn't stay on paper? What if people could wear it?
+          </p>
+
+          <p>That idea became RetroRiwaaz.</p>
+
+          <p>
+            As artists and creators, we wanted to move beyond ordinary fashion. While most
+            trends focused on changing silhouettes, we saw an opportunity to turn denim into a
+            canvas for creativity. Every design is imagined and created in-house, blending hand
+            painting, embroidery, bleach art, and handcrafted details to create pieces that are
+            original and meaningful.
+          </p>
+
+          <p>
+            The name RetroRiwaaz reflects our vision. "Retro" represents timeless style,
+            nostalgia, and artistic expression, while "Riwaaz" symbolizes tradition, heritage,
+            and the beauty of Indian craftsmanship. Together, they celebrate the meeting of
+            Western denim and Indian artistry.
+          </p>
+
+          <p>
+            We don't create clothing simply to follow trends — we create wearable art. Our
+            mission is to offer something thoughtful, artistic, and joyful for those who
+            appreciate originality over the ordinary.
+          </p>
+
+          <p className="font-display font-bold text-brand-heading text-lg sm:text-xl pt-2">
+            RetroRiwaaz is a place where denim meets art.
+          </p>
         </div>
-    );
+      </div>
+    </div>
+  );
 }
-
-function Field({ label, children, span }) {
-    return (
-        <div className={span === 2 ? "col-span-full" : undefined}>
-            <label className="text-[11px] text-brand-muted font-display tracking-[0.1em] uppercase block mb-2">{label}</label>
-            {children}
-        </div>
-    );
-}
-
-function PriceLine({ label, value, valueColor = "text-brand-gold" }) {
-    return (
-        <div className="flex justify-between items-center">
-            <span className="text-xs text-brand-muted font-body">{label}</span>
-            <span className={`text-xs font-body ${valueColor}`}>{value}</span>
-        </div>
-    );
-}
-
-const inputClass =
-    "w-full bg-brand-dark border border-brand-border rounded px-3 py-2.5 text-[13px] text-brand-gold outline-none box-border font-body";

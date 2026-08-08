@@ -18,7 +18,7 @@ export default function ProductImage({ type }) {
     <svg
       viewBox="0 0 200 240"
       xmlns="http://www.w3.org/2000/svg"
-      style={{ width: "100%", height: "100%" }}
+      className="w-full h-full"
     >
       <rect width="200" height="240" fill={p.bg} />
 

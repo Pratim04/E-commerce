@@ -6,18 +6,7 @@ export default function LaunchBanner() {
     if (!locked) return null;
 
     return (
-        <div
-            style={{
-                background: "#500006",
-                color: "#FCFFFC",
-                textAlign: "center",
-                padding: "8px 12px",
-                fontSize: 12,
-                fontWeight: 700,
-                fontFamily: "'Alegreya SC', serif",
-                letterSpacing: "0.04em",
-            }}
-        >
+        <div className="bg-brand-red text-brand-gold text-center px-3 py-2 text-xs font-bold font-body tracking-wide">
             🧵 RetroRiwaaz is launching soon — browse now, orders open shortly.
         </div>
     );
