@@ -16,8 +16,7 @@ const LogoutButton = ({ onLogout }) => {
         <div className="flex gap-3">
           <button
             onClick={() => setConfirming(false)}
-            className="flex-1 py-2.5 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted border border-brand-border text-brand-muted font-body"
-          >
+            className="flex-1 py-2.5 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-muted hover:text-brand-dark border border-brand-border text-brand-muted font-body">
             Cancel
           </button>
           <button
@@ -34,7 +33,7 @@ const LogoutButton = ({ onLogout }) => {
   return (
     <button
       onClick={() => setConfirming(true)}
-      className="flex items-center justify-center gap-2 w-full py-3.5 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-btn bg-brand-dark border border-brand-btn text-brand-btn font-body"
+      className="flex items-center justify-center gap-2 w-full py-3.5 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-brand-btn bg-brand-dark border border-brand-btn text-brand-cream font-body"
     >
       <LogOut size={14} /> Log Out
     </button>

@@ -2,7 +2,7 @@
 import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
 import { useCartWishlist } from "../context/CartWishlistContext";
-
+import BrandLogo from "../assets/LOGO/retroriwaazMain.svg"
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, User, ArrowLeft, ShieldCheck } from "lucide-react";
@@ -155,10 +155,12 @@ export default function LoginPage() {
 
         {/* Brand eyebrow */}
         <div className="text-center mb-7">
-          <p className="text-[11px] text-brand-gold font-body tracking-[0.3em] uppercase mb-2">
-            Retroriwaaz
-          </p>
-          <h1 className="text-[28px] font-extrabold m-0 tracking-[-0.02em] text-brand-heading font-display">
+          <img
+            src={BrandLogo}
+            alt="Retroriwaaz logo"
+            className="w-28 sm:w-36 lg:w-40 h-auto mx-auto mb-4"
+          />
+          <h1 className="text-[26px] sm:text-[30px] font-extrabold m-0 tracking-[-0.02em] text-brand-heading font-display leading-tight">
             {mode === "login" && "Welcome Back"}
             {mode === "signup" && "Create Account"}
             {mode === "forgot" && "Reset Password"}
@@ -252,9 +254,8 @@ export default function LoginPage() {
                         }}
                         placeholder="123456"
                         autoFocus
-                        className={`w-full bg-brand-dark rounded text-brand-gold outline-none text-lg tracking-[0.3em] text-center pl-[38px] pr-3 py-2.5 font-body border ${
-                          errors.otp ? "border-brand-btn" : "border-brand-border"
-                        }`}
+                        className={`w-full bg-brand-dark rounded text-brand-gold outline-none text-lg tracking-[0.3em] text-center pl-[38px] pr-3 py-2.5 font-body border ${errors.otp ? "border-brand-btn" : "border-brand-border"
+                          }`}
                       />
                     </div>
                     {errors.otp && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.otp}</p>}
@@ -263,9 +264,8 @@ export default function LoginPage() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={resending}
-                    className={`text-[11px] text-brand-gold bg-transparent border-none p-0 text-left font-body ${
-                      resending ? "cursor-not-allowed" : "cursor-pointer"
-                    }`}
+                    className={`text-[11px] text-brand-gold bg-transparent border-none p-0 text-left font-body ${resending ? "cursor-not-allowed" : "cursor-pointer"
+                      }`}
                   >
                     {resending ? "Resending..." : "Didn't get a code? Resend"}
                   </button>
@@ -284,9 +284,8 @@ export default function LoginPage() {
                           value={form.name}
                           onChange={e => updateField("name", e.target.value)}
                           placeholder="Aarav Sharma"
-                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none pl-[38px] pr-3 py-2.5 font-body border ${
-                            errors.name ? "border-brand-btn" : "border-brand-border"
-                          }`}
+                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none pl-[38px] pr-3 py-2.5 font-body border ${errors.name ? "border-brand-btn" : "border-brand-border"
+                            }`}
                         />
                       </div>
                       {errors.name && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.name}</p>}
@@ -303,9 +302,8 @@ export default function LoginPage() {
                         value={form.email}
                         onChange={e => updateField("email", e.target.value)}
                         placeholder="you@example.com"
-                        className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none pl-[38px] pr-3 py-2.5 font-body border ${
-                          errors.email ? "border-brand-btn" : "border-brand-border"
-                        }`}
+                        className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none pl-[38px] pr-3 py-2.5 font-body border ${errors.email ? "border-brand-btn" : "border-brand-border"
+                          }`}
                       />
                     </div>
                     {errors.email && <p className="text-[11px] text-brand-btn mt-[5px] font-body">{errors.email}</p>}
@@ -329,9 +327,8 @@ export default function LoginPage() {
                           value={form.password}
                           onChange={e => updateField("password", e.target.value)}
                           placeholder="••••••••"
-                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 font-body border ${
-                            errors.password ? "border-brand-btn" : "border-brand-border"
-                          }`}
+                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 font-body border ${errors.password ? "border-brand-btn" : "border-brand-border"
+                            }`}
                         />
                         <button type="button" onClick={() => setShowPassword(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none text-brand-description cursor-pointer flex">
                           {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -352,9 +349,8 @@ export default function LoginPage() {
                           value={form.confirmPassword}
                           onChange={e => updateField("confirmPassword", e.target.value)}
                           placeholder="••••••••"
-                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 font-body border ${
-                            errors.confirmPassword ? "border-brand-btn" : "border-brand-border"
-                          }`}
+                          className={`w-full bg-brand-dark rounded text-[13px] text-brand-gold outline-none px-[38px] py-2.5 font-body border ${errors.confirmPassword ? "border-brand-btn" : "border-brand-border"
+                            }`}
                         />
                         <button type="button" onClick={() => setShowConfirm(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none text-brand-description cursor-pointer flex">
                           {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -370,9 +366,8 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full text-brand-gold border-none rounded px-4 py-3 text-[13px] font-bold tracking-[0.03em] mt-[22px] font-body ${
-                  loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
-                }`}
+                className={`w-full text-brand-gold border-none rounded px-4 py-3 text-[13px] font-bold tracking-[0.03em] mt-[22px] font-body ${loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
+                  }`}
               >
                 {loading ? "Please wait..." : mode === "login" ? "Log In" : mode === "signup" ? "Create Account" : mode === "otp" ? "Verify" : "Send Reset Link"}
               </button>

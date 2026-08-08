@@ -106,6 +106,11 @@ function NotFoundRedirect() {
 }
 
 function AppInner() {
+  const location = useLocation();
+
+  const hideNavbar = location.pathname === "/login";
+  const hideMarquee = location.pathname === "/login";
+
   const {
     totalCartItems,
     totalWishlistItems,
@@ -146,136 +151,142 @@ function AppInner() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-dark text-brand-cream">
-      {/* <LaunchBanner /> */}
-      {/* const { user, isLoggedIn } = useAuth(); */}
+    <>
+      <div className="min-h-screen bg-brand-dark text-brand-cream">
+        {/* <LaunchBanner /> */}
+        {/* const { user, isLoggedIn } = useAuth(); */}
 
-      {/* Promotional ticker */}
-      <div className="fixed top-0 left-0 right-0 z-50">
-        <MarqueeTicker />
-        <Navbar
-          cartCount={totalCartItems}
-          wishlistCount={totalWishlistItems}
-          cart={cart}
-        />
-      </div>
-      <WelcomePopup />
+        {/* Promotional ticker */}
+        <div className="fixed top-0 left-0 right-0 z-50">
+          {!hideNavbar && !hideMarquee && <MarqueeTicker /> }
+          { !hideMarquee && !hideNavbar &&
+            <Navbar
+            cartCount={totalCartItems}
+            wishlistCount={totalWishlistItems}
+            cart={cart}
+          />}
+        </div>
+        <WelcomePopup />
 
-      {/* {isLoggedIn && user && !user.isVerified && (
+        {/* {isLoggedIn && user && !user.isVerified && (
         <div className="bg-brand-gold/90 text-brand-dark text-sm text-center py-2 px-4">
           Please verify your email — check your inbox for the verification link.
         </div>
       )} */}
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/ShopAll" element={<AllProducts />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/Customized" element={<Customized />} />
-        <Route path="/nonCustomized" element={<NonCustomized />} />
-        <Route path="/wishlist" element={<Wishlist />} />
-        <Route
-          path="/orders"
-          element={
-            <ProtectedRoute>
-              <MyOrders />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <Account />
-            </ProtectedRoute>
-          }
-        />
-        {/* <Route path="/help" element={<Help />} /> */}
-        <Route path="/product/:id" element={<ProductDetailsPage />} />
-        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-        <Route
-          path="/admin"
-          element={
-            <AdminRoute>
-              <AdminHome />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/admin/products"
-          element={
-            <AdminRoute>
-              <AdminProducts />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/admin/products/new"
-          element={
-            <AdminRoute>
-              <AdminProductForm />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/admin/products/:id/edit"
-          element={
-            <AdminRoute>
-              <AdminProductForm />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/admin/orders"
-          element={
-            <AdminRoute>
-              <AdminOrders />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/admin/returns"
-          element={
-            <AdminRoute>
-              <AdminReturns />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/admin/coupons"
-          element={
-            <AdminRoute>
-              <AdminCoupons />
-            </AdminRoute>
-          }
-        />
-        <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
-        <Route
-          path="/admin/subscribers"
-          element={
-            <AdminRoute>
-              <AdminSubscribers />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="/checkout"
-          element={
-            <ProtectedRoute>
-              <CheckoutPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/policies" element={<PoliciesPage />} />
-        <Route path="/about" element={<AboutPage />} />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/ShopAll" element={<AllProducts />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/Customized" element={<Customized />} />
+          <Route path="/nonCustomized" element={<NonCustomized />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <MyOrders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <Account />
+              </ProtectedRoute>
+            }
+          />
+          {/* <Route path="/help" element={<Help />} /> */}
+          <Route path="/product/:id" element={<ProductDetailsPage />} />
+          <Route
+            path="/reset-password/:token"
+            element={<ResetPasswordPage />}
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminHome />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/products"
+            element={
+              <AdminRoute>
+                <AdminProducts />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/products/new"
+            element={
+              <AdminRoute>
+                <AdminProductForm />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/products/:id/edit"
+            element={
+              <AdminRoute>
+                <AdminProductForm />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/orders"
+            element={
+              <AdminRoute>
+                <AdminOrders />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/returns"
+            element={
+              <AdminRoute>
+                <AdminReturns />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/coupons"
+            element={
+              <AdminRoute>
+                <AdminCoupons />
+              </AdminRoute>
+            }
+          />
+          <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
+          <Route
+            path="/admin/subscribers"
+            element={
+              <AdminRoute>
+                <AdminSubscribers />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/policies" element={<PoliciesPage />} />
+          <Route path="/about" element={<AboutPage />} />
 
-        {/* Catch-all — any URL that doesn't match a real route walks up its
+          {/* Catch-all — any URL that doesn't match a real route walks up its
             segments to find the nearest valid route. Must stay last:
             React Router matches top-to-bottom. */}
-        <Route path="*" element={<NotFoundRedirect />} />
-      </Routes>
-      <Footer />
-    </div>
+          <Route path="*" element={<NotFoundRedirect />} />
+        </Routes>
+        <Footer />
+      </div>
+    </>
   );
 }
 
