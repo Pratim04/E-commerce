@@ -10,9 +10,6 @@ export default function AboutPage() {
       {/* Header */}
       <div className="border-b border-brand-border py-12 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
-          <p className="font-mono text-brand-gold text-xs tracking-widest uppercase mb-2">
-            Our Story
-          </p>
           <h1 className="font-display font-black text-brand-cream text-3xl sm:text-4xl">
             About Us
           </h1>

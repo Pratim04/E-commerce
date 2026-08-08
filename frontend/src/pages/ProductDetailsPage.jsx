@@ -1,8 +1,10 @@
 // pages/ProductDetailsPage.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { Heart, ShoppingBag, Star, ChevronLeft } from "lucide-react";
 import api from "../services/api";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
 
 import SizeSelector from "../components/ProductDetails/SizeSelector";
 import ShareButton from "../components/ProductDetails/ShareButton";
@@ -28,6 +30,7 @@ export default function ProductDetailsPage() {
   const [sizeError, setSizeError] = useState("");
   const [cartFlash, setCartFlash] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const swiperRef = useRef(null);
   const [recommendedProducts, setRecommendedProducts] = useState([]);
 
   useEffect(() => {
@@ -123,19 +126,29 @@ export default function ProductDetailsPage() {
 
         {/* Images */}
         <div>
-          {/* Main image */}
+          {/* Main image — swipeable */}
           <div className="relative aspect-[5/6] bg-brand-dark rounded-lg overflow-hidden border border-brand-border mb-2">
-            {product.images?.[activeImage] ? (
-              <img src={product.images[activeImage]} alt={product.name} className="w-full h-full object-cover" />
+            {product.images?.length > 0 ? (
+              <Swiper
+                onSwiper={(sw) => (swiperRef.current = sw)}
+                onSlideChange={(sw) => setActiveImage(sw.activeIndex)}
+                className="w-full h-full"
+              >
+                {product.images.map((img, i) => (
+                  <SwiperSlide key={i}>
+                    <img src={img} alt={product.name} className="w-full h-full object-cover" />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
             ) : (
               <div className="w-full h-full flex items-center justify-center text-brand-muted">No image</div>
             )}
             {product.badge && (
-              <span className="absolute top-3 left-3 text-[10px] font-bold tracking-[0.08em] px-2 py-1 rounded-[3px] bg-brand-dark border border-brand-border text-brand-gold font-body">
+              <span className="absolute top-3 left-3 text-[10px] font-bold tracking-[0.08em] px-2 py-1 rounded-[3px] bg-brand-dark border border-brand-border text-brand-gold font-body z-10">
                 {product.badge.toUpperCase()}
               </span>
             )}
-            <div className="absolute top-3 right-3 bg-brand-btn text-white text-[11px] font-bold px-2 py-1 rounded-[3px] font-body">
+            <div className="absolute top-3 right-3 bg-brand-btn text-white text-[11px] font-bold px-2 py-1 rounded-[3px] font-body z-10">
               -{discount}%
             </div>
           </div>
@@ -146,7 +159,7 @@ export default function ProductDetailsPage() {
               {product.images.map((img, i) => (
                 <div
                   key={i}
-                  onClick={() => setActiveImage(i)}
+                  onClick={() => swiperRef.current?.slideTo(i)}
                   className={`w-[60px] h-[60px] rounded overflow-hidden border-2 cursor-pointer flex-shrink-0 ${
                     activeImage === i ? "border-brand-gold" : "border-brand-border"
                   }`}

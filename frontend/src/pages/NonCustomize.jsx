@@ -55,7 +55,8 @@ export default function ReadyToWear() {
             Chic & Casuals
           </h1>
           <p className="text-sm text-brand-description font-body m-0 max-w-[480px] leading-relaxed">
-            Classic denim, redefined. Explore vintage wash styles with a worn-in look that never goes out of fashion.
+            Classic denim, redefined.
+            Explore vintage wash styles with a worn-in look that never goes out of fashion.
             Easy to wear, easy to style, and made for everyday looks.
           </p>
         </div>
