@@ -26,7 +26,6 @@ const handleMarquee = (locked) => {
 
 export default function MarqueeTicker() {
   
-  
   const { locked } = useLaunchLock();
   const items = handleMarquee(locked);
   
@@ -35,12 +34,12 @@ export default function MarqueeTicker() {
   
   return (
     <div
-      className="relative overflow-hidden border-t border-b border-brand-border bg-brand-red" aria-label="Promotional announcements">
+      className="relative overflow-hidden border-t border-b border-brand-border bg-brand-marqueebg" aria-label="Promotional announcements">
       <div className="flex animate-marquee whitespace-nowrap py-2.5">
         {ticker.map((text, i) => (
           <span
             key={i}
-            className="inline-block mx-6 text-brand-cream font-banner text-xs sm:text-sm font-bold tracking-widest uppercase select-none"
+            className="inline-block mx-6 text-brand-marqueeText font-banner text-xs sm:text-sm font-bold tracking-widest uppercase select-none"
           >
             {text}
           </span>
