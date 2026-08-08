@@ -8,41 +8,41 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Plus, X, Upload, Loader } from "lucide-react";
 import api from "../../services/api";
 
-const SIZES      = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
-const BADGES     = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
-const TYPES      = ["Customized", "Non-Customized"];
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
+const TYPES = ["Customized", "Non-Customized"];
 const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Sweatshirts", "Jackets", "Trousers", "Co-ords", "Accessories"];
 
 const EMPTY_FORM = {
-  name:          "",
-  category:      "",
-  type:          "Non-Customized",
-  description:   "",
-  price:         "",
+  name: "",
+  category: "",
+  type: "Non-Customized",
+  descriptionSections: [{ heading: "", body: "" }],
+  price: "",
   originalPrice: "",
-  sizes:         [],
-  colors:        [],
-  images:        [],
-  badge:         "",
-  stock:         "",
-  inStock:       true,
-  exchangeable:  false,
+  sizes: [],
+  colors: [],
+  images: [],
+  badge: "",
+  stock: "",
+  inStock: true,
+  exchangeable: false,
 };
 
 const inputClass = "w-full bg-brand-dark border border-brand-border rounded px-3 py-2.5 text-[13px] text-brand-gold outline-none box-border font-body";
 
 export default function AdminProductForm() {
-  const navigate          = useNavigate();
-  const { id }            = useParams();
-  const isEdit            = Boolean(id);
-  const fileInputRef      = useRef(null);
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const isEdit = Boolean(id);
+  const fileInputRef = useRef(null);
 
-  const [form, setForm]           = useState(EMPTY_FORM);
-  const [loading, setLoading]     = useState(false);
-  const [fetching, setFetching]   = useState(isEdit);
-  const [error, setError]         = useState("");
-  const [success, setSuccess]     = useState("");
-  const [newColor, setNewColor]   = useState("#C0202A");
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(isEdit);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [newColor, setNewColor] = useState("#C0202A");
   const [uploading, setUploading] = useState(false);
 
   // If edit mode — fetch existing product
@@ -51,21 +51,33 @@ export default function AdminProductForm() {
     const fetchProduct = async () => {
       try {
         const res = await api.get(`/admin/products/${id}`);
-        const p   = res.data.product;
+        const p = res.data.product;
+
+        // Prefer the new dynamic sections. If this is an older product that
+        // only has the legacy single "description" string, seed one section
+        // with that text so nothing is lost. Otherwise start with one blank
+        // section for the admin to fill in.
+        const descriptionSections =
+          p.descriptionSections?.length > 0
+            ? p.descriptionSections.map(s => ({ heading: s.heading || "", body: s.body || "" }))
+            : p.description
+              ? [{ heading: "", body: p.description }]
+              : [{ heading: "", body: "" }];
+
         setForm({
-          name:          p.name          || "",
-          category:      p.category      || "",
-          type:          p.type          || "Non-Customized",
-          description:   p.description   || "",
-          price:         p.price         || "",
+          name: p.name || "",
+          category: p.category || "",
+          type: p.type || "Non-Customized",
+          descriptionSections,
+          price: p.price || "",
           originalPrice: p.originalPrice || "",
-          sizes:         p.sizes         || [],
-          colors:        p.colors        || [],
-          images:        p.images        || [],
-          badge:         p.badge         || "",
-          stock:         p.stock         ?? "",
-          inStock:       p.inStock       ?? true,
-          exchangeable:  p.exchangeable  ?? false,
+          sizes: p.sizes || [],
+          colors: p.colors || [],
+          images: p.images || [],
+          badge: p.badge || "",
+          stock: p.stock ?? "",
+          inStock: p.inStock ?? true,
+          exchangeable: p.exchangeable ?? false,
         });
       } catch {
         setError("Failed to load product.");
@@ -77,6 +89,30 @@ export default function AdminProductForm() {
   }, [id, isEdit]);
 
   const update = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+
+  // ── Description Sections ─────────────────────────────────────────────
+  // Each section is { heading, body }. Heading is optional — admin can
+  // leave it blank. Order in this array = display order on the product page.
+  const addDescriptionSection = () => {
+    setForm(prev => ({
+      ...prev,
+      descriptionSections: [...prev.descriptionSections, { heading: "", body: "" }],
+    }));
+  };
+  const removeDescriptionSection = (index) => {
+    setForm(prev => ({
+      ...prev,
+      descriptionSections: prev.descriptionSections.filter((_, i) => i !== index),
+    }));
+  };
+  const updateDescriptionSection = (index, key, value) => {
+    setForm(prev => ({
+      ...prev,
+      descriptionSections: prev.descriptionSections.map((sec, i) =>
+        i === index ? { ...sec, [key]: value } : sec
+      ),
+    }));
+  };
 
   // ── Sizes ──────────────────────────────────────────────────────────
   const toggleSize = (size) => {
@@ -138,19 +174,24 @@ export default function AdminProductForm() {
     setError("");
     setSuccess("");
 
-    if (!form.name.trim())       return setError("Product name is required.");
-    if (!form.category)          return setError("Category is required.");
-    if (!form.price)             return setError("Selling price is required.");
-    if (!form.originalPrice)     return setError("MRP is required.");
+    if (!form.name.trim()) return setError("Product name is required.");
+    if (!form.category) return setError("Category is required.");
+    if (!form.price) return setError("Selling price is required.");
+    if (!form.originalPrice) return setError("MRP is required.");
     if (Number(form.price) > Number(form.originalPrice)) return setError("Selling price cannot be more than MRP.");
     if (form.sizes.length === 0) return setError("Select at least one size.");
     if (form.images.length === 0) return setError("Upload at least one product image.");
 
     const payload = {
       ...form,
-      price:         Number(form.price),
+      price: Number(form.price),
       originalPrice: Number(form.originalPrice),
-      stock:         Number(form.stock) || 0,
+      stock: Number(form.stock) || 0,
+      // Drop fully-empty sections (no heading, no body) rather than saving
+      // blank boxes the admin never filled in.
+      descriptionSections: form.descriptionSections.filter(
+        s => s.heading.trim() || s.body.trim()
+      ),
     };
 
     setLoading(true);
@@ -241,9 +282,63 @@ export default function AdminProductForm() {
                 </Field>
               </div>
 
-              <Field label="Description">
-                <textarea value={form.description} onChange={e => update("description", e.target.value)} placeholder="Describe the product..." rows={3} className={`${inputClass} resize-y`} />
-              </Field>
+            </Section>
+
+            {/* ── DESCRIPTIONS ───────────────────────────────────── */}
+            <Section title="Descriptions">
+              <p className="text-[11px] text-brand-muted font-body -mt-1">
+                Add as many sections as you need — e.g. Description, Fit, Material, Care Guide, Return &amp; Exchange Policy. Heading is optional.
+              </p>
+
+              <div className="flex flex-col gap-4">
+                {form.descriptionSections.map((section, i) => (
+                  <div
+                    key={i}
+                    className="relative bg-brand-dark border border-brand-border rounded-md p-4 pt-3.5"
+                  >
+                    {form.descriptionSections.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeDescriptionSection(i)}
+                        title="Remove this section"
+                        className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-transparent border border-brand-border hover:border-brand-btn hover:text-brand-btn text-brand-muted cursor-pointer flex items-center justify-center"
+                      >
+                        <X size={12} stroke="currentColor" />
+                      </button>
+                    )}
+
+                    <label className="text-[10px] text-brand-muted font-body tracking-[0.1em] uppercase block mb-1.5">
+                      Heading (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={section.heading}
+                      onChange={e => updateDescriptionSection(i, "heading", e.target.value)}
+                      placeholder="e.g. Fit, Material, Care Guide, Exchange Policy..."
+                      className={`${inputClass} mb-3 pr-8`}
+                    />
+
+                    <label className="text-[10px] text-brand-muted font-body tracking-[0.1em] uppercase block mb-1.5">
+                      Description
+                    </label>
+                    <textarea
+                      value={section.body}
+                      onChange={e => updateDescriptionSection(i, "body", e.target.value)}
+                      placeholder="Write this section's description here..."
+                      rows={6}
+                      className={`${inputClass} resize-y min-h-[130px]`}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addDescriptionSection}
+                className="flex items-center justify-center gap-1.5 w-full py-3 border-2 border-dashed border-brand-border rounded-md bg-transparent text-[13px] text-brand-muted hover:border-brand-gold hover:text-brand-gold cursor-pointer font-body"
+              >
+                <Plus size={15} /> Add Description Section
+              </button>
             </Section>
 
             {/* ── PRICING ────────────────────────────────────────── */}
@@ -276,13 +371,12 @@ export default function AdminProductForm() {
                         key={String(val)}
                         type="button"
                         onClick={() => update("inStock", val)}
-                        className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${
-                          form.inStock === val
+                        className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${form.inStock === val
                             ? val
                               ? "bg-brand-successBg border-brand-success text-brand-success"
                               : "bg-brand-errorBg border-brand-btn text-brand-btn"
                             : "bg-transparent border-brand-border text-brand-muted"
-                        }`}
+                          }`}
                       >
                         {val ? "In Stock" : "Out of Stock"}
                       </button>
@@ -301,13 +395,12 @@ export default function AdminProductForm() {
                       key={String(val)}
                       type="button"
                       onClick={() => update("exchangeable", val)}
-                      className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${
-                        form.exchangeable === val
+                      className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${form.exchangeable === val
                           ? val
                             ? "bg-brand-successBg border-brand-success text-brand-success"
                             : "bg-brand-errorBg border-brand-btn text-brand-btn"
                           : "bg-transparent border-brand-border text-brand-muted"
-                      }`}
+                        }`}
                     >
                       {val ? "Exchangeable" : "Not Exchangeable"}
                     </button>
@@ -327,11 +420,10 @@ export default function AdminProductForm() {
                     key={size}
                     type="button"
                     onClick={() => toggleSize(size)}
-                    className={`w-12 h-12 rounded border text-[13px] font-bold cursor-pointer font-body ${
-                      form.sizes.includes(size)
+                    className={`w-12 h-12 rounded border text-[13px] font-bold cursor-pointer font-body ${form.sizes.includes(size)
                         ? "bg-brand-btn border-brand-btn text-white"
                         : "bg-transparent border-brand-border text-brand-muted"
-                    }`}
+                      }`}
                   >
                     {size}
                   </button>
@@ -413,9 +505,8 @@ export default function AdminProductForm() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className={`flex items-center justify-center gap-2 w-full py-5 border-2 border-dashed rounded-md bg-transparent text-[13px] font-body transition-colors ${
-                  uploading ? "cursor-not-allowed text-brand-muted border-brand-border" : "cursor-pointer text-brand-muted border-brand-border hover:border-brand-gold"
-                }`}
+                className={`flex items-center justify-center gap-2 w-full py-5 border-2 border-dashed rounded-md bg-transparent text-[13px] font-body transition-colors ${uploading ? "cursor-not-allowed text-brand-muted border-brand-border" : "cursor-pointer text-brand-muted border-brand-border hover:border-brand-gold"
+                  }`}
               >
                 {uploading
                   ? <><Loader size={16} className="animate-spin" /> Uploading...</>
@@ -435,11 +526,10 @@ export default function AdminProductForm() {
                     key={b}
                     type="button"
                     onClick={() => update("badge", b)}
-                    className={`px-4 py-[7px] rounded border text-xs font-bold cursor-pointer font-body ${
-                      form.badge === b
+                    className={`px-4 py-[7px] rounded border text-xs font-bold cursor-pointer font-body ${form.badge === b
                         ? "bg-brand-border/[13%] border-brand-gold text-brand-gold"
                         : "bg-transparent border-brand-border text-brand-muted"
-                    }`}
+                      }`}
                   >
                     {b === "" ? "None" : b}
                   </button>
@@ -461,9 +551,8 @@ export default function AdminProductForm() {
             <button
               type="submit"
               disabled={loading || uploading}
-              className={`px-8 py-3 rounded border-none text-white text-[13px] font-bold font-body ${
-                loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
-              }`}
+              className={`px-8 py-3 rounded border-none text-white text-[13px] font-bold font-body ${loading ? "bg-brand-muted cursor-not-allowed" : "bg-brand-btn cursor-pointer"
+                }`}
             >
               {loading ? "Saving..." : isEdit ? "Save Changes" : "Add Product"}
             </button>

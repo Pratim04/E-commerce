@@ -204,9 +204,26 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Description */}
-          <p className="text-sm text-brand-muted leading-relaxed mb-5 font-body">
-            {product.description || "A premium piece crafted with attention to detail, made for everyday comfort and standout style."}
-          </p>
+          {product.descriptionSections?.length > 0 ? (
+            <div className="flex flex-col gap-4 mb-5">
+              {product.descriptionSections.map((section, i) => (
+                <div key={i}>
+                  {section.heading && (
+                    <h3 className="text-[13px] font-bold text-brand-gold tracking-[0.08em] uppercase font-body mb-1.5">
+                      {section.heading}
+                    </h3>
+                  )}
+                  <p className="text-sm text-brand-muted leading-relaxed font-body whitespace-pre-line">
+                    {section.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-brand-muted leading-relaxed mb-5 font-body">
+              {product.description || "A premium piece crafted with attention to detail, made for everyday comfort and standout style."}
+            </p>
+          )}
 
           {/* Colors */}
           {product.colors?.length > 0 && (

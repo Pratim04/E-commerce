@@ -16,9 +16,25 @@ const productSchema = new mongoose.Schema(
             enum: ["Customized", "Non-Customized"],
             default: "Non-Customized",
         },
+        // Legacy single-block description — kept so older products created
+        // before descriptionSections existed still have their text. New
+        // products should use descriptionSections instead.
         description: {
             type: String,
             default: "",
+        },
+        // Dynamic, admin-defined description blocks — e.g. "Fit", "Material",
+        // "Care Guide", "Exchange Policy". Heading is optional (purely
+        // presentational); body holds the actual text. Rendered in this same
+        // order on the product details page.
+        descriptionSections: {
+            type: [
+                {
+                    heading: { type: String, default: "", trim: true },
+                    body:    { type: String, default: "" },
+                },
+            ],
+            default: [],
         },
         price: {
             type: Number,
