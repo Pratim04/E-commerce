@@ -15,7 +15,7 @@ const slides = [
     cta: "Retroriwaaz Originals",
     href: "/customized",
     // independent knobs per screen size
-    mobilePosition: "top-center",
+    mobilePosition: "top-left",
     desktopPosition: "bottom-left",
   },
   {
@@ -26,7 +26,7 @@ const slides = [
     sub: "Made for uncommon personalities",
     cta: "Chic & Casuals",
     href: "/nonCustomized",
-    mobilePosition: "middle-center",
+    mobilePosition: "middle-left",
     desktopPosition: "bottom-left",
   },
   {
@@ -37,7 +37,7 @@ const slides = [
     sub: "Your vibe. Your denim.",
     cta: "Shop All",
     href: "/ShopAll",
-    mobilePosition: "bottom-center",
+    mobilePosition: "bottom-left",
     desktopPosition: "bottom-left",
   },
 ];
@@ -146,10 +146,10 @@ export default function Hero() {
             </picture>
           </div>
 
-          <div
+          {/* <div
             className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20"
             style={{ opacity: overlayOpacity, willChange: "opacity" }}
-          ></div>
+          ></div> */}
         </div>
 
         {/* Position driven per-slide, independently for mobile vs desktop */}
