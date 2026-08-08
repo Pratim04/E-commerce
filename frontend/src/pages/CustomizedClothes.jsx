@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ProductCard from "../components/CustomProductCard/ProductCard";
+import ProductGridSkeleton from "../components/CustomProductCard/ProductGridSkeleton";
 import ProductFilters from "../components/Filter/ProductFilters";
 import api from "../services/api";
 
@@ -74,9 +75,7 @@ export default function CustomizedClothes() {
         )}
 
         {loading ? (
-          <div className="text-center py-20 text-brand-description font-body">
-            Loading products...
-          </div>
+          <ProductGridSkeleton count={8} />
         ) : (
           <>
             <ProductFilters

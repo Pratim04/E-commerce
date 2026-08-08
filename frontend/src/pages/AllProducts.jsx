@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/CustomProductCard/ProductCard";
+import ProductGridSkeleton from "../components/CustomProductCard/ProductGridSkeleton";
 import ProductFilters from "../components/Filter/ProductFilters";
 import { useSearch } from "../hooks/useSearch";
 import api from "../services/api";
@@ -98,9 +99,7 @@ export default function AllProducts() {
         )}
 
         {loading ? (
-          <div className="text-center py-20 text-brand-muted font-display">
-            Loading products...
-          </div>
+          <ProductGridSkeleton count={8} />
         ) : (
           <>
             <ProductFilters
