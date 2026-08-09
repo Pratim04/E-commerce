@@ -176,12 +176,13 @@ export function CartWishlistProvider({ children }) {
     setAppliedCoupon(null);
   };
 
-  const applyCoupon = async () => {
-    const code = couponCode.trim().toUpperCase();
+  const applyCoupon = async (codeOverride) => {
+    const code = (codeOverride || couponCode).trim().toUpperCase();
     if (!code) return { success: false, message: "Enter a coupon code." };
     try {
       const res = await api.post("/coupons/validate", { code, subtotal });
       setCouponApplied(true);
+      setCouponCode(code);
       setAppliedCoupon({
         code: res.data.code,
         discount: res.data.discount,

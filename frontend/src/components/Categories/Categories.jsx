@@ -1,6 +1,8 @@
 import React from "react";
 import { ArrowUpRight, Sparkles, Package } from "lucide-react";
 import { Link } from "react-router-dom";
+import RetroriwaazSpecials from "../../assets/CategoryPic/RetroriwaazOrg.PNG"
+import ChicCasuals from "../../assets/CategoryPic/ChicCasuals.PNG"
 
 const categories = [
   {
@@ -11,8 +13,9 @@ const categories = [
     // description:
     //   "Design your own fit. Pick fabric, print, silhouette — we craft it exactly the way you imagined.",
     href: "/customized",
-    image:
-      "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80",
+    // image:
+    //   "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=800&q=80",
+    image: RetroriwaazSpecials,
     accent: "#500006",
     // ctaLabel: "Start Customizing",
   },
@@ -24,8 +27,9 @@ const categories = [
     // description:
     //   "Exclusive drops. Limited quantities. Street-rooted styles you won't find anywhere else.",
     href: "/nonCustomized",
-    image:
-      "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&q=80",
+    // image:
+    //   "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&q=80",
+    image: ChicCasuals,
     accent: "#FCFFFC",
     // ctaLabel: "Browse Collection",
   },

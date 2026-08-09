@@ -161,6 +161,10 @@ export default function Hero() {
           >
             <h1
               className="font-display font-black text-brand-heading leading-none mb-0 text-[2.25rem] sm:text-[clamp(2.5rem,8vw,7rem)]"
+              style={{
+                textShadow:
+                  "1px 1px 0 rgba(0,0,0,0.35), 2px 2px 0 rgba(0,0,0,0.35), 3px 3px 0 rgba(0,0,0,0.3), 4px 4px 6px rgba(0,0,0,0.5)",
+              }}
             >
               {slide.tagline.split(" ").map((word, i) => (
                 <span key={i} className={i % 2 === 1 ? "text-brand-red" : ""}>
@@ -168,7 +172,13 @@ export default function Hero() {
                 </span>
               ))}
             </h1>
-            <p className="font-body text-brand-description text-[15px] sm:text-[20px] max-w-lg mb-0 whitespace-pre-line">
+            <p
+              className="font-body text-brand-description text-[15px] sm:text-[20px] max-w-lg mb-0 whitespace-pre-line"
+              style={{
+                textShadow:
+                  "1px 1px 0 rgba(0,0,0,0.3), 2px 2px 4px rgba(0,0,0,0.45)",
+              }}
+            >
               {slide.sub}
             </p>
           </div>

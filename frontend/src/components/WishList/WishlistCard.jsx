@@ -76,10 +76,12 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
         </div>
 
         {/* Rating */}
-        <div className="flex items-center gap-[5px]">
-          <StarRating rating={product.rating} />
-          <span className="text-[10px] text-brand-description font-body">({product.reviews})</span>
-        </div>
+        {product.showRating !== false && (
+          <div className="flex items-center gap-[5px]">
+            <StarRating rating={product.rating} />
+            <span className="text-[10px] text-brand-description font-body">({product.reviews})</span>
+          </div>
+        )}
 
         {/* Price */}
         <div className="flex items-baseline gap-1.5 flex-wrap">

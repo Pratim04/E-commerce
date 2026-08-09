@@ -111,10 +111,12 @@ export default function ProductCard({ product }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-[5px]">
-          <StarRating rating={product.rating} />
-          <span className="text-[10px] text-brand-muted">({product.reviews})</span>
-        </div>
+        {product.showRating !== false && (
+          <div className="flex items-center gap-[5px]">
+            <StarRating rating={product.rating} />
+            <span className="text-[10px] text-brand-muted">({product.reviews})</span>
+          </div>
+        )}
 
         <div className="flex gap-[3px] flex-wrap">
           {product.sizes.map(s => (

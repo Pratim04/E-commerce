@@ -1,10 +1,11 @@
 // pages/CheckoutPage.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save } from "lucide-react";
+import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, Tag, X, CheckCircle } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import api from "../services/api";
+import AvailableOffers from "../components/Coupons/AvailableOffers";
 
 const EMPTY_ADDRESS = {
     fullName: "", phone: "", email: "",
@@ -14,7 +15,7 @@ const EMPTY_ADDRESS = {
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
-    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart, appliedCoupon, removeCoupon } = useCartWishlist();
+    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCartWishlist();
     const { locked } = useLaunchLock();
 
     const [address, setAddress] = useState(EMPTY_ADDRESS);
@@ -26,6 +27,15 @@ export default function CheckoutPage() {
     const [addressSaved, setAddressSaved] = useState(false); // shows confirmation
     const [walletBalance, setWalletBalance] = useState(0);
     const [useWallet, setUseWallet] = useState(false);
+    const [couponMsg, setCouponMsg] = useState(null);
+
+    // Applying a coupon from the "Available Offers" list at checkout —
+    // works the same as applying it back on the cart page.
+    const handleApplyCoupon = async (code) => {
+        const result = await applyCoupon(code);
+        setCouponMsg(result);
+        setTimeout(() => setCouponMsg(null), 3000);
+    };
 
     useEffect(() => {
         api.get("/wallet")
@@ -433,6 +443,30 @@ export default function CheckoutPage() {
                                         </p>
                                     </div>
                                 ))}
+                            </div>
+
+                            {/* Coupon — applied status + Available Offers wallet */}
+                            <div className="px-5 py-4 border-b border-brand-muted flex flex-col gap-3">
+                                {appliedCoupon ? (
+                                    <div className="flex items-center justify-between bg-brand-success/10 border border-brand-success/25 rounded-md px-3 py-2">
+                                        <div className="flex items-center gap-[7px]">
+                                            <CheckCircle size={14} className="stroke-brand-success" />
+                                            <span className="text-xs text-brand-success font-body font-semibold">
+                                                {appliedCoupon.code} applied — {appliedCoupon.discountType === "flat" ? `₹${appliedCoupon.discountValue}` : `${appliedCoupon.discountValue}%`} off!
+                                            </span>
+                                        </div>
+                                        <button onClick={removeCoupon} className="bg-none border-none cursor-pointer text-brand-muted">
+                                            <X size={13} />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <AvailableOffers mode="apply" onApply={handleApplyCoupon} appliedCode={appliedCoupon?.code || ""} subtotal={subtotal} />
+                                )}
+                                {couponMsg && (
+                                    <p className={`text-[11px] m-0 font-body ${couponMsg.success ? "text-brand-success" : "text-brand-btn"}`}>
+                                        {couponMsg.message}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="px-5 py-4 flex flex-col gap-2.5 border-b border-brand-muted">

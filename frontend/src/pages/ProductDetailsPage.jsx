@@ -7,6 +7,8 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 
 import SizeSelector from "../components/ProductDetails/SizeSelector";
+import DescriptionAccordion from "../components/ProductDetails/DescriptionAccordion";
+import AvailableOffers from "../components/Coupons/AvailableOffers";
 import ShareButton from "../components/ProductDetails/ShareButton";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
@@ -14,6 +16,15 @@ import NotifyMeButton from "../components/ProductDetails/NotifyMeButton";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import ProductCard from "../components/CustomProductCard/ProductCard";
+
+// Display-only label for the product "type" — the underlying stored value
+// stays "Customized"/"Non-Customized" (used by filters, routes, and the
+// admin panel), this just changes what the customer sees on this page.
+const TYPE_DISPLAY_LABELS = {
+  Customized: "RetroRiwaaz Original",
+  "Non-Customized": "Chic & Casuals",
+};
+const typeDisplayLabel = (type) => TYPE_DISPLAY_LABELS[type] || type;
 
 export default function ProductDetailsPage() {
   const navigate = useNavigate();
@@ -174,27 +185,29 @@ export default function ProductDetailsPage() {
         {/* Info */}
         <div>
           <p className="text-[11px] text-brand-muted uppercase tracking-[0.15em] font-body mb-1.5">
-            {product.category} {product.type ? `· ${product.type}` : ""}
+            {product.category} {product.type ? `· ${typeDisplayLabel(product.type)}` : ""}
           </p>
           <h1 className="text-[28px] font-extrabold text-brand-heading font-display mb-2.5 leading-tight">
             {product.name}
           </h1>
 
           {/* Rating */}
-          <div className="flex items-center gap-2 mb-4">
-            <div className="flex gap-0.5">
-              {[1, 2, 3, 4, 5].map(i => (
-                <Star
-                  key={i}
-                  size={14}
-                  className={i <= Math.round(product.rating) ? "text-brand-gold" : "text-brand-border"}
-                  fill={i <= Math.round(product.rating) ? "currentColor" : "none"}
-                  stroke="currentColor"
-                />
-              ))}
+          {product.showRating !== false && (
+            <div className="flex items-center gap-2 mb-4">
+              <div className="flex gap-0.5">
+                {[1, 2, 3, 4, 5].map(i => (
+                  <Star
+                    key={i}
+                    size={14}
+                    className={i <= Math.round(product.rating) ? "text-brand-gold" : "text-brand-border"}
+                    fill={i <= Math.round(product.rating) ? "currentColor" : "none"}
+                    stroke="currentColor"
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-brand-muted font-body">{product.rating} ({product.reviews} reviews)</span>
             </div>
-            <span className="text-xs text-brand-muted font-body">{product.rating} ({product.reviews} reviews)</span>
-          </div>
+          )}
 
           {/* Price */}
           <div className="flex items-baseline gap-2.5 mb-[18px]">
@@ -202,28 +215,6 @@ export default function ProductDetailsPage() {
             <span className="text-sm text-brand-muted line-through font-body">₹{product.originalPrice.toLocaleString()}</span>
             <span className="text-[13px] text-brand-success font-semibold font-body">{discount}% off</span>
           </div>
-
-          {/* Description */}
-          {product.descriptionSections?.length > 0 ? (
-            <div className="flex flex-col gap-4 mb-5">
-              {product.descriptionSections.map((section, i) => (
-                <div key={i}>
-                  {section.heading && (
-                    <h3 className="text-[13px] font-bold text-brand-gold tracking-[0.08em] uppercase font-body mb-1.5">
-                      {section.heading}
-                    </h3>
-                  )}
-                  <p className="text-sm text-brand-muted leading-relaxed font-body whitespace-pre-line">
-                    {section.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-brand-muted leading-relaxed mb-5 font-body">
-              {product.description || "A premium piece crafted with attention to detail, made for everyday comfort and standout style."}
-            </p>
-          )}
 
           {/* Colors */}
           {product.colors?.length > 0 && (
@@ -243,6 +234,7 @@ export default function ProductDetailsPage() {
             sizes={product.sizes}
             selectedSize={selectedSize}
             onSelectSize={(s) => { setSelectedSize(s); setSizeError(""); }}
+            sizeChartKey={product.sizeChart}
           />
           {sizeError && <p className="text-xs text-brand-btn -mt-3.5 mb-[18px] font-body">{sizeError}</p>}
 
@@ -300,7 +292,20 @@ export default function ProductDetailsPage() {
 
             <ShareButton title={product.name} />
           </div>
+
+          {/* Description — collapsible sections, sits at the bottom of the info panel */}
+          <div className="mt-5">
+            <DescriptionAccordion
+              sections={product.descriptionSections}
+              fallbackDescription={product.description}
+            />
+          </div>
         </div>
+      </div>
+
+      {/* Available Offers — coupon wallet, right below the product */}
+      <div className="max-w-[1200px] mx-auto px-4 mt-8">
+        <AvailableOffers mode="info" />
       </div>
 
       {/* Reviews */}

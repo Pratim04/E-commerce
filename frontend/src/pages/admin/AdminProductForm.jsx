@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Plus, X, Upload, Loader } from "lucide-react";
 import api from "../../services/api";
+import { SIZE_CHART_OPTIONS, DEFAULT_SIZE_CHART_KEY } from "../../data/sizeCharts";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
@@ -27,6 +28,8 @@ const EMPTY_FORM = {
   stock: "",
   inStock: true,
   exchangeable: false,
+  showRating: true,
+  sizeChart: DEFAULT_SIZE_CHART_KEY,
 };
 
 const inputClass = "w-full bg-brand-dark border border-brand-border rounded px-3 py-2.5 text-[13px] text-brand-gold outline-none box-border font-body";
@@ -78,6 +81,8 @@ export default function AdminProductForm() {
           stock: p.stock ?? "",
           inStock: p.inStock ?? true,
           exchangeable: p.exchangeable ?? false,
+          showRating: p.showRating ?? true,
+          sizeChart: p.sizeChart || DEFAULT_SIZE_CHART_KEY,
         });
       } catch {
         setError("Failed to load product.");
@@ -408,6 +413,57 @@ export default function AdminProductForm() {
                 </div>
                 <p className="text-[11px] text-brand-muted mt-1.5 font-body">
                   When on, customers can request a size exchange for this product after delivery. Only the size changes — never the product itself.
+                </p>
+              </Field>
+            </Section>
+
+            {/* ── RATING DISPLAY ──────────────────────────────────── */}
+            <Section title="Rating Display">
+              <Field label="Show star rating on this product">
+                <div className="flex gap-2 pt-1">
+                  {[true, false].map(val => (
+                    <button
+                      key={String(val)}
+                      type="button"
+                      onClick={() => update("showRating", val)}
+                      className={`flex-1 py-2.5 rounded border text-xs font-bold cursor-pointer font-body ${form.showRating === val
+                          ? val
+                            ? "bg-brand-successBg border-brand-success text-brand-success"
+                            : "bg-brand-errorBg border-brand-btn text-brand-btn"
+                          : "bg-transparent border-brand-border text-brand-muted"
+                        }`}
+                    >
+                      {val ? "Show Rating" : "Hide Rating"}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-brand-muted mt-1.5 font-body">
+                  When off, the star rating and review count are hidden on the product card and product details page. The reviews section itself is unaffected — customers can still read and write reviews.
+                </p>
+              </Field>
+            </Section>
+
+            {/* ── SIZE CHART ───────────────────────────────────────── */}
+            <Section title="Size Chart">
+              <Field label="Which size chart should this product use?">
+                <div className="flex flex-col gap-2 pt-1">
+                  {SIZE_CHART_OPTIONS.map(opt => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => update("sizeChart", opt.key)}
+                      className={`text-left px-3.5 py-2.5 rounded border text-xs font-body cursor-pointer ${
+                        form.sizeChart === opt.key
+                          ? "bg-brand-successBg border-brand-success text-brand-success font-bold"
+                          : "bg-transparent border-brand-border text-brand-muted"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-brand-muted mt-1.5 font-body">
+                  This picks which measurement table shows under "Size Chart" on the product page. Add or edit charts in <code>frontend/src/data/sizeCharts.js</code>.
                 </p>
               </Field>
             </Section>

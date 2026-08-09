@@ -77,10 +77,12 @@ function WishlistCard({ product }) {
           <p onClick={() => navigate(`/product/${product.id}`)} className="text-[13px] font-semibold text-brand-gold mt-[3px] leading-tight cursor-pointer font-body">{product.name}</p>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <StarRating rating={product.rating} />
-          <span className="text-[10px] text-brand-muted font-body">({product.reviews})</span>
-        </div>
+        {product.showRating !== false && (
+          <div className="flex items-center gap-1.5">
+            <StarRating rating={product.rating} />
+            <span className="text-[10px] text-brand-muted font-body">({product.reviews})</span>
+          </div>
+        )}
 
         <div className="flex items-baseline gap-1.5 flex-wrap">
           <span className="text-base font-bold text-brand-gold font-body">₹{product.price.toLocaleString()}</span>

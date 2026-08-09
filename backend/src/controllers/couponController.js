@@ -258,6 +258,50 @@ const getMyCoupons = async (req, res) => {
   }
 };
 
+// GET /api/coupons/active — public "Available Offers" list. Works for guests
+// (general store-wide coupons only) and personalizes for logged-in users by
+// dropping any coupon they've already used up to their per-user limit — a
+// used coupon should disappear from the wallet, not keep showing.
+// Used on the Product Details page and the Checkout page.
+const getActiveCoupons = async (req, res) => {
+  try {
+    const publicCoupons = await Coupon.find({
+      isActive: true,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
+    }).sort({ createdAt: -1 });
+
+    let usableCoupons = publicCoupons.filter((c) => !isUsageExhausted(c));
+
+    if (req.user) {
+      const usedCounts = await CouponClaim.aggregate([
+        { $match: { user: req.user._id, used: true } },
+        { $group: { _id: "$coupon", count: { $sum: 1 } } },
+      ]);
+      const usedMap = new Map(usedCounts.map((u) => [String(u._id), u.count]));
+
+      usableCoupons = usableCoupons.filter((c) => {
+        if (!c.perUserLimit || c.perUserLimit <= 0) return true; // unlimited per-user
+        const used = usedMap.get(String(c._id)) || 0;
+        return used < c.perUserLimit;
+      });
+    }
+
+    res.json({
+      coupons: usableCoupons.map((c) => ({
+        code: c.code,
+        name: c.name,
+        discountType: c.discountType,
+        discountValue: c.discountValue,
+        maxDiscount: c.maxDiscount,
+        minOrderValue: c.minOrderValue,
+        expiresAt: c.expiresAt,
+      })),
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error.", error: error.message });
+  }
+};
+
 module.exports = {
   getCoupons,
   createCoupon,
@@ -267,4 +311,5 @@ module.exports = {
   claimWelcomeCoupon,
   validateCoupon,
   getMyCoupons,
+  getActiveCoupons,
 };

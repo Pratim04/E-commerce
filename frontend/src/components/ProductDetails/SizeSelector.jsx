@@ -1,31 +1,18 @@
 // components/ProductDetails/SizeSelector.jsx
 // Size buttons + a "View Size Chart" link that toggles an inline chart image
-// (or the brand's real size chart table, with an inches/cm toggle, if no
-// image is supplied).
+// (or one of the brand's structured size chart tables, with an inches/cm
+// toggle, if no image is supplied). Which structured table is used is
+// driven by `sizeChartKey`, set per-product from the admin panel.
 
 import React, { useState } from "react";
 import { Ruler, ChevronDown, ChevronUp } from "lucide-react";
+import { SIZE_CHARTS, DEFAULT_SIZE_CHART_KEY } from "../../data/sizeCharts";
 
-const SIZE_CHART = {
-  in: [
-    { size: "XS", waist: "26",   hips: "34",  length: "42" },
-    { size: "S",  waist: "28",   hips: "36",  length: "42" },
-    { size: "M",  waist: "30",   hips: "38",  length: "42" },
-    { size: "L",  waist: "32",   hips: "40",  length: "42" },
-    { size: "XL", waist: "34",   hips: "42",  length: "42" },
-  ],
-  cm: [
-    { size: "XS", waist: "66",   hips: "86.4", length: "107" },
-    { size: "S",  waist: "71.1", hips: "91.4", length: "107" },
-    { size: "M",  waist: "76.2", hips: "96.5", length: "107" },
-    { size: "L",  waist: "81.3", hips: "102",  length: "107" },
-    { size: "XL", waist: "86.4", hips: "107",  length: "107" },
-  ],
-};
-
-export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeChartImage }) {
+export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeChartImage, sizeChartKey }) {
   const [chartOpen, setChartOpen] = useState(false);
   const [unit, setUnit] = useState("in");
+
+  const chart = SIZE_CHARTS[sizeChartKey] || SIZE_CHARTS[DEFAULT_SIZE_CHART_KEY];
 
   return (
     <div className="mb-6">
@@ -98,18 +85,22 @@ export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeCh
                 <thead>
                   <tr className="border-b border-brand-border">
                     <th className="text-left px-2 py-1.5 text-brand-gold font-body">Size</th>
-                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Waist</th>
-                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Hips</th>
-                    <th className="text-left px-2 py-1.5 text-brand-gold font-body">Length</th>
+                    {chart.columns.map((col) => (
+                      <th key={col} className="text-left px-2 py-1.5 text-brand-gold font-body">
+                        {chart.columnLabels[col]}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {SIZE_CHART[unit].map(row => (
+                  {chart.units[unit].map(row => (
                     <tr key={row.size} className="border-b border-brand-border">
                       <td className="px-2 py-1.5 text-brand-gold font-semibold">{row.size}</td>
-                      <td className="px-2 py-1.5 text-brand-description">{row.waist}{unit === "in" ? '"' : ""}</td>
-                      <td className="px-2 py-1.5 text-brand-description">{row.hips}{unit === "in" ? '"' : ""}</td>
-                      <td className="px-2 py-1.5 text-brand-description">{row.length}{unit === "in" ? '"' : ""}</td>
+                      {chart.columns.map((col) => (
+                        <td key={col} className="px-2 py-1.5 text-brand-description">
+                          {row[col]}{unit === "in" ? '"' : ""}
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>

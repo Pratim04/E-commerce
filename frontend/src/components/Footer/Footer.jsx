@@ -218,7 +218,7 @@ export default function Footer() {
             © 2026 Retroriwaaz. All rights reserved.
           </p>
           <p className="font-body text-brand-muted text-xs tracking-wide">
-            Made with ❤ in India
+            Made in India
           </p>
         </div>
       </div>

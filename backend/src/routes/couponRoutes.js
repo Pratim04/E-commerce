@@ -11,12 +11,17 @@ const {
   claimWelcomeCoupon,
   validateCoupon,
   getMyCoupons,
+  getActiveCoupons,
 } = require("../controllers/couponController");
 
 // Public — welcome popup + checkout
 router.get("/welcome", getWelcomeCoupon);
 router.post("/claim-welcome", optionalAuth, claimWelcomeCoupon);
 router.post("/validate", optionalAuth, validateCoupon);
+// Public "Available Offers" widget — Product Details page + Checkout page.
+// optionalAuth lets it personalize (drop already-used coupons) when logged in,
+// while still working for guests browsing a product.
+router.get("/active", optionalAuth, getActiveCoupons);
 
 // Logged-in user — Account -> Coupons tab
 router.get("/my-coupons", protect, getMyCoupons);
