@@ -9,7 +9,7 @@ const productSchema = new mongoose.Schema(
         },
         category: {
             type: String,
-            required: [true, "Category is required"],
+            required: [false, "Category is required"],
         },
         type: {
             type: String,
