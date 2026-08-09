@@ -171,9 +171,8 @@ export default function ProductDetailsPage() {
                 <div
                   key={i}
                   onClick={() => swiperRef.current?.slideTo(i)}
-                  className={`w-[60px] h-[60px] rounded overflow-hidden border-2 cursor-pointer flex-shrink-0 ${
-                    activeImage === i ? "border-brand-gold" : "border-brand-border"
-                  }`}
+                  className={`w-[60px] h-[60px] rounded overflow-hidden border-2 cursor-pointer flex-shrink-0 ${activeImage === i ? "border-brand-gold" : "border-brand-border"
+                    }`}
                 >
                   <img src={img} alt="" className="w-full h-full object-cover" />
                 </div>
@@ -247,6 +246,11 @@ export default function ProductDetailsPage() {
             )}
           </div>
 
+          {/* Available Offers — coupon wallet, right below the product */}
+          <div className="max-w-[1200px] mx-auto px-4 mt-8">
+            <AvailableOffers mode="info" />
+          </div>
+          
           {/* Delivery check */}
           <DeliveryCheck />
 
@@ -301,11 +305,6 @@ export default function ProductDetailsPage() {
             />
           </div>
         </div>
-      </div>
-
-      {/* Available Offers — coupon wallet, right below the product */}
-      <div className="max-w-[1200px] mx-auto px-4 mt-8">
-        <AvailableOffers mode="info" />
       </div>
 
       {/* Reviews */}
