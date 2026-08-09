@@ -175,7 +175,7 @@ export default function AdminProductForm() {
     setSuccess("");
 
     if (!form.name.trim()) return setError("Product name is required.");
-    if (!form.category) return setError("Category is required.");
+    // if (!form.category) return setError("Category is required.");
     if (!form.price) return setError("Selling price is required.");
     if (!form.originalPrice) return setError("MRP is required.");
     if (Number(form.price) > Number(form.originalPrice)) return setError("Selling price cannot be more than MRP.");
