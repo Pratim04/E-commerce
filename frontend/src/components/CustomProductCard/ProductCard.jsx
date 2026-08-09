@@ -65,9 +65,9 @@ export default function ProductCard({ product }) {
         {/* Top-left: badge + exclusive */}
         <div className="absolute top-2 left-2 flex gap-1 flex-wrap">
           {product.badge && <BadgePill text={product.badge} />}
-          <span className="text-[9px] font-bold tracking-[0.08em] px-1.5 py-0.5 rounded bg-brand-dark border border-brand-muted text-brand-gold font-body">
+          {/* <span className="text-[9px] font-bold tracking-[0.08em] px-1.5 py-0.5 rounded bg-brand-dark border border-brand-muted text-brand-gold font-body">
             EXCLUSIVE
-          </span>
+          </span> */}
         </div>
 
         {/* Top-right: discount */}
