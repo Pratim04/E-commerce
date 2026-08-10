@@ -122,6 +122,14 @@ export default function LoginPage() {
         return;
       }
     } catch (err) {
+      // Login blocked because this account's email was never verified —
+      // send them into the OTP screen instead of a dead-end error.
+      if (err.response?.data?.requiresVerification) {
+        setOtp("");
+        setOtpInfo("We've sent a new code to your inbox.");
+        setMode("otp");
+        return;
+      }
       setServerError(err.response?.data?.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);

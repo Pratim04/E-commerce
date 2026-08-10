@@ -95,6 +95,40 @@ const login = async (req, res) => {
       return res.status(401).json({ message: "Incorrect password. Please try again." });
     }
 
+    // Local accounts must verify their email via OTP before logging in.
+    // Google accounts are marked isVerified on creation, so this never
+    // blocks them.
+    if (!user.isVerified) {
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      user.otp = crypto.createHash("sha256").update(otp).digest("hex");
+      user.otpExpire = Date.now() + 10 * 60 * 1000;
+      await user.save();
+
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+      });
+      await transporter.sendMail({
+        from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
+        to: user.email,
+        subject: "Your Retroriwaaz verification code",
+        html: `
+          <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#181713;color:#F0EBE0;padding:32px;border-radius:8px;">
+            <p style="color:#C9A84C;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:monospace;">Retroriwaaz</p>
+            <h2 style="margin:8px 0 16px;">Verify Your Email</h2>
+            <p style="color:#9A9070;font-size:14px;">Enter this code to verify your account. It expires in <strong style="color:#F0EBE0;">10 minutes</strong>.</p>
+            <p style="font-size:32px;letter-spacing:0.3em;font-weight:700;color:#C9A84C;margin:20px 0;">${otp}</p>
+          </div>
+        `,
+      });
+
+      return res.status(403).json({
+        message: "Please verify your email to continue. We've sent a new code to your inbox.",
+        requiresVerification: true,
+        email: user.email,
+      });
+    }
+
     await linkCouponClaims(user);
 
     res.json({
