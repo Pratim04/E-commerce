@@ -49,7 +49,7 @@ export default function ProductCard({ product }) {
       className="bg-brand-dark border border-brand-muted hover:border-brand-muted/[33%] rounded-md overflow-hidden flex flex-col cursor-pointer transition-colors duration-200"
     >
       {/* Image */}
-      <div className="relative aspect-[5/6] bg-brand-dark">
+      <div className="relative w-full aspect-[5/6] overflow-hidden bg-brand-dark">
         {product.images?.[0] ? (
           <img
             src={product.images[0]}

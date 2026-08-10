@@ -114,7 +114,7 @@ export default function ProductFilters({
           </div>
 
           {/* Color filter */}
-          <div>
+          {/* <div>
             <p className="text-[11px] text-brand-gold tracking-[0.2em] uppercase font-body m-0 mb-2.5">
               Color
             </p>
@@ -134,7 +134,7 @@ export default function ProductFilters({
                 />
               ))}
             </div>
-          </div>
+          </div> */}
 
           {/* Price range filter */}
           <div>
