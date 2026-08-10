@@ -2,7 +2,7 @@ const User = require("../models/User");
 const CouponClaim = require("../models/CouponClaim");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
+const sendEmail = require("../utils/sendEmail");
 
 // ── Helper: generate JWT ─────────────────────────────────────────────────────
 const generateToken = (id) =>
@@ -50,24 +50,18 @@ const signup = async (req, res) => {
     user.otpExpire = Date.now() + 10 * 60 * 1000;
     await user.save();
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-    });
-
-    await transporter.sendMail({
-      from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
-      to: user.email,
-      subject: "Your Retroriwaaz verification code",
-      html: `
+    await sendEmail(
+      user.email,
+      "Your Retroriwaaz verification code",
+      `
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#181713;color:#F0EBE0;padding:32px;border-radius:8px;">
           <p style="color:#C9A84C;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:monospace;">Retroriwaaz</p>
           <h2 style="margin:8px 0 16px;">Verify Your Email</h2>
           <p style="color:#9A9070;font-size:14px;">Welcome, ${user.name}! Enter this code to verify your account. It expires in <strong style="color:#F0EBE0;">10 minutes</strong>.</p>
           <p style="font-size:32px;letter-spacing:0.3em;font-weight:700;color:#C9A84C;margin:20px 0;">${otp}</p>
         </div>
-      `,
-    });
+      `
+    );
 
     res.status(201).json({
       message: "Account created! Enter the code we emailed you to verify your account.",
@@ -104,23 +98,18 @@ const login = async (req, res) => {
       user.otpExpire = Date.now() + 10 * 60 * 1000;
       await user.save();
 
-      const transporter = nodemailer.createTransport({
-        service: "gmail",
-        auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-      });
-      await transporter.sendMail({
-        from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
-        to: user.email,
-        subject: "Your Retroriwaaz verification code",
-        html: `
+      await sendEmail(
+        user.email,
+        "Your Retroriwaaz verification code",
+        `
           <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#181713;color:#F0EBE0;padding:32px;border-radius:8px;">
             <p style="color:#C9A84C;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:monospace;">Retroriwaaz</p>
             <h2 style="margin:8px 0 16px;">Verify Your Email</h2>
             <p style="color:#9A9070;font-size:14px;">Enter this code to verify your account. It expires in <strong style="color:#F0EBE0;">10 minutes</strong>.</p>
             <p style="font-size:32px;letter-spacing:0.3em;font-weight:700;color:#C9A84C;margin:20px 0;">${otp}</p>
           </div>
-        `,
-      });
+        `
+      );
 
       return res.status(403).json({
         message: "Please verify your email to continue. We've sent a new code to your inbox.",
@@ -170,19 +159,10 @@ const forgotPassword = async (req, res) => {
     const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password/${resetToken}`;
 
     // Send email
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-
-    await transporter.sendMail({
-      from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
-      to: user.email,
-      subject: "Reset your Retroriwaaz password",
-      html: `
+    await sendEmail(
+      user.email,
+      "Reset your Retroriwaaz password",
+      `
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto;background:#181713;color:#F0EBE0;padding:32px;border-radius:8px;">
           <p style="color:#C9A84C;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-family:monospace;">Retroriwaaz</p>
           <h2 style="margin:8px 0 16px;">Reset Your Password</h2>
@@ -192,8 +172,8 @@ const forgotPassword = async (req, res) => {
           </a>
           <p style="color:#4A4535;font-size:12px;">If you didn't request this, you can safely ignore this email.</p>
         </div>
-      `,
-    });
+      `
+    );
 
     res.json({ message: "If that email exists, a reset link has been sent." });
   } catch (error) {
@@ -282,16 +262,11 @@ const resendOtp = async (req, res) => {
     user.otpExpire = Date.now() + 10 * 60 * 1000;
     await user.save();
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-    });
-    await transporter.sendMail({
-      from: `"Retroriwaaz" <${process.env.EMAIL_USER}>`,
-      to: user.email,
-      subject: "Your new Retroriwaaz verification code",
-      html: `<p style="font-size:32px;letter-spacing:0.3em;font-weight:700;">${otp}</p>`,
-    });
+    await sendEmail(
+      user.email,
+      "Your new Retroriwaaz verification code",
+      `<p style="font-size:32px;letter-spacing:0.3em;font-weight:700;">${otp}</p>`
+    );
 
     res.json({ message: "A new code has been sent." });
   } catch (error) {
