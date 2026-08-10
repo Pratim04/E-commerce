@@ -248,7 +248,7 @@ export default function ProductDetailsPage() {
 
           {/* Available Offers — coupon wallet, right below the product */}
           <div className="max-w-[1200px] mx-auto mb-4 px-0 mt-8">
-            <AvailableOffers mode="info" />
+            <AvailableOffers mode="info" subtotal={product.price} />
           </div>
 
           {/* Delivery check */}

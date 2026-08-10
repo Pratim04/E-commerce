@@ -18,7 +18,7 @@
 // there are no offers to show.
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Tag, Copy, Check, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
+import { Tag, Copy, Check, ChevronDown, ChevronUp, ChevronRight } from "lucide-react";
 import api from "../../services/api";
 
 export default function AvailableOffers({ mode = "info", onApply, appliedCode = "", subtotal = null }) {
@@ -106,55 +106,57 @@ export default function AvailableOffers({ mode = "info", onApply, appliedCode = 
 
   return (
     <div className="bg-brand-dark border border-brand-border rounded-lg overflow-hidden">
-      {/* Collapsed header — best deal + toggle */}
+      {/* Collapsed header — Mega Deal style best-price banner + toggle */}
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 border-b border-brand-border bg-transparent cursor-pointer text-left"
+        className="w-full bg-transparent cursor-pointer text-left"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Sparkles size={14} className="text-brand-gold shrink-0" />
-          <div className="min-w-0">
-            <span className="text-[11px] tracking-[0.2em] uppercase text-brand-gold font-body block">
+        {showBestPreview ? (
+          <>
+            {/* Row 1: MEGA DEAL badge + "Get at ₹X" + discount pill */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="shrink-0 flex items-center gap-1 bg-brand-btn text-white text-[9px] font-extrabold tracking-[0.04em] uppercase px-1.5 py-1 rounded leading-none font-body">
+                  <Tag size={10} />
+                  Deal
+                </span>
+                <div className="min-w-0">
+                  <span className="text-[15px] font-extrabold text-brand-gold font-body">
+                    Get at ₹{finalPrice.toLocaleString()}
+                  </span>
+                  <div className="h-[2px] w-10 bg-brand-btn rounded-full mt-0.5" />
+                </div>
+              </div>
+              <span className="shrink-0 bg-brand-successBg border border-brand-success text-brand-success text-[11px] font-bold px-2.5 py-1.5 rounded-full font-body whitespace-nowrap">
+                Extra ₹{Math.round(bestOffer.discountAmount).toLocaleString()} Off
+              </span>
+            </div>
+
+            {/* Row 2: which coupon it's with + expand affordance */}
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-brand-border">
+              <span className="text-[12px] text-brand-muted font-body truncate">
+                With <span className="text-brand-gold font-bold">{bestOffer.coupon.code}</span> coupon
+              </span>
+              <span className="shrink-0 flex items-center gap-0.5 text-[11px] text-brand-btn font-bold font-body">
+                {expanded ? "Hide" : "Details"}
+                {expanded ? <ChevronUp size={13} /> : <ChevronRight size={13} />}
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <span className="text-[11px] tracking-[0.2em] uppercase text-brand-gold font-body">
               Available Offers
             </span>
-            {showBestPreview ? (
-              <p className="text-[11px] text-brand-muted mt-0.5 font-body truncate">
-                Best: <span className="text-brand-gold font-bold">{bestOffer.coupon.code}</span>{" "}
-                ({discountLabel(bestOffer.coupon)})
-              </p>
-            ) : appliedCode ? (
-              <p className="text-[11px] text-brand-muted mt-0.5 font-body">
-                View more offers
-              </p>
-            ) : (
-              <p className="text-[11px] text-brand-muted mt-0.5 font-body">
-                {visibleCoupons.length} offer{visibleCoupons.length > 1 ? "s" : ""} available
-              </p>
-            )}
+            <span className="flex items-center gap-1.5 shrink-0 text-[11px] text-brand-muted font-body">
+              {appliedCode
+                ? "View more offers"
+                : `${visibleCoupons.length} offer${visibleCoupons.length > 1 ? "s" : ""} available`}
+              {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </span>
           </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {showBestPreview && (
-            <div className="text-right leading-tight">
-              <div className="text-[10px] text-brand-muted font-body">Get it at</div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-brand-muted line-through font-body">
-                  ₹{Math.round(subtotal).toLocaleString()}
-                </span>
-                <span className="text-sm font-bold text-brand-success font-body">
-                  ₹{finalPrice.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          )}
-          {expanded ? (
-            <ChevronUp size={16} className="text-brand-muted" />
-          ) : (
-            <ChevronDown size={16} className="text-brand-muted" />
-          )}
-        </div>
+        )}
       </button>
 
       {/* Expanded dropdown — full offer list */}
