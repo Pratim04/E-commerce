@@ -13,7 +13,6 @@ import ShareButton from "../components/ProductDetails/ShareButton";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
 import NotifyMeButton from "../components/ProductDetails/NotifyMeButton";
-import ProductDetailsSkeleton from "../components/ProductDetails/ProductDetailsSkeleton";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import ProductCard from "../components/CustomProductCard/ProductCard";
@@ -90,7 +89,11 @@ export default function ProductDetailsPage() {
   }, [loading, product, location.hash]);
 
   if (loading) {
-    return <ProductDetailsSkeleton />;
+    return (
+      <div className="min-h-screen pt-[120px] text-center bg-brand-dark text-brand-muted font-body">
+        Loading product...
+      </div>
+    );
   }
 
   if (error || !product) {
@@ -245,7 +248,7 @@ export default function ProductDetailsPage() {
 
           {/* Available Offers — coupon wallet, right below the product */}
           <div className="max-w-[1200px] mx-auto mb-4 px-0 mt-8">
-            <AvailableOffers mode="info" />
+            <AvailableOffers mode="info" subtotal={product.price} />
           </div>
 
           {/* Delivery check */}
