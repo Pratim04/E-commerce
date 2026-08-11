@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, RefreshCw, PackageX, Wallet, Landmark, ChevronDown } from 'lucide-react';
 import api from '../../services/api';
+import { getOptimizedImage } from '../../utils/cloudinaryImage';
 
 const RETURN_REASONS = [
   'Size doesn\u2019t fit',
@@ -30,7 +31,7 @@ const ItemRow = ({ item, index, selected, onToggle, reason, onReason, mode, exch
     <label className="flex items-center gap-2.5 cursor-pointer">
       <input type="checkbox" checked={selected} onChange={() => onToggle(index)} className="w-4 h-4 accent-brand-btn flex-shrink-0" />
       <div className="w-10 h-10 flex-shrink-0 overflow-hidden bg-brand-dark border border-brand-muted">
-        {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
+        {item.image && <img src={getOptimizedImage(item.image, 200)} alt={item.name} className="w-full h-full object-cover" />}
       </div>
       <div className="flex-1 min-w-0">
         <p className="m-0 text-[13px] text-brand-gold whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</p>

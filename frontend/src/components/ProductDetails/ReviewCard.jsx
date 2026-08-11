@@ -4,6 +4,7 @@
 
 import React from "react";
 import { Star, BadgeCheck, Pencil, Trash2 } from "lucide-react";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 
 export default function ReviewCard({ review, isOwn, onEdit, onDelete }) {
   return (
@@ -45,7 +46,7 @@ export default function ReviewCard({ review, isOwn, onEdit, onDelete }) {
           {review.images.map((img, i) => (
             <img
               key={i}
-              src={img}
+              src={getOptimizedImage(img, 150)}
               alt={`Review photo ${i + 1}`}
               className="w-16 h-16 object-cover rounded border border-brand-border"
             />

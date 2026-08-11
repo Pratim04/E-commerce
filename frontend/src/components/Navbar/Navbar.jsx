@@ -4,6 +4,7 @@ import { useMenu } from "../../hooks/useMenu";
 import { useSearch } from "../../hooks/useSearch";
 import { useAuth } from "../../context/AuthContext";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 import BrandLogo from "../../assets/LOGO/retroriwaazMain.svg";
 import BurgerMenu from "./BurgerMenu";
 import Cart from "../Cart/CartMenu";
@@ -242,7 +243,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                           }`}
                       >
                         <img
-                          src={product.images?.[0] || ""}
+                          src={getOptimizedImage(product.images?.[0], 80) || ""}
                           alt={product.name}
                           className="w-10 h-10 object-cover rounded flex-shrink-0 bg-brand-muted"
                         />

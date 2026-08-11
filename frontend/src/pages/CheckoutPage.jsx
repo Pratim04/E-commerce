@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, Tag, X, CheckCircle } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
+import { getOptimizedImage } from "../utils/cloudinaryImage";
 import api from "../services/api";
 import AvailableOffers from "../components/Coupons/AvailableOffers";
 
@@ -428,7 +429,7 @@ export default function CheckoutPage() {
                                     <div key={i} className="flex gap-3 items-center">
                                         <div className="w-[52px] h-[52px] rounded overflow-hidden bg-brand-dark border border-brand-muted shrink-0">
                                             {(item.image || item.images?.[0]) && (
-                                                <img src={item.image || item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                                                <img src={getOptimizedImage(item.image || item.images[0], 200)} alt={item.name} className="w-full h-full object-cover" />
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">

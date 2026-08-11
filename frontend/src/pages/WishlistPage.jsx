@@ -4,6 +4,7 @@ import UndoSnackbar from "../components/WishList/UndoSnackbar";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import { useNavigate } from "react-router-dom";
+import { getOptimizedImage } from "../utils/cloudinaryImage";
 import StarRating from "../components/WishList/StarRating";
 import BadgePill from "../components/WishList/BadgePill";
 
@@ -50,7 +51,7 @@ function WishlistCard({ product }) {
       <div onClick={() => navigate(`/product/${product.id}`)} className="relative aspect-[5/6] bg-brand-dark cursor-pointer">
         {product.images?.[0] ? (
           <img
-            src={product.images[0]}
+            src={getOptimizedImage(product.images[0], 400)}
             alt={product.name}
             className="w-full h-full object-cover"
           />

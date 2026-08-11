@@ -10,6 +10,7 @@ import SizeSelector from "../components/ProductDetails/SizeSelector";
 import DescriptionAccordion from "../components/ProductDetails/DescriptionAccordion";
 import AvailableOffers from "../components/Coupons/AvailableOffers";
 import ShareButton from "../components/ProductDetails/ShareButton";
+import { getOptimizedImage } from "../utils/cloudinaryImage";
 import ReviewsSection from "../components/ProductDetails/ReviewsSection";
 import DeliveryCheck from "../components/ProductDetails/DeliveryCheck";
 import NotifyMeButton from "../components/ProductDetails/NotifyMeButton";
@@ -147,7 +148,7 @@ export default function ProductDetailsPage() {
               >
                 {product.images.map((img, i) => (
                   <SwiperSlide key={i}>
-                    <img src={img} alt={product.name} className="w-full h-full object-cover" />
+                    <img src={getOptimizedImage(img, 800)} alt={product.name} className="w-full h-full object-cover" />
                   </SwiperSlide>
                 ))}
               </Swiper>
@@ -174,7 +175,7 @@ export default function ProductDetailsPage() {
                   className={`w-[60px] h-[60px] rounded overflow-hidden border-2 cursor-pointer flex-shrink-0 ${activeImage === i ? "border-brand-gold" : "border-brand-border"
                     }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={getOptimizedImage(img, 120)} alt="" className="w-full h-full object-cover" />
                 </div>
               ))}
             </div>

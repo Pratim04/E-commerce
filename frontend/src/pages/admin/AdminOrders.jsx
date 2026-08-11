@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, Package, ChevronDown, ChevronUp, MapPin, CreditCard, Truck, X, Download, Plus, Trash2 } from "lucide-react";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 import api from "../../services/api";
 import AdminNotificationBell from "../../components/AdminNotificationBell";
 
@@ -286,7 +287,7 @@ export default function AdminOrders() {
                                                 {order.items?.map((item, i) => (
                                                     <div key={i} className="flex gap-2.5 mb-2.5 items-center">
                                                         <div className="w-10 h-10 rounded overflow-hidden bg-brand-dark flex-shrink-0">
-                                                            {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
+                                                            {item.image && <img src={getOptimizedImage(item.image, 150)} alt={item.name} className="w-full h-full object-cover" />}
                                                         </div>
                                                         <div className="flex-1">
                                                             <p className="text-xs text-brand-gold mb-0.5 font-body">{item.name}</p>

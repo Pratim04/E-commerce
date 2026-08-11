@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, RefreshCw, ChevronDown, ChevronUp, Package, X, Wallet, Landmark } from "lucide-react";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 import api from "../../services/api";
 import AdminNotificationBell from "../../components/AdminNotificationBell";
 
@@ -205,7 +206,7 @@ export default function AdminReturns() {
                         {ret.items?.map((item, i) => (
                           <div key={i} className="flex items-center gap-3 px-3 py-2.5 border border-brand-border rounded">
                             <div className="w-10 h-10 flex-shrink-0 bg-brand-dark overflow-hidden border border-brand-border">
-                              {item.image ? <img src={item.image} alt={item.name} className="w-full h-full object-cover" /> : <Package size={16} className="text-brand-muted m-3" stroke="currentColor" />}
+                              {item.image ? <img src={getOptimizedImage(item.image, 150)} alt={item.name} className="w-full h-full object-cover" /> : <Package size={16} className="text-brand-muted m-3" stroke="currentColor" />}
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="m-0 text-[13px] font-body">{item.name}</p>

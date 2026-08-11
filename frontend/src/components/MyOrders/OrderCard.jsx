@@ -4,6 +4,7 @@ import {
   ChevronDown, MapPin, FileText, ShoppingCart, Star,
   XCircle, Truck, RefreshCw, Download, Package,
 } from 'lucide-react';
+import { getOptimizedImage } from '../../utils/cloudinaryImage';
 import { useCartWishlist } from '../../context/CartWishlistContext';
 import { useLaunchLock } from '../../context/LaunchLockcontext';
 import api from '../../services/api';
@@ -123,7 +124,7 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
         {/* Thumbnail */}
         <div className="flex-shrink-0 flex items-center justify-center overflow-hidden bg-brand-dark border border-brand-muted w-[72px] h-[72px]">
           {firstItem.image ? (
-            <img src={firstItem.image} alt={firstItem.name} className="w-full h-full object-cover" />
+            <img src={getOptimizedImage(firstItem.image, 200)} alt={firstItem.name} className="w-full h-full object-cover" />
           ) : (
             <Package size={24} className="text-brand-muted" />
           )}
@@ -216,7 +217,7 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
             <div key={i} className="flex items-center gap-3 p-3 bg-brand-dark border border-brand-muted">
               <div className="flex-shrink-0 overflow-hidden w-12 h-12 bg-brand-dark">
                 {item.image ? (
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  <img src={getOptimizedImage(item.image, 200)} alt={item.name} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center"><Package size={16} className="text-brand-muted" /></div>
                 )}

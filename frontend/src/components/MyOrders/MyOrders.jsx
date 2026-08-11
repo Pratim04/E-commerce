@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { useSearch } from '../../hooks/useSearch';
 import OrderCard from './OrderCard';
 import CancelModal from './CancelModal';
+import { getOptimizedImage } from '../../utils/cloudinaryImage';
 import TrackModal from './TrackModal';
 import ReturnExchangeModal from './ReturnExchangeModal';
 
@@ -234,7 +235,7 @@ const MyOrders = () => {
                       >
                         <div className="flex-shrink-0 flex items-center justify-center overflow-hidden w-10 h-10 bg-brand-dark border border-brand-muted">
                           {firstItem.image ? (
-                            <img src={firstItem.image} alt={firstItem.name} className="w-full h-full object-cover" />
+                            <img src={getOptimizedImage(firstItem.image, 80)} alt={firstItem.name} className="w-full h-full object-cover" />
                           ) : (
                             <Package size={16} className="text-brand-muted" />
                           )}

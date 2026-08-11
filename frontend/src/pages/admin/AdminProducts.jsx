@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Edit2, Trash2, ChevronLeft, ToggleLeft, ToggleRight, Search } from "lucide-react";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 import api from "../../services/api";
 
 export default function AdminProducts() {
@@ -145,7 +146,7 @@ export default function AdminProducts() {
                 {/* Image */}
                 <div className="w-14 h-14 rounded-md overflow-hidden bg-brand-dark border border-brand-border flex-shrink-0">
                   {product.images?.[0] ? (
-                    <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
+                    <img src={getOptimizedImage(product.images[0], 300)} alt={product.name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-brand-muted text-[10px] font-body">
                       No img

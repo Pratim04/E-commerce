@@ -3,6 +3,7 @@ import { X, ShoppingBag, Heart } from "lucide-react";
 import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 import { useNavigate } from "react-router-dom";
 
 export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedToCart }) {
@@ -33,7 +34,7 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
       >
         {product.images?.[0] ? (
           <img
-            src={product.images[0]}
+            src={getOptimizedImage(product.images[0], 400)}
             alt={product.name}
             className="w-full h-full object-cover"
           />

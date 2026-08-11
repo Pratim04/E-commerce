@@ -11,6 +11,7 @@ import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
 import NotifyMeButton from "../ProductDetails/NotifyMeButton";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
@@ -52,7 +53,7 @@ export default function ProductCard({ product }) {
       <div className="relative w-full aspect-[5/6] overflow-hidden bg-brand-dark">
         {product.images?.[0] ? (
           <img
-            src={product.images[0]}
+            src={getOptimizedImage(product.images[0], 400)}
             alt={product.name}
             className="w-full h-full object-cover"
           />

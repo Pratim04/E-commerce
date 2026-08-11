@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Trash2, Plus, Minus } from "lucide-react";
+import { getOptimizedImage } from "../../utils/cloudinaryImage";
 
 export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
   const subtotal = item.price * item.quantity;
@@ -20,7 +21,7 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
       <div className="w-20 h-24 flex-shrink-0 rounded-md overflow-hidden bg-brand-dark border border-brand-muted">
         {item.image ? (
           <img
-            src={item.image}
+            src={getOptimizedImage(item.image, 200)}
             alt={item.name}
             className="w-full h-full object-cover block"
           />
