@@ -25,38 +25,37 @@ const ALLOWED_TRANSITIONS = {
   received:  ["received"],
 };
 
-// ── Helper: reserve stock for the exchange's new size, same rollback-safe
-// pattern as orderController's reserveStock. Duplicated locally (rather than
-// imported) to keep the two controllers independently deployable. ──────────
+// ── Helper: reserve stock for the exchange's new size. Availability is
+// decided purely by the admin-controlled `inStock` toggle — the `stock`
+// number is a display-only "N left" hint and never blocks the exchange.
+// `stock` is still decremented afterward (floored at 0) purely to keep the
+// hint roughly accurate; it never auto-flips `inStock`. Duplicated locally
+// (rather than imported) to keep the two controllers independently
+// deployable. ────────────────────────────────────────────────────────────
 const reserveExchangeStock = async (items) => {
-  const reserved = [];
-  try {
-    for (const item of items) {
-      const updated = await Product.findOneAndUpdate(
-        { _id: item.product, stock: { $gte: item.quantity } },
-        [
-          { $set: { stock: { $subtract: ["$stock", item.quantity] } } },
-          { $set: { inStock: { $gt: ["$stock", 0] } } },
-        ],
-        { returnDocument: "after", updatePipeline: true }
-      );
-      if (!updated) {
-        const err = new Error(`"${item.name}" doesn't have enough stock in size ${item.size} for the exchange.`);
-        err.isStockError = true;
-        throw err;
-      }
-      reserved.push({ productId: item.product, quantity: item.quantity });
+  for (const item of items) {
+    const product = await Product.findById(item.product);
+    if (!product) {
+      const err = new Error(`"${item.name}" is no longer available.`);
+      err.isStockError = true;
+      throw err;
     }
-    return reserved;
-  } catch (error) {
-    for (const r of reserved) {
-      await Product.findByIdAndUpdate(r.productId, [
-        { $set: { stock: { $add: ["$stock", r.quantity] } } },
-        { $set: { inStock: { $gt: ["$stock", 0] } } },
-      ], { updatePipeline: true }).catch(() => {});
+    if (!product.inStock) {
+      const err = new Error(`"${item.name}" is out of stock for the exchange.`);
+      err.isStockError = true;
+      throw err;
     }
-    throw error;
   }
+
+  const reserved = [];
+  for (const item of items) {
+    await Product.updateOne(
+      { _id: item.product },
+      [{ $set: { stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] } } }]
+    ).catch(() => {});
+    reserved.push({ productId: item.product, quantity: item.quantity });
+  }
+  return reserved;
 };
 
 // ── CREATE RETURN / EXCHANGE REQUEST ────────────────────────────────────────

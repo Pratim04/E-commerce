@@ -49,53 +49,48 @@ const applyCouponUsage = async (couponCode, userId, userEmail) => {
   }
 };
 
-// ── Helper: atomically reserve stock for every item in the order.
-// Each decrement is a single conditional update (stock >= quantity), so two
-// simultaneous requests can't both succeed for the last unit. If any item in
-// the list fails (not found / insufficient stock), everything already
-// decremented in this call is rolled back and an error is thrown describing
-// which product ran out. ─────────────────────────────────────────────────────
+// ── Helper: reserve stock for every item in the order.
+// Availability is decided purely by the admin-controlled `inStock` toggle —
+// the `stock` number is a display-only "N left" hint and never blocks a
+// purchase, even at 0. If any item is toggled out of stock, an error is
+// thrown describing which product. `stock` is still decremented afterward
+// (floored at 0) purely so the "N left" hint stays roughly accurate; it is
+// never used as a gate and never auto-flips `inStock`. ──────────────────────
 const reserveStock = async (items) => {
-  const reserved = []; // { productId, quantity } already decremented, for rollback
-  try {
-    for (const item of items) {
-      const updated = await Product.findOneAndUpdate(
-        { _id: item.product, stock: { $gte: item.quantity } },
-        [
-          { $set: { stock: { $subtract: ["$stock", item.quantity] } } },
-          { $set: { inStock: { $gt: ["$stock", 0] } } },
-        ],
-        { returnDocument: "after", updatePipeline: true }
-      );
-
-      if (!updated) {
-        const err = new Error(`"${item.name}" is out of stock or doesn't have enough quantity available.`);
-        err.isStockError = true;
-        throw err;
-      }
-
-      reserved.push({ productId: item.product, quantity: item.quantity });
+  for (const item of items) {
+    const product = await Product.findById(item.product);
+    if (!product) {
+      const err = new Error(`"${item.name}" is no longer available.`);
+      err.isStockError = true;
+      throw err;
     }
-    return reserved;
-  } catch (error) {
-    // Roll back whatever was already decremented before the failure.
-    for (const r of reserved) {
-      await Product.findByIdAndUpdate(r.productId, [
-        { $set: { stock: { $add: ["$stock", r.quantity] } } },
-        { $set: { inStock: { $gt: ["$stock", 0] } } },
-      ], { updatePipeline: true }).catch(() => {});
+    if (!product.inStock) {
+      const err = new Error(`"${item.name}" is out of stock.`);
+      err.isStockError = true;
+      throw err;
     }
-    throw error;
   }
+
+  const reserved = []; // { productId, quantity } — used by releaseStock on later failure
+  for (const item of items) {
+    await Product.updateOne(
+      { _id: item.product },
+      [{ $set: { stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] } } }]
+    ).catch(() => {});
+    reserved.push({ productId: item.product, quantity: item.quantity });
+  }
+  return reserved;
 };
 
-// ── Helper: restore stock for an order's items (used on cancellation). ──────
+// ── Helper: restore the display-only stock count for an order's items
+// (used on cancellation, or to roll back after a later failure). Never
+// touches `inStock` — that stays whatever the admin set it to. ─────────────
 const releaseStock = async (items) => {
   for (const item of items) {
-    await Product.findByIdAndUpdate(item.product, [
-      { $set: { stock: { $add: ["$stock", item.quantity] } } },
-      { $set: { inStock: { $gt: ["$stock", 0] } } },
-    ], { updatePipeline: true }).catch(() => {});
+    await Product.updateOne(
+      { _id: item.product },
+      [{ $set: { stock: { $add: ["$stock", item.quantity] } } }]
+    ).catch(() => {});
   }
 };
 
@@ -126,9 +121,9 @@ const placeOrder = async (req, res) => {
       if (!product) {
         return res.status(400).json({ message: "One of the items in your cart is no longer available." });
       }
-      if (!product.inStock || product.stock < quantity) {
+      if (!product.inStock) {
         return res.status(400).json({
-          message: `"${product.name}" only has ${product.stock} left in stock.`,
+          message: `"${product.name}" is out of stock.`,
         });
       }
 
@@ -489,8 +484,8 @@ const adminCreateOrder = async (req, res) => {
       }
       const product = await Product.findById(productId);
       if (!product) return res.status(400).json({ message: "One of the items no longer exists." });
-      if (!product.inStock || product.stock < quantity) {
-        return res.status(400).json({ message: `"${product.name}" only has ${product.stock} left in stock.` });
+      if (!product.inStock) {
+        return res.status(400).json({ message: `"${product.name}" is out of stock.` });
       }
       items.push({
         product:  product._id,

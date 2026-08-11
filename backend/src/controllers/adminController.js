@@ -39,6 +39,8 @@ const updateProduct = async (req, res) => {
     try {
         // Grab the pre-update state so we can detect an out-of-stock → in-stock
         // transition (that's the moment pending "Notify Me" emails should fire).
+        // This is driven purely by the `inStock` toggle — the `stock` number
+        // is just a display-only "N left" hint and plays no part here.
         const before = await Product.findById(req.params.id);
         if (!before) return res.status(404).json({ message: "Product not found." });
 
@@ -49,8 +51,8 @@ const updateProduct = async (req, res) => {
     if (!product)
         return res.status(404).json({ message: "Product not found." });
 
-    const wasOutOfStock = !before.inStock || before.stock <= 0;
-    const isNowInStock = product.inStock && product.stock > 0;
+    const wasOutOfStock = !before.inStock;
+    const isNowInStock = product.inStock;
     if (wasOutOfStock && isNowInStock) {
         // Fire-and-forget — don't make the admin wait on email sending,
         // and never let it block/break the product update response.
