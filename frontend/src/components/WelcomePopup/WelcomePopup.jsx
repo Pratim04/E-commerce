@@ -24,7 +24,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
-import MODEL_IMAGE_URL from "../../assets/WelcomePopUp/WelcomePopUp3POTTest.png";
+import MODEL_IMAGE_URL from "../../assets/WelcomePopUp/WelcomePopUp.webp";
 
 const SEEN_KEY = "welcomePopupSeen";
 

@@ -1,8 +1,8 @@
 import React from "react";
 import { ArrowUpRight, Sparkles, Package } from "lucide-react";
 import { Link } from "react-router-dom";
-import RetroriwaazSpecials from "../../assets/CategoryPic/RetroriwaazOrg.PNG"
-import ChicCasuals from "../../assets/CategoryPic/ChicCasuals.jpeg"
+import RetroriwaazSpecials from "../../assets/CategoryPic/RetroriwaazOrg.webp"
+import ChicCasuals from "../../assets/CategoryPic/ChicCasuals.webp"
 
 const categories = [
   {

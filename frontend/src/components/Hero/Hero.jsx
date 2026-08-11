@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 
-import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.PNG";
-import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.PNG";
-import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThree.PNG";
+import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.webp";
+import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.webp";
+import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThree.webp";
 
 const slides = [
   {
