@@ -17,8 +17,12 @@ const razorpay = require("../config/razorpay"); // FIX: shared, validated Razorp
                                                   // if keys are missing/misconfigured.
 
 // ── Helper: generate short order number ──────────────────────────────────────
+// FIX: appended a random 3-char suffix — Date.now() alone can collide if two
+// orders are created in the same millisecond under concurrent load (e.g. a
+// flash sale), which would violate the unique orderNumber index.
 const generateOrderNumber = () => {
-  return "RR" + Date.now().toString().slice(-8).toUpperCase();
+  const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+  return "RR" + Date.now().toString().slice(-8) + rand;
 };
 
 // ── Helper: record that a coupon was actually used on a confirmed order.
@@ -73,9 +77,14 @@ const reserveStock = async (items) => {
 
   const reserved = []; // { productId, quantity } — used by releaseStock on later failure
   for (const item of items) {
+    // FIX: Mongoose 9.x requires explicit opt-in (`updatePipeline: true`) to
+    // accept an array as the update — without it this threw "Cannot pass an
+    // array to query updates unless the `updatePipeline` option is set" on
+    // every single placeOrder call.
     await Product.updateOne(
       { _id: item.product },
-      [{ $set: { stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] } } }]
+      [{ $set: { stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] } } }],
+      { updatePipeline: true }
     ).catch(() => {});
     reserved.push({ productId: item.product, quantity: item.quantity });
   }
@@ -87,9 +96,13 @@ const reserveStock = async (items) => {
 // touches `inStock` — that stays whatever the admin set it to. ─────────────
 const releaseStock = async (items) => {
   for (const item of items) {
+    // FIX: same `updatePipeline: true` opt-in required here — this one was
+    // failing silently (swallowed by .catch) so cancelled/rolled-back orders
+    // never actually restored their stock count.
     await Product.updateOne(
       { _id: item.product },
-      [{ $set: { stock: { $add: ["$stock", item.quantity] } } }]
+      [{ $set: { stock: { $add: ["$stock", item.quantity] } } }],
+      { updatePipeline: true }
     ).catch(() => {});
   }
 };
