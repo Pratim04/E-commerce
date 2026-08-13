@@ -67,29 +67,19 @@ export function CartWishlistProvider({ children }) {
         return { success: false, message: err.response?.data?.message || "Couldn't add this item to your cart." };
       }
     } else {
-      // Guest cart lives in localStorage only — validate against the stock
-      // figure on the product object itself (it came from a live product
-      // fetch), and store a `stock` snapshot on the item so increaseQty can
-      // keep enforcing it later without needing the backend.
-      const stock = product.stock;
+      // Guest cart lives in localStorage only. Availability is decided
+      // purely by the admin-controlled `inStock` toggle — `stock` is a
+      // display-only "N left" hint and must never gate or cap what a guest
+      // can add, to stay consistent with the logged-in/backend behavior in
+      // cartRoutes.js (which only checks `inStock`).
       const inStock = product.inStock !== false; // default true if field absent
 
       let result = { success: true };
       setCartItems((prev) => {
         const existing = prev.find((i) => i.id === productId && i.selectedSize === selectedSize);
-        const currentQty = existing ? existing.quantity : 0;
 
-        if (!inStock || (typeof stock === "number" && stock <= 0)) {
+        if (!inStock) {
           result = { success: false, message: `"${product.name}" is out of stock.` };
-          return prev;
-        }
-        if (typeof stock === "number" && currentQty + 1 > stock) {
-          result = {
-            success: false,
-            message: currentQty > 0
-              ? `You already have the maximum available quantity of "${product.name}" in your cart.`
-              : `"${product.name}" is out of stock.`,
-          };
           return prev;
         }
 
@@ -98,7 +88,7 @@ export function CartWishlistProvider({ children }) {
             i.id === productId && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i
           );
         }
-        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, category: product.category, colors: product.colors, selectedSize, quantity: 1, stock }];
+        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, category: product.category, colors: product.colors, selectedSize, quantity: 1, inStock }];
       });
       return result;
     }
@@ -128,18 +118,12 @@ export function CartWishlistProvider({ children }) {
         return { success: false, message: err.response?.data?.message || "Couldn't update quantity." };
       }
     } else {
-      let result = { success: true };
+      // Guests aren't gated by `stock` (display-only) — only `inStock`
+      // matters, and that's already enforced when the item is first added.
       setCartItems((prev) =>
-        prev.map((i) => {
-          if (i.id !== id || i.selectedSize !== selectedSize) return i;
-          if (typeof i.stock === "number" && i.quantity + 1 > i.stock) {
-            result = { success: false, message: `Only ${i.stock} of "${i.name}" available.` };
-            return i;
-          }
-          return { ...i, quantity: i.quantity + 1 };
-        })
+        prev.map((i) => (i.id === id && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i))
       );
-      return result;
+      return { success: true };
     }
   };
 

@@ -55,6 +55,7 @@ const MyOrders = () => {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [trackTarget, setTrackTarget] = useState(null);
   const [returnTarget, setReturnTarget] = useState(null);
+  const [latestReturnByOrder, setLatestReturnByOrder] = useState({});
   const [exchangeableProductIds, setExchangeableProductIds] = useState(new Set());
   const [productSizes, setProductSizes] = useState({});
   const [searchFocused, setSearchFocused] = useState(false);
@@ -74,6 +75,29 @@ const MyOrders = () => {
       }
     };
     fetchOrders();
+
+    // Pull every return/exchange request the customer has ever filed, and
+    // keep only the most recent one per order — this is what lets the order
+    // card show "Refund Processed" / "Exchange Shipped" / "Rejected" once a
+    // request is resolved, instead of the button just silently reappearing.
+    const fetchReturns = async () => {
+      try {
+        const res = await api.get("/returns/my");
+        const map = {};
+        (res.data.returns || []).forEach((ret) => {
+          const orderId = typeof ret.order === "string" ? ret.order : ret.order?._id;
+          if (!orderId) return;
+          const existing = map[orderId];
+          if (!existing || new Date(ret.createdAt) > new Date(existing.createdAt)) {
+            map[orderId] = ret;
+          }
+        });
+        setLatestReturnByOrder(map);
+      } catch (err) {
+        console.error("Failed to fetch return/exchange history:", err);
+      }
+    };
+    fetchReturns();
 
     // Pulled once, only to know which products the admin has marked
     // exchangeable and what sizes each one comes in — used by the
@@ -170,6 +194,7 @@ const MyOrders = () => {
     // The order this return belongs to now has an activeReturn set server-side —
     // reflect that immediately so the button/status updates without a refetch.
     setOrders((prev) => prev.map((o) => (o._id === ret.order ? { ...o, activeReturn: ret._id } : o)));
+    setLatestReturnByOrder((prev) => ({ ...prev, [ret.order]: ret }));
   };
 
   if (loading) {
@@ -289,7 +314,13 @@ const MyOrders = () => {
                   highlightedId === order._id ? 'ring-2 ring-brand-gold' : ''
                 }`}
               >
-                <OrderCard order={order} onCancel={o => setCancelTarget(o)} onTrack={o => setTrackTarget(o)} onReturn={o => setReturnTarget(o)} />
+                <OrderCard
+                  order={order}
+                  onCancel={o => setCancelTarget(o)}
+                  onTrack={o => setTrackTarget(o)}
+                  onReturn={o => setReturnTarget(o)}
+                  latestReturn={latestReturnByOrder[order._id]}
+                />
               </div>
             ))
           )}

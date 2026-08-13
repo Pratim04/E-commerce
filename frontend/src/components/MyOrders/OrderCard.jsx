@@ -26,6 +26,17 @@ const formatDate = (d) =>
 
 const Divider = () => <div className="w-full h-px bg-brand-muted" />;
 
+// Terminal return/exchange statuses worth surfacing to the customer once
+// order.activeReturn has been cleared server-side — otherwise a refund or
+// exchange resolution happens silently and the "Return / Exchange" button
+// just reappears with no explanation.
+const RESOLVED_RETURN_STATUS = {
+  refunded:          { label: 'Refund Processed',        colorClass: 'text-brand-success bg-brand-success/[9%] border-brand-success/[25%]' },
+  exchange_shipped:  { label: 'Exchange Shipped',         colorClass: 'text-brand-success bg-brand-success/[9%] border-brand-success/[25%]' },
+  completed:         { label: 'Exchange Completed',       colorClass: 'text-brand-success bg-brand-success/[9%] border-brand-success/[25%]' },
+  rejected:          { label: 'Return Request Rejected',  colorClass: 'text-brand-btn bg-brand-btn/[9%] border-brand-btn/[25%]' },
+};
+
 // NOTE: disabled bg (#1F1E16) and disabled text (#5A5548) have no matching
 // brand tokens — kept as arbitrary values.
 const ActionBtn = ({ icon: Icon, label, onClick, colorClass = 'text-brand-muted bg-brand-muted/[9%] border-brand-muted/[25%]', disabled = false }) => (
@@ -43,7 +54,7 @@ const ActionBtn = ({ icon: Icon, label, onClick, colorClass = 'text-brand-muted 
   </button>
 );
 
-const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
+const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null }) => {
   const [expanded, setExpanded] = useState(false);
   const [buyingAgain, setBuyingAgain] = useState(false);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
@@ -65,6 +76,13 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
   const canReturn = status === 'delivered' && !order.activeReturn;
   const hasActiveReturn = status === 'delivered' && !!order.activeReturn;
   const canReview = status === 'delivered';
+
+  // Only show a resolved-return banner once there's no active request left
+  // (activeReturn cleared) and the most recent request actually ended in a
+  // terminal state worth telling the customer about.
+  const resolvedReturnInfo = (!order.activeReturn && latestReturn && RESOLVED_RETURN_STATUS[latestReturn.status])
+    ? RESOLVED_RETURN_STATUS[latestReturn.status]
+    : null;
 
   const handleBuyAgain = async (e) => {
     e.stopPropagation();
@@ -199,6 +217,33 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn }) => {
           />
         )}
       </div>
+
+      {/* Resolved return/exchange status — shown once, until the customer
+          files a new request on this order (which replaces latestReturn). */}
+      {resolvedReturnInfo && (
+        <div className={`mx-4 sm:mx-5 mb-4 px-3 py-2.5 text-xs border font-body ${resolvedReturnInfo.colorClass}`}>
+          <p className="font-semibold tracking-wide uppercase text-[10px]">{resolvedReturnInfo.label}</p>
+          {latestReturn.status === 'refunded' && (
+            <p className="mt-0.5 normal-case opacity-90">
+              ₹{Number(latestReturn.refundAmount || 0).toLocaleString()} refunded
+              {latestReturn.refundMethod === 'wallet' ? ' to your RetroRiwaaz wallet' :
+               latestReturn.refundMethod === 'manual_upi' ? ' via UPI' :
+               ' to your original payment method'}
+              {latestReturn.resolvedAt && ` on ${formatDate(latestReturn.resolvedAt)}`}.
+            </p>
+          )}
+          {(latestReturn.status === 'exchange_shipped' || latestReturn.status === 'completed') && (
+            <p className="mt-0.5 normal-case opacity-90">
+              Your replacement item has shipped{latestReturn.resolvedAt && ` on ${formatDate(latestReturn.resolvedAt)}`} as a new order.
+            </p>
+          )}
+          {latestReturn.status === 'rejected' && (
+            <p className="mt-0.5 normal-case opacity-90">
+              {latestReturn.rejectionReason || 'Your return/exchange request was not approved.'}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Expanded detail */}
       <div

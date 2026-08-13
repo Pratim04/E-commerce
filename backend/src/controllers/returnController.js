@@ -81,6 +81,30 @@ const createReturnRequest = async (req, res) => {
       return res.status(400).json({ message: "There's already an active return/exchange request for this order." });
     }
 
+    // ── Figure out how much of each order line item has already been
+    // used up by a PAST return/exchange request on this order, so the same
+    // item can't be returned or exchanged over and over once a prior
+    // request is resolved (activeReturn only blocks concurrent requests —
+    // it says nothing about requests that already finished). Any request
+    // that wasn't rejected/cancelled counts as consuming that quantity,
+    // including ones still in progress (those are also blocked above via
+    // activeReturn, but we sum them too for safety/defense-in-depth). ─────
+    const priorReturns = await Return.find({
+      order: order._id,
+      status: { $nin: ["rejected", "cancelled"] },
+    });
+    const alreadyConsumedQty = (productId, size) => {
+      let sum = 0;
+      for (const pr of priorReturns) {
+        for (const it of pr.items) {
+          if (it.product.toString() === productId.toString() && (it.size || "") === size) {
+            sum += it.quantity;
+          }
+        }
+      }
+      return sum;
+    };
+
     // ── Rebuild + validate every item against the order's actual items —
     // never trust price/name from the client. ────────────────────────────
     const items = [];
@@ -99,9 +123,17 @@ const createReturnRequest = async (req, res) => {
       if (!orderItem) {
         return res.status(400).json({ message: "One of the items doesn't match this order." });
       }
-      if (quantity > orderItem.quantity) {
+
+      const consumed = alreadyConsumedQty(productId, size);
+      const remaining = orderItem.quantity - consumed;
+      if (remaining <= 0) {
         return res.status(400).json({
-          message: `Cannot ${type} more than ${orderItem.quantity} of "${orderItem.name}".`,
+          message: `"${orderItem.name}" has already been fully returned or exchanged on this order.`,
+        });
+      }
+      if (quantity > remaining) {
+        return res.status(400).json({
+          message: `Cannot ${type} more than ${remaining} of "${orderItem.name}" — ${consumed} already requested previously.`,
         });
       }
 
