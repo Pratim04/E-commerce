@@ -54,7 +54,7 @@ const ActionBtn = ({ icon: Icon, label, onClick, colorClass = 'text-brand-muted 
   </button>
 );
 
-const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null }) => {
+const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fullyReturned = false }) => {
   const [expanded, setExpanded] = useState(false);
   const [buyingAgain, setBuyingAgain] = useState(false);
   const [downloadingInvoice, setDownloadingInvoice] = useState(false);
@@ -73,7 +73,7 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null }) 
   // brand starts acting on it (confirmed/processing/shipped), it can't be
   // self-cancelled anymore. Matches the backend rule in cancelOrder.
   const canCancel = status === 'placed';
-  const canReturn = status === 'delivered' && !order.activeReturn;
+  const canReturn = status === 'delivered' && !order.activeReturn && !fullyReturned;
   const hasActiveReturn = status === 'delivered' && !!order.activeReturn;
   const canReview = status === 'delivered';
 
@@ -225,11 +225,12 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null }) 
           <p className="font-semibold tracking-wide uppercase text-[10px]">{resolvedReturnInfo.label}</p>
           {latestReturn.status === 'refunded' && (
             <p className="mt-0.5 normal-case opacity-90">
-              ₹{Number(latestReturn.refundAmount || 0).toLocaleString()} refunded
-              {latestReturn.refundMethod === 'wallet' ? ' to your RetroRiwaaz wallet' :
-               latestReturn.refundMethod === 'manual_upi' ? ' via UPI' :
-               ' to your original payment method'}
-              {latestReturn.resolvedAt && ` on ${formatDate(latestReturn.resolvedAt)}`}.
+              {latestReturn.refundMethod === 'wallet'
+                ? `₹${Number(latestReturn.refundAmount || 0).toLocaleString()} has been added to your RetroRiwaaz wallet.`
+                : latestReturn.refundMethod === 'manual_upi'
+                  ? `₹${Number(latestReturn.refundAmount || 0).toLocaleString()} has been sent to the UPI ID you provided.`
+                  : `RetroRiwaaz has processed your refund of ₹${Number(latestReturn.refundAmount || 0).toLocaleString()} via Razorpay. As per Razorpay's policy, it will reflect in your bank account within 5–10 business days.`}
+              {latestReturn.resolvedAt && ` (Processed on ${formatDate(latestReturn.resolvedAt)}.)`}
             </p>
           )}
           {(latestReturn.status === 'exchange_shipped' || latestReturn.status === 'completed') && (

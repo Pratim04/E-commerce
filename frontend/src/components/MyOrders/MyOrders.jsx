@@ -55,7 +55,7 @@ const MyOrders = () => {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [trackTarget, setTrackTarget] = useState(null);
   const [returnTarget, setReturnTarget] = useState(null);
-  const [latestReturnByOrder, setLatestReturnByOrder] = useState({});
+  const [returnsByOrder, setReturnsByOrder] = useState({}); // orderId -> [returns], newest first
   const [exchangeableProductIds, setExchangeableProductIds] = useState(new Set());
   const [productSizes, setProductSizes] = useState({});
   const [searchFocused, setSearchFocused] = useState(false);
@@ -76,10 +76,13 @@ const MyOrders = () => {
     };
     fetchOrders();
 
-    // Pull every return/exchange request the customer has ever filed, and
-    // keep only the most recent one per order — this is what lets the order
-    // card show "Refund Processed" / "Exchange Shipped" / "Rejected" once a
-    // request is resolved, instead of the button just silently reappearing.
+    // Pull every return/exchange request the customer has ever filed, grouped
+    // by order (newest first) — this powers two things: (1) showing "Refund
+    // Processed" / "Exchange Shipped" / "Rejected" once a request resolves,
+    // instead of the button just silently reappearing, and (2) knowing when
+    // every item on an order has already been returned/exchanged so the
+    // "Return / Exchange" button can be hidden instead of letting the
+    // customer file a request that's just going to be rejected again.
     const fetchReturns = async () => {
       try {
         const res = await api.get("/returns/my");
@@ -87,12 +90,11 @@ const MyOrders = () => {
         (res.data.returns || []).forEach((ret) => {
           const orderId = typeof ret.order === "string" ? ret.order : ret.order?._id;
           if (!orderId) return;
-          const existing = map[orderId];
-          if (!existing || new Date(ret.createdAt) > new Date(existing.createdAt)) {
-            map[orderId] = ret;
-          }
+          if (!map[orderId]) map[orderId] = [];
+          map[orderId].push(ret);
         });
-        setLatestReturnByOrder(map);
+        Object.values(map).forEach((list) => list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+        setReturnsByOrder(map);
       } catch (err) {
         console.error("Failed to fetch return/exchange history:", err);
       }
@@ -128,6 +130,44 @@ const MyOrders = () => {
       filter === 'Cancelled' ? o.orderStatus === 'cancelled' : true
     );
   }, [orders, filter]);
+
+  // Most recent return/exchange request per order — drives the "Refund
+  // Processed" / "Exchange Shipped" / "Rejected" banner on each card.
+  const latestReturnByOrder = useMemo(() => {
+    const out = {};
+    Object.entries(returnsByOrder).forEach(([orderId, list]) => {
+      out[orderId] = list[0];
+    });
+    return out;
+  }, [returnsByOrder]);
+
+  // Whether every item on an order has already been fully consumed by past
+  // return/exchange requests (rejected/cancelled ones don't count — they
+  // free that quantity back up). Once true, hide the "Return / Exchange"
+  // button entirely instead of letting the customer file a request the
+  // backend is just going to reject.
+  const fullyReturnedByOrder = useMemo(() => {
+    const out = {};
+    orders.forEach((order) => {
+      const list = returnsByOrder[order._id] || [];
+      const consumed = {};
+      list.forEach((ret) => {
+        if (ret.status === "rejected" || ret.status === "cancelled") return;
+        (ret.items || []).forEach((it) => {
+          const productId = typeof it.product === "string" ? it.product : it.product?._id;
+          const key = `${productId}_${it.size || ""}`;
+          consumed[key] = (consumed[key] || 0) + it.quantity;
+        });
+      });
+      const items = order.items || [];
+      out[order._id] = items.length > 0 && items.every((item) => {
+        const productId = typeof item.product === "string" ? item.product : item.product?._id;
+        const key = `${productId}_${item.size || ""}`;
+        return (consumed[key] || 0) >= item.quantity;
+      });
+    });
+    return out;
+  }, [orders, returnsByOrder]);
 
   const filtered = useSearch(statusFiltered, search, [
     '_id',
@@ -194,7 +234,10 @@ const MyOrders = () => {
     // The order this return belongs to now has an activeReturn set server-side —
     // reflect that immediately so the button/status updates without a refetch.
     setOrders((prev) => prev.map((o) => (o._id === ret.order ? { ...o, activeReturn: ret._id } : o)));
-    setLatestReturnByOrder((prev) => ({ ...prev, [ret.order]: ret }));
+    setReturnsByOrder((prev) => ({
+      ...prev,
+      [ret.order]: prev[ret.order] ? [ret, ...prev[ret.order]] : [ret],
+    }));
   };
 
   if (loading) {
@@ -320,6 +363,7 @@ const MyOrders = () => {
                   onTrack={o => setTrackTarget(o)}
                   onReturn={o => setReturnTarget(o)}
                   latestReturn={latestReturnByOrder[order._id]}
+                  fullyReturned={!!fullyReturnedByOrder[order._id]}
                 />
               </div>
             ))

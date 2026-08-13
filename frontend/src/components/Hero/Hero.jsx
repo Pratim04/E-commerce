@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, EffectFade } from "swiper/modules";
+
+import "swiper/css";
+import "swiper/css/effect-fade";
 
 import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.webp";
 import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.webp";
@@ -44,6 +49,8 @@ const slides = [
 
 const MAX_ZOOM = 0.30;
 const OVERLAY_FADE_AMOUNT = 0.30;
+const SLIDE_INTERVAL = 5000; // ms — matches the old setInterval delay
+const TEXT_FADE_MS = 200;    // how long the text fades out before swapping content
 
 // Mobile classes (below sm breakpoint)
 const MOBILE_POSITION_CLASSES = {
@@ -78,23 +85,18 @@ const DESKTOP_POSITION_CLASSES = {
 };
 
 export default function Hero() {
-  const [current, setCurrent] = useState(0);
-  const [fading, setFading] = useState(false);
+  // activeIndex now comes from Swiper's onSlideChange instead of a manual
+  // setInterval loop — Swiper owns the timing/autoplay/transition.
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [textVisible, setTextVisible] = useState(true);
   const [scale, setScale] = useState(1);
   const [overlayOpacity, setOverlayOpacity] = useState(1);
   const sectionRef = useRef(null);
+  const swiperRef = useRef(null);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setFading(true);
-      setTimeout(() => {
-        setCurrent((prev) => (prev + 1) % slides.length);
-        setFading(false);
-      }, 400);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
+  // Scroll-based Ken Burns zoom + overlay fade — unchanged, still driven by
+  // window scroll position, just applied to the Swiper's wrapper now instead
+  // of a single <img>.
   useEffect(() => {
     const handleScroll = () => {
       const section = sectionRef.current;
@@ -114,11 +116,20 @@ export default function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const slide = slides[current];
+  const slide = slides[activeIndex];
   const mobileClasses = MOBILE_POSITION_CLASSES[slide.mobilePosition] || MOBILE_POSITION_CLASSES["bottom-left"];
   const desktopClasses = DESKTOP_POSITION_CLASSES[slide.desktopPosition] || DESKTOP_POSITION_CLASSES["bottom-left"];
 
-  const gradientLayer = `linear-gradient(to top, rgba(0,0,0,${(0.7 * overlayOpacity).toFixed(2)}) 0%, rgba(0,0,0,${(0.4 * overlayOpacity).toFixed(2)}) 50%, rgba(0,0,0,${(0.2 * overlayOpacity).toFixed(2)}) 100%)`;
+  // Called by Swiper whenever the active slide changes (autoplay or manual
+  // dot click). We briefly fade the text out, swap it to match the new
+  // slide, then fade it back in — same feel as the old `fading` state.
+  const handleSlideChange = (swiper) => {
+    setTextVisible(false);
+    setTimeout(() => {
+      setActiveIndex(swiper.realIndex); // realIndex accounts for loop clones
+      setTextVisible(true);
+    }, TEXT_FADE_MS);
+  };
 
   return (
     <section
@@ -128,22 +139,38 @@ export default function Hero() {
       <div className="absolute inset-0">
         <div className="absolute inset-0 overflow-hidden">
           <div
-            className={`absolute inset-0 transition-opacity duration-500 ${fading ? "opacity-0" : "opacity-100"}`}
             style={{
               transform: `scale(${scale})`,
               transformOrigin: "center center",
               willChange: "transform",
             }}
+            className="absolute inset-0"
           >
-            <picture className="block w-full h-full">
-              <source media="(max-width: 767px)" srcSet={slide.MobileBg} />
-              <img
-                src={slide.DesktopBg}
-                alt=""
-                className="w-full h-full object-cover object-center brightness-90"
-                aria-hidden="true"
-              />
-            </picture>
+            <Swiper
+              modules={[Autoplay, EffectFade]}
+              effect="fade"
+              fadeEffect={{ crossFade: true }}
+              speed={600}
+              autoplay={{ delay: SLIDE_INTERVAL, disableOnInteraction: false }}
+              loop
+              onSwiper={(swiper) => { swiperRef.current = swiper; }}
+              onSlideChange={handleSlideChange}
+              className="w-full h-full"
+            >
+              {slides.map((s) => (
+                <SwiperSlide key={s.id}>
+                  <picture className="block w-full h-full">
+                    <source media="(max-width: 767px)" srcSet={s.MobileBg} />
+                    <img
+                      src={s.DesktopBg}
+                      alt=""
+                      className="w-full h-full object-cover object-center brightness-90"
+                      aria-hidden="true"
+                    />
+                  </picture>
+                </SwiperSlide>
+              ))}
+            </Swiper>
           </div>
 
           <div
@@ -157,7 +184,7 @@ export default function Hero() {
           className={`absolute inset-0 flex flex-col px-6 sm:px-12 max-w-7xl mx-auto ${mobileClasses} ${desktopClasses}`}
         >
           <div
-            className={`transition-all duration-500 ${fading ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}
+            className={`transition-all duration-500 ${textVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
             <h1
               className="font-display font-black text-brand-heading leading-none mb-0 text-[2.25rem] sm:text-[clamp(2.5rem,8vw,7rem)]"
@@ -184,13 +211,15 @@ export default function Hero() {
           </div>
         </div>
 
+        {/* Custom pagination dots — kept exactly as before, just wired to
+            control the Swiper instance via swiperRef instead of setCurrent. */}
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-10">
           {slides.map((_, i) => (
             <button
               key={i}
-              onClick={() => setCurrent(i)}
+              onClick={() => swiperRef.current?.slideToLoop(i)}
               aria-label={`Slide ${i + 1}`}
-              className={`h-1 rounded-full transition-all duration-300 ${i === current ? "w-8 bg-brand-red" : "w-2 bg-brand-cream"
+              className={`h-1 rounded-full transition-all duration-300 ${i === activeIndex ? "w-8 bg-brand-red" : "w-2 bg-brand-cream"
                 }`}
             />
           ))}
