@@ -10,9 +10,9 @@ import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.w
 import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.webp";
 import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThree.webp";
 
-import DesktopSlideOne from "../../assets/HeroBanner/SlideShowB/Desktop/SlideThree.webp";
+import DesktopSlideOne from "../../assets/HeroBanner/SlideShowB/Desktop/SlideOne.webp";
 import DesktopSlideTwo from "../../assets/HeroBanner/SlideShowB/Desktop/SlideTwo.webp";
-import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/SlideOne.webp";
+import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/Slidethree.webp";
 
 const slides = [
   {
