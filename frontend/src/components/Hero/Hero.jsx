@@ -12,7 +12,7 @@ import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThr
 
 import DesktopSlideOne from "../../assets/HeroBanner/SlideShowB/Desktop/SlideOne.webp";
 import DesktopSlideTwo from "../../assets/HeroBanner/SlideShowB/Desktop/SlideTwo.webp";
-import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/Slidethree.webp";
+import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/SlideThree.webp";
 
 const slides = [
   {
