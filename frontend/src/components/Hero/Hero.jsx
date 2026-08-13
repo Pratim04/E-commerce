@@ -10,23 +10,26 @@ import MobileSlideOne from "../../assets/HeroBanner/SlideShowB/Mobile/SlideOne.w
 import MobileSlideTwo from "../../assets/HeroBanner/SlideShowB/Mobile/SlideTwo.webp";
 import MobileSlideThree from "../../assets/HeroBanner/SlideShowB/Mobile/SlideThree.webp";
 
+import DesktopSlideOne from "../../assets/HeroBanner/SlideShowB/Desktop/SlideThree.webp";
+import DesktopSlideTwo from "../../assets/HeroBanner/SlideShowB/Desktop/SlideTwo.webp";
+import DesktopSlideThree from "../../assets/HeroBanner/SlideShowB/Desktop/SlideOne.webp";
+
 const slides = [
   {
     id: 1,
     MobileBg: MobileSlideOne,
-    DesktopBg: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80",
+    DesktopBg: DesktopSlideOne,
     tagline: "Jeans",
     sub: "Custom clothing crafted for the fearless.",
     cta: "Retroriwaaz Originals",
     href: "/customized",
-    // independent knobs per screen size
     mobilePosition: "top-left",
     desktopPosition: "bottom-left",
   },
   {
     id: 2,
     MobileBg: MobileSlideTwo,
-    DesktopBg: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=80",
+    DesktopBg: DesktopSlideTwo,
     tagline: "Jeans",
     sub: "Made for uncommon personalities",
     cta: "Chic & Casuals",
@@ -37,7 +40,7 @@ const slides = [
   {
     id: 3,
     MobileBg: MobileSlideThree,
-    DesktopBg: "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80",
+    DesktopBg: DesktopSlideThree,
     tagline: "Jeans",
     sub: "Your vibe. Your denim.",
     cta: "Shop All",
@@ -86,7 +89,7 @@ const DESKTOP_POSITION_CLASSES = {
 
 export default function Hero() {
   // activeIndex now comes from Swiper's onSlideChange instead of a manual
-  // setInterval loop — Swiper owns the timing/autoplay/transition.
+  // setInterval loop — Swiper owns the timing/autoplay/transition/drag.
   const [activeIndex, setActiveIndex] = useState(0);
   const [textVisible, setTextVisible] = useState(true);
   const [scale, setScale] = useState(1);
@@ -94,9 +97,8 @@ export default function Hero() {
   const sectionRef = useRef(null);
   const swiperRef = useRef(null);
 
-  // Scroll-based Ken Burns zoom + overlay fade — unchanged, still driven by
-  // window scroll position, just applied to the Swiper's wrapper now instead
-  // of a single <img>.
+  // Scroll-based Ken Burns zoom + overlay fade — unchanged, just applied to
+  // the Swiper's wrapper now instead of a single <img>.
   useEffect(() => {
     const handleScroll = () => {
       const section = sectionRef.current;
@@ -116,17 +118,22 @@ export default function Hero() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const slide = slides[activeIndex];
+  // Guard against out-of-range index (loop mode can briefly report an
+  // invalid realIndex while it sets up its clone slides).
+  const slide = slides[activeIndex] || slides[0];
   const mobileClasses = MOBILE_POSITION_CLASSES[slide.mobilePosition] || MOBILE_POSITION_CLASSES["bottom-left"];
   const desktopClasses = DESKTOP_POSITION_CLASSES[slide.desktopPosition] || DESKTOP_POSITION_CLASSES["bottom-left"];
 
-  // Called by Swiper whenever the active slide changes (autoplay or manual
-  // dot click). We briefly fade the text out, swap it to match the new
-  // slide, then fade it back in — same feel as the old `fading` state.
+  // Called by Swiper whenever the active slide changes (autoplay, manual
+  // drag/swipe, or dot click). We briefly fade the text out, swap it to
+  // match the new slide, then fade it back in — same feel as the old
+  // `fading` state.
   const handleSlideChange = (swiper) => {
+    const nextIndex = swiper.realIndex; // realIndex accounts for loop clones
+    if (typeof nextIndex !== "number" || nextIndex < 0 || nextIndex >= slides.length) return;
     setTextVisible(false);
     setTimeout(() => {
-      setActiveIndex(swiper.realIndex); // realIndex accounts for loop clones
+      setActiveIndex(nextIndex);
       setTextVisible(true);
     }, TEXT_FADE_MS);
   };
@@ -153,9 +160,12 @@ export default function Hero() {
               speed={600}
               autoplay={{ delay: SLIDE_INTERVAL, disableOnInteraction: false }}
               loop
+              observer
+              observeParents
               onSwiper={(swiper) => { swiperRef.current = swiper; }}
               onSlideChange={handleSlideChange}
               className="w-full h-full"
+              style={{ height: "100%" }}
             >
               {slides.map((s) => (
                 <SwiperSlide key={s.id}>
@@ -174,14 +184,14 @@ export default function Hero() {
           </div>
 
           <div
-            className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20"
+            className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/20 pointer-events-none"
             style={{ opacity: overlayOpacity, willChange: "opacity" }}
           ></div>
         </div>
 
         {/* Position driven per-slide, independently for mobile vs desktop */}
         <div
-          className={`absolute inset-0 flex flex-col px-6 sm:px-12 max-w-7xl mx-auto ${mobileClasses} ${desktopClasses}`}
+          className={`absolute inset-0 flex flex-col px-6 sm:px-12 max-w-7xl mx-auto pointer-events-none ${mobileClasses} ${desktopClasses}`}
         >
           <div
             className={`transition-all duration-500 ${textVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
