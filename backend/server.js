@@ -46,7 +46,8 @@ app.use("/api/wallet", require("./src/routes/walletRoutes"));
 app.use("/api/admin/notifications", require("./src/routes/notificationRoutes"));
 
 // Health check
-app.get("/", (req, res) => res.json({ message: "Retroriwaaz API running" }));
+// app.get("/", (req, res) => res.json({ message: "Retroriwaaz API running" }));
+app.use("/api/health", require("./src/routes/healthRoutes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
