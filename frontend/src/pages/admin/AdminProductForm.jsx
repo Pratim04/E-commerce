@@ -8,6 +8,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Plus, X, Upload, Loader } from "lucide-react";
 import api from "../../services/api";
 import { SIZE_CHART_OPTIONS, DEFAULT_SIZE_CHART_KEY } from "../../data/sizeCharts";
+import ImageCropModal, { PRODUCT_IMAGE_ASPECT } from "../../components/Admin/ImageCropModal";
+import { getCroppedImageFile } from "../../utils/cropImage";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
@@ -48,6 +50,16 @@ export default function AdminProductForm() {
   const [success, setSuccess] = useState("");
   const [newColor, setNewColor] = useState("#C0202A");
   const [uploading, setUploading] = useState(false);
+
+  // ── Image adjustment (crop/zoom/position) queue ─────────────────────
+  // Selected files are NOT uploaded immediately. Each one is routed through
+  // the ImageCropModal first; only once the admin hits "Apply" does the
+  // resulting cropped File get handed to the existing upload logic below.
+  const [cropQueue, setCropQueue] = useState([]); // File[] still waiting to be adjusted
+  const [cropIndex, setCropIndex] = useState(0);
+  const [cropImageSrc, setCropImageSrc] = useState(null); // object URL for the current file
+  const [pendingUploadFiles, setPendingUploadFiles] = useState([]); // cropped Files collected so far
+  const [cropApplying, setCropApplying] = useState(false);
 
   // If edit mode — fetch existing product
   useEffect(() => {
@@ -140,8 +152,10 @@ export default function AdminProductForm() {
   const removeColor = (c) => setForm(prev => ({ ...prev, colors: prev.colors.filter(x => x !== c) }));
 
   // ── Image Upload ───────────────────────────────────────────────────
-  const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files);
+  // Actual upload call is untouched from the original implementation — it
+  // just now runs on the cropped File(s) produced by the adjustment modal
+  // instead of the raw file(s) straight off disk.
+  const uploadFiles = async (files) => {
     if (!files.length) return;
 
     setUploading(true);
@@ -166,8 +180,77 @@ export default function AdminProductForm() {
       setError("Image upload failed. Please try again.");
     } finally {
       setUploading(false);
-      // Reset file input so same file can be re-uploaded
-      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  // Selecting file(s) no longer uploads immediately — it queues them for
+  // the adjustment modal, one image at a time.
+  const handleFileSelect = (e) => {
+    const files = Array.from(e.target.files);
+    // Reset the input right away so re-selecting the same file later works,
+    // same as the original behaviour.
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (!files.length) return;
+
+    const invalid = files.filter((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type));
+    if (invalid.length) {
+      setError("Please select JPG, PNG, or WebP images only.");
+      return;
+    }
+
+    setError("");
+    setPendingUploadFiles([]);
+    setCropQueue(files);
+    setCropIndex(0);
+    setCropImageSrc(URL.createObjectURL(files[0]));
+  };
+
+  const closeCropModal = () => {
+    if (cropImageSrc) URL.revokeObjectURL(cropImageSrc);
+    setCropImageSrc(null);
+    setCropQueue([]);
+    setCropIndex(0);
+  };
+
+  const advanceCropQueue = (collectedFiles) => {
+    if (cropImageSrc) URL.revokeObjectURL(cropImageSrc);
+
+    const nextIndex = cropIndex + 1;
+    if (nextIndex < cropQueue.length) {
+      setCropIndex(nextIndex);
+      setCropImageSrc(URL.createObjectURL(cropQueue[nextIndex]));
+    } else {
+      // Queue finished — hand every adjusted image to the existing upload logic.
+      setCropImageSrc(null);
+      setCropQueue([]);
+      setCropIndex(0);
+      setPendingUploadFiles([]);
+      if (collectedFiles.length) uploadFiles(collectedFiles);
+    }
+  };
+
+  // "Cancel" on the adjustment modal discards just that one selected image
+  // and moves on to the next queued file (if any) — nothing gets uploaded.
+  const handleCropCancel = () => {
+    setCropApplying(false);
+    advanceCropQueue(pendingUploadFiles);
+  };
+
+  // "Apply" generates the final cropped File from the user's positioning
+  // and queues it for upload once every selected image has been adjusted.
+  const handleCropApply = async (pixelCrop) => {
+    setCropApplying(true);
+    try {
+      const currentFile = cropQueue[cropIndex];
+      const croppedFile = await getCroppedImageFile(cropImageSrc, pixelCrop, currentFile);
+      const collected = [...pendingUploadFiles, croppedFile];
+      setPendingUploadFiles(collected);
+      setCropApplying(false);
+      advanceCropQueue(collected);
+    } catch (err) {
+      setCropApplying(false);
+      setError("Could not process the adjusted image. Please try again.");
+      closeCropModal();
     }
   };
 
@@ -573,7 +656,7 @@ export default function AdminProductForm() {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 multiple
-                onChange={handleImageUpload}
+                onChange={handleFileSelect}
                 className="hidden"
               />
               <button
@@ -635,6 +718,16 @@ export default function AdminProductForm() {
 
         </form>
       </div>
+
+      {cropImageSrc && (
+        <ImageCropModal
+          imageSrc={cropImageSrc}
+          aspect={PRODUCT_IMAGE_ASPECT}
+          onCancel={handleCropCancel}
+          onApply={handleCropApply}
+          applying={cropApplying}
+        />
+      )}
     </div>
   );
 }
