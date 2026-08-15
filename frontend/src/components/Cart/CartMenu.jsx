@@ -88,7 +88,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
               {/* Surprise gift teaser */}
               <div className="mt-4 mb-3 px-3 py-2 rounded-md bg-brand-btn/10 border border-brand-btn/30 text-center">
                 <p className="m-0 text-[12px] font-semibold text-brand-cream font-body tracking-wide">
-                  Plot Twist: There&rsquo;s a surprise gift 🎁!.
+                  Plot Twist: There&rsquo;s a surprise gift 🎁!
                 </p>
               </div>
 
