@@ -57,7 +57,7 @@ export function CartWishlistProvider({ children }) {
     if (isLoggedIn) {
       try {
         const res = await api.post("/cart/add", {
-          productId, name: product.name, image, price: product.price,
+          productId, name: product.name, image, price: product.price, originalPrice: product.originalPrice || 0,
           category: product.category, colors: product.colors, selectedSize, quantity: 1,
         });
         setCartItems(normalizeServerItems(res.data.cart.items));
@@ -88,7 +88,7 @@ export function CartWishlistProvider({ children }) {
             i.id === productId && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i
           );
         }
-        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, category: product.category, colors: product.colors, selectedSize, quantity: 1, inStock }];
+        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, originalPrice: product.originalPrice || 0, category: product.category, colors: product.colors, selectedSize, quantity: 1, inStock }];
       });
       return result;
     }
@@ -191,6 +191,13 @@ export function CartWishlistProvider({ children }) {
   const discount = couponApplied && appliedCoupon ? appliedCoupon.discount : 0;
   const total = subtotal - discount;
   const totalCartItems = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+
+  // ── Price Details (MRP / savings) ───────────────────────────────────────
+  // Falls back to `price` per item when no originalPrice is set, so items
+  // added before this field existed (or with no MRP markup) just show ₹0
+  // "Discount on MRP" instead of breaking the math.
+  const mrpTotal = cartItems.reduce((sum, i) => sum + (i.originalPrice || i.price) * i.quantity, 0);
+  const mrpDiscount = Math.max(0, mrpTotal - subtotal);
 
   // ── WISHLIST ─────────────────────────────────────────────────────────
   const [wishlistItems, setWishlistItems] = useState([]);
@@ -316,7 +323,7 @@ export function CartWishlistProvider({ children }) {
         cartItems, isLoggedIn, cartLoading, couponCode, setCouponCode, couponApplied, appliedCoupon,
         addToCart, removeFromCart, increaseQty, decreaseQty, clearCart,
         applyCoupon, removeCoupon, mergeGuestCartOnLogin, resetCartOnLogout,
-        subtotal, discount, total, totalCartItems,
+        subtotal, discount, total, totalCartItems, mrpTotal, mrpDiscount,
         wishlistItems, wishlistLoading, toggleWishlist, removeFromWishlist,
         isWishlisted, totalWishlistItems, totalSavings,
         mergeGuestWishlistOnLogin, resetWishlistOnLogout,

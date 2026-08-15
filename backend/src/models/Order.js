@@ -57,6 +57,14 @@ const orderSchema = new mongoose.Schema(
     discount:       { type: Number, default: 0 },
     couponCode:     { type: String, default: "" },
     walletAmountUsed: { type: Number, default: 0 }, // store-wallet credit applied at checkout
+
+    // ── Payment-method-based adjustments ────────────────────────────────────
+    // Online payment (Razorpay) gets a small flat discount to nudge people
+    // away from COD; COD instead carries a flat handling fee. Only one of
+    // the two is ever non-zero on a given order, decided by paymentMethod.
+    onlinePaymentDiscount: { type: Number, default: 0 },
+    codHandlingFee:        { type: Number, default: 0 },
+
     total:          { type: Number, required: true },
 
     // Razorpay fields

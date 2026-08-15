@@ -1,11 +1,15 @@
 import React, { useState } from "react";
-import { Tag, X, CheckCircle } from "lucide-react";
+import { Tag, X, CheckCircle, ChevronRight } from "lucide-react";
 import { useLaunchLock } from "../../context/LaunchLockcontext";
+import PriceDetails from "./PriceDetails";
+import OffersModal from "../Coupons/OffersModal";
 
 export default function CartSummary({
   subtotal,
   discount,
   total,
+  mrpTotal,
+  mrpDiscount,
   couponCode,
   setCouponCode,
   couponApplied,
@@ -16,6 +20,7 @@ export default function CartSummary({
 }) {
   const [couponMsg, setCouponMsg] = useState(null);
   const [applying, setApplying] = useState(false);
+  const [offersOpen, setOffersOpen] = useState(false);
   const { locked } = useLaunchLock();
 
   const handleApply = async () => {
@@ -24,6 +29,16 @@ export default function CartSummary({
     setApplying(false);
     setCouponMsg(result);
     setTimeout(() => setCouponMsg(null), 3000);
+  };
+
+  // Applying a coupon tapped inside the "View All Offers" modal — same
+  // codepath as the manual input, just with an explicit code override.
+  const handleApplyFromModal = async (code) => {
+    setCouponCode(code);
+    const result = await onApplyCoupon(code);
+    setCouponMsg(result);
+    setTimeout(() => setCouponMsg(null), 3000);
+    return result;
   };
 
   return (
@@ -73,31 +88,30 @@ export default function CartSummary({
             {couponMsg.message}
           </p>
         )}
+
+        {/* View All Offers */}
+        <button
+          type="button"
+          onClick={() => setOffersOpen(true)}
+          className="w-full flex items-center justify-center gap-1 bg-transparent border-none cursor-pointer text-brand-btn text-xs font-bold font-body mt-3 py-1"
+        >
+          View All Offers <ChevronRight size={13} />
+        </button>
       </div>
 
       {/* Price breakdown */}
-      <div className="px-6 py-3 border-t border-brand-muted flex flex-col gap-2">
-        <div className="flex justify-between">
-          <span className="text-xs text-brand-muted">Subtotal</span>
-          <span className="text-xs text-brand-muted">₹{subtotal.toLocaleString()}</span>
-        </div>
-
-        {discount > 0 && (
-          <div className="flex justify-between">
-            <span className="text-xs text-brand-success">Discount{appliedCoupon?.code ? ` (${appliedCoupon.code})` : ""}</span>
-            <span className="text-xs text-brand-success">−₹{discount.toLocaleString()}</span>
-          </div>
-        )}
-
-        {/* Divider */}
-        <div className="border-t border-brand-muted pt-2 flex justify-between">
-          <span className="text-sm font-bold text-brand-gold">Total</span>
-          <span className="text-sm font-bold text-brand-gold">₹{total.toLocaleString()}</span>
-        </div>
+      <div className="px-6 py-3 border-t border-brand-muted">
+        <PriceDetails
+          mrpTotal={mrpTotal}
+          mrpDiscount={mrpDiscount}
+          couponDiscount={discount}
+          total={total}
+          onApplyCouponClick={() => setOffersOpen(true)}
+        />
       </div>
 
       {/* Checkout button */}
-      <div className="px-6 pb-6">
+      <div className="px-6 pb-6 pt-3">
         <button
           onClick={onCheckout}
           disabled={locked}
@@ -111,6 +125,15 @@ export default function CartSummary({
           {locked ? "Launching Soon" : "Proceed to Checkout"}
         </button>
       </div>
+
+      <OffersModal
+        isOpen={offersOpen}
+        onClose={() => setOffersOpen(false)}
+        mode="apply"
+        onApply={handleApplyFromModal}
+        appliedCode={appliedCoupon?.code || ""}
+        subtotal={subtotal}
+      />
     </div>
   );
 }

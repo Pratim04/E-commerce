@@ -26,7 +26,7 @@ router.get("/", protect, async (req, res) => {
 // POST /api/cart/add
 router.post("/add", protect, async (req, res) => {
     try {
-        const { productId, name, image, price, category, colors, selectedSize, quantity } = req.body;
+        const { productId, name, image, price, originalPrice, category, colors, selectedSize, quantity } = req.body;
         if (!productId || !selectedSize) {
             return res.status(400).json({ message: "productId and selectedSize are required" });
         }
@@ -50,7 +50,7 @@ router.post("/add", protect, async (req, res) => {
         if (existing) {
             existing.quantity += requestedQty;
     } else {
-            cart.items.push({ productId, name, image, price, category, colors, selectedSize, quantity: requestedQty });
+            cart.items.push({ productId, name, image, price, originalPrice: originalPrice || 0, category, colors, selectedSize, quantity: requestedQty });
         }
     await cart.save();
         res.json({ cart });
@@ -168,6 +168,7 @@ router.post("/merge", protect, async (req, res) => {
             name: guestItem.name,
             image: guestItem.image,
             price: guestItem.price,
+            originalPrice: guestItem.originalPrice || 0,
             category: guestItem.category,
             colors: guestItem.colors,
             selectedSize: guestItem.selectedSize,

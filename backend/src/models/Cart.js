@@ -5,6 +5,7 @@ const cartItemSchema = new mongoose.Schema({
     name: { type: String, required: true },
     image: { type: String, default: "" },
     price: { type: Number, required: true },
+    originalPrice: { type: Number, default: 0 }, // pre-discount MRP, for "Original MRP" / savings display; 0/absent = same as price
     category: { type: String, default: "" },
     colors: { type: [String], default: [] },
     selectedSize: { type: String, required: true },

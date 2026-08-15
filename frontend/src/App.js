@@ -128,6 +128,8 @@ function AppInner() {
     subtotal,
     discount,
     total,
+    mrpTotal,
+    mrpDiscount,
   } = useCartWishlist();
 
   // Build a cart object shaped like the old useCart() return value
@@ -143,6 +145,8 @@ function AppInner() {
     decreaseQty,
     clearCart,
     applyCoupon,
+    mrpTotal,
+    mrpDiscount,
     removeCoupon,
     subtotal,
     discount,

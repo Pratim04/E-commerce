@@ -21,6 +21,8 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
     discount,
     total,
     totalItems,
+    mrpTotal,
+    mrpDiscount,
   } = cart;
 
   return (
@@ -100,6 +102,8 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
                 subtotal={subtotal}
                 discount={discount}
                 total={total}
+                mrpTotal={mrpTotal}
+                mrpDiscount={mrpDiscount}
                 couponCode={couponCode}
                 setCouponCode={setCouponCode}
                 couponApplied={couponApplied}

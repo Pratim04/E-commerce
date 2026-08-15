@@ -25,6 +25,13 @@ const generateOrderNumber = () => {
   return "RR" + Date.now().toString().slice(-8) + rand;
 };
 
+// ── Payment-method-based adjustments ─────────────────────────────────────────
+// Flat ₹30 off for paying online (Razorpay), flat ₹50 handling fee for COD.
+// Kept server-side as the source of truth — never trust a client-sent
+// amount for either of these, same principle as price/subtotal below.
+const ONLINE_PAYMENT_DISCOUNT = 30;
+const COD_HANDLING_FEE = 50;
+
 // ── Helper: record that a coupon was actually used on a confirmed order.
 // Increments the coupon's global usedCount (enforces admin's usageLimit) and,
 // if this user/email previously claimed it (e.g. via the welcome popup),
@@ -183,14 +190,25 @@ const placeOrder = async (req, res) => {
 
     const total = Math.max(0, subtotal - discount);
 
+    // ── Payment-method adjustment: ₹30 off for paying online, ₹50 handling
+    // fee for COD. Applied after the coupon discount, before wallet credit. ──
+    let onlinePaymentDiscount = 0;
+    let codHandlingFee = 0;
+    if (paymentMethod === "razorpay") {
+      onlinePaymentDiscount = Math.min(ONLINE_PAYMENT_DISCOUNT, total);
+    } else if (paymentMethod === "cod") {
+      codHandlingFee = COD_HANDLING_FEE;
+    }
+    const totalAfterPaymentAdjustment = Math.max(0, total - onlinePaymentDiscount + codHandlingFee);
+
     // ── Apply store-wallet credit, if the customer opted to use it. Clamped
     // server-side to both their actual balance and the order total — never
     // trust a client-sent amount directly. ──────────────────────────────────
     const requestedWallet = Math.max(0, Number(useWalletAmount) || 0);
     const walletAmountUsed = requestedWallet > 0
-      ? Math.min(Math.floor(requestedWallet), Math.floor(req.user.walletBalance || 0), total)
+      ? Math.min(Math.floor(requestedWallet), Math.floor(req.user.walletBalance || 0), totalAfterPaymentAdjustment)
       : 0;
-    const payableTotal = Math.max(0, total - walletAmountUsed);
+    const payableTotal = Math.max(0, totalAfterPaymentAdjustment - walletAmountUsed);
 
     // ── Reserve stock atomically before creating the order. ─────────────────
     let reserved;
@@ -236,6 +254,8 @@ const placeOrder = async (req, res) => {
         discount,
         couponCode:     normalizedCouponCode,
         walletAmountUsed,
+        onlinePaymentDiscount,
+        codHandlingFee,
         total: payableTotal,
       });
     } catch (error) {

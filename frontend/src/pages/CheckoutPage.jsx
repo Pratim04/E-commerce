@@ -1,12 +1,20 @@
 // pages/CheckoutPage.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, Tag, X, CheckCircle } from "lucide-react";
+import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, X, CheckCircle, ChevronRight } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import { getOptimizedImage } from "../utils/cloudinaryImage";
 import api from "../services/api";
 import AvailableOffers from "../components/Coupons/AvailableOffers";
+import OffersModal from "../components/Coupons/OffersModal";
+import PriceDetails from "../components/Cart/PriceDetails";
+
+// Flat payment-method incentives — kept in sync with the server-side
+// constants in orderController.js. Purely a display mirror here; the
+// backend recomputes and enforces these amounts itself.
+const ONLINE_PAYMENT_DISCOUNT = 30;
+const COD_HANDLING_FEE = 50;
 
 const EMPTY_ADDRESS = {
     fullName: "", phone: "", email: "",
@@ -16,7 +24,7 @@ const EMPTY_ADDRESS = {
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
-    const { cartItems, subtotal, deliveryCharge, discount, total, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCartWishlist();
+    const { cartItems, subtotal, deliveryCharge, discount, total, mrpTotal, mrpDiscount, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCartWishlist();
     const { locked } = useLaunchLock();
 
     const [address, setAddress] = useState(EMPTY_ADDRESS);
@@ -29,6 +37,7 @@ export default function CheckoutPage() {
     const [walletBalance, setWalletBalance] = useState(0);
     const [useWallet, setUseWallet] = useState(false);
     const [couponMsg, setCouponMsg] = useState(null);
+    const [offersOpen, setOffersOpen] = useState(false);
 
     // Applying a coupon from the "Available Offers" list at checkout —
     // works the same as applying it back on the cart page.
@@ -36,6 +45,7 @@ export default function CheckoutPage() {
         const result = await applyCoupon(code);
         setCouponMsg(result);
         setTimeout(() => setCouponMsg(null), 3000);
+        return result;
     };
 
     useEffect(() => {
@@ -44,10 +54,20 @@ export default function CheckoutPage() {
             .catch(err => console.error("Failed to load wallet balance:", err));
     }, []);
 
+    // ── Payment method adjustment ────────────────────────────────────────
+    // Only applied once a method is actually selected — signed rupee value:
+    // negative = discount (Pay Online), positive = surcharge (COD fee).
+    const paymentAdjustment = paymentMethod === "razorpay"
+        ? -Math.min(ONLINE_PAYMENT_DISCOUNT, total)
+        : paymentMethod === "cod"
+            ? COD_HANDLING_FEE
+            : 0;
+    const totalAfterPaymentAdjustment = Math.max(0, total + paymentAdjustment);
+
     // Clamped the same way the backend clamps it — never let the UI promise
     // more than what will actually be applied server-side.
-    const walletAmountUsed = useWallet ? Math.min(walletBalance, total) : 0;
-    const payableTotal = Math.max(0, total - walletAmountUsed);
+    const walletAmountUsed = useWallet ? Math.min(walletBalance, totalAfterPaymentAdjustment) : 0;
+    const payableTotal = Math.max(0, totalAfterPaymentAdjustment - walletAmountUsed);
 
     const updateAddress = (key, value) =>
         setAddress(prev => ({ ...prev, [key]: value }));
@@ -205,6 +225,8 @@ export default function CheckoutPage() {
             discount,
             couponCode: appliedCoupon?.code || "",
             total,
+            onlinePaymentDiscount: paymentMethod === "razorpay" ? Math.abs(paymentAdjustment) : 0,
+            codHandlingFee: paymentMethod === "cod" ? paymentAdjustment : 0,
             useWalletAmount: walletAmountUsed,
         };
 
@@ -391,10 +413,13 @@ export default function CheckoutPage() {
                                         {paymentMethod === "razorpay" && <div className="w-2 h-2 rounded-full bg-brand-btn" />}
                                     </div>
                                     <CreditCard size={16} className={paymentMethod === "razorpay" ? "stroke-brand-btn" : "stroke-brand-muted"} />
-                                    <div>
+                                    <div className="flex-1">
                                         <p className={`m-0 text-[13px] font-bold ${paymentMethod === "razorpay" ? "text-brand-gold" : "text-brand-muted"}`}>Pay Online</p>
                                         <p className="mt-0.5 mb-0 text-[11px] text-brand-muted font-body">UPI, Cards, Net Banking via Razorpay</p>
                                     </div>
+                                    <span className="shrink-0 bg-brand-successBg border border-brand-success text-brand-success text-[10px] font-bold px-2 py-1 rounded-full font-body whitespace-nowrap">
+                                        Save ₹{ONLINE_PAYMENT_DISCOUNT}
+                                    </span>
                                 </label>
 
                                 <label
@@ -407,11 +432,22 @@ export default function CheckoutPage() {
                                         {paymentMethod === "cod" && <div className="w-2 h-2 rounded-full bg-brand-red" />}
                                     </div>
                                     <Truck size={16} className={paymentMethod === "cod" ? "stroke-brand-gold" : "stroke-brand-muted"} />
-                                    <div>
+                                    <div className="flex-1">
                                         <p className={`m-0 text-[13px] font-bold ${paymentMethod === "cod" ? "text-brand-gold" : "text-brand-muted"}`}>Cash on Delivery</p>
                                         <p className="mt-0.5 mb-0 text-[11px] text-brand-muted font-body">Pay when your order arrives</p>
                                     </div>
+                                    <span className="shrink-0 bg-brand-newBg border border-brand-warning text-brand-warning text-[10px] font-bold px-2 py-1 rounded-full font-body whitespace-nowrap">
+                                        +₹{COD_HANDLING_FEE} fee
+                                    </span>
                                 </label>
+                            </div>
+
+                            {/* Final payable amount, only once a method is selected */}
+                            <div className="mt-3.5 pt-3.5 border-t border-brand-muted flex items-center justify-between">
+                                <span className="text-[12px] text-brand-muted font-body">
+                                    {paymentMethod === "razorpay" ? "Payable after online discount" : "Payable incl. COD handling fee"}
+                                </span>
+                                <span className="text-sm font-extrabold text-brand-gold font-body">₹{payableTotal.toLocaleString()}</span>
                             </div>
                         </CheckSection>
 
@@ -468,15 +504,34 @@ export default function CheckoutPage() {
                                         {couponMsg.message}
                                     </p>
                                 )}
+                                <button
+                                    type="button"
+                                    onClick={() => setOffersOpen(true)}
+                                    className="w-full flex items-center justify-center gap-1 bg-transparent border-none cursor-pointer text-brand-btn text-xs font-bold font-body py-1"
+                                >
+                                    View All Offers <ChevronRight size={13} />
+                                </button>
                             </div>
 
                             <div className="px-5 py-4 flex flex-col gap-2.5 border-b border-brand-muted">
-                                <PriceLine label="Subtotal" value={`₹${subtotal.toLocaleString()}`} />
-                                <PriceLine label="Delivery" value={deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`} valueColorClass={deliveryCharge === 0 ? "text-brand-success" : "text-brand-gold"} />
-                                {discount > 0 && <PriceLine label="Discount" value={`-₹${discount.toLocaleString()}`} valueColorClass="text-brand-success" />}
+                                <div className="flex justify-between items-center">
+                                    <span className="text-xs text-brand-muted font-body">Delivery</span>
+                                    <span className={`text-xs font-body ${deliveryCharge === 0 ? "text-brand-success" : "text-brand-gold"}`}>
+                                        {deliveryCharge === 0 ? "Free" : `₹${deliveryCharge}`}
+                                    </span>
+                                </div>
+
+                                <PriceDetails
+                                    mrpTotal={mrpTotal}
+                                    mrpDiscount={mrpDiscount}
+                                    couponDiscount={discount}
+                                    paymentAdjustment={paymentAdjustment}
+                                    total={totalAfterPaymentAdjustment}
+                                    onApplyCouponClick={() => setOffersOpen(true)}
+                                />
 
                                 {walletBalance > 0 && (
-                                    <label className="flex items-center justify-between gap-2 cursor-pointer py-2">
+                                    <label className="flex items-center justify-between gap-2 cursor-pointer py-2 border-t border-brand-muted mt-1">
                                         <span className="flex items-center gap-2 text-xs text-brand-gold font-body">
                                             <input type="checkbox" checked={useWallet} onChange={(e) => setUseWallet(e.target.checked)} className="w-3.5 h-3.5 accent-brand-btn" />
                                             Use wallet balance (₹{walletBalance.toLocaleString()} available)
@@ -485,10 +540,12 @@ export default function CheckoutPage() {
                                 )}
                                 {walletAmountUsed > 0 && <PriceLine label="Wallet Used" value={`-₹${walletAmountUsed.toLocaleString()}`} valueColorClass="text-brand-success" />}
 
-                                <div className="border-t border-brand-muted pt-2.5 flex justify-between items-center">
-                                    <span className="text-[13px] font-bold text-brand-gold">Total</span>
-                                    <span className="text-lg font-extrabold text-brand-gold font-body">₹{payableTotal.toLocaleString()}</span>
-                                </div>
+                                {walletAmountUsed > 0 && (
+                                    <div className="border-t border-brand-muted pt-2.5 flex justify-between items-center">
+                                        <span className="text-[13px] font-bold text-brand-gold">Amount Payable</span>
+                                        <span className="text-lg font-extrabold text-brand-gold font-body">₹{payableTotal.toLocaleString()}</span>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="px-5 py-4">
@@ -517,6 +574,15 @@ export default function CheckoutPage() {
 
                 </div>
             </div>
+
+            <OffersModal
+                isOpen={offersOpen}
+                onClose={() => setOffersOpen(false)}
+                mode="apply"
+                onApply={handleApplyCoupon}
+                appliedCode={appliedCoupon?.code || ""}
+                subtotal={subtotal}
+            />
         </div>
     );
 }
