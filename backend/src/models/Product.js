@@ -64,6 +64,20 @@ const productSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        // Real, admin-only inventory count. This is the actual number of
+        // units available to sell — never exposed on public product API
+        // responses (see getPublicProducts/getPublicProduct), unlike `stock`
+        // which is a display-only "N left" marketing hint. Cart quantity and
+        // order placement are both hard-gated against this number so the
+        // storefront can never sell more units than actually exist. Decremented
+        // automatically on every order, restored on cancellation, and — if it
+        // ever lands at 0 — auto-flips `inStock` to false. It never auto-flips
+        // `inStock` back to true; restocking (raising this number) is manual,
+        // and re-enabling `inStock` afterward is a separate manual admin step.
+        stockQuantity: {
+            type: Number,
+            default: 0,
+        },
         inStock: {
             type: Boolean,
             default: true,

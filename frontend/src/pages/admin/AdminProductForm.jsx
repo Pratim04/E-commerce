@@ -11,13 +11,13 @@ import { SIZE_CHART_OPTIONS, DEFAULT_SIZE_CHART_KEY } from "../../data/sizeChart
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
-const TYPES = ["Customized", "Non-Customized"];
+const TYPES = ["Retroriwaaz Orignals", "Chicc & Casuals"];
 const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Sweatshirts", "Jackets", "Trousers", "Co-ords", "Accessories"];
 
 const EMPTY_FORM = {
   name: "",
   category: "",
-  type: "Non-Customized",
+  type: "Chicc & Casuals",
   descriptionSections: [{ heading: "", body: "" }],
   price: "",
   originalPrice: "",
@@ -26,6 +26,7 @@ const EMPTY_FORM = {
   images: [],
   badge: "",
   stock: "",
+  stockQuantity: "",
   inStock: true,
   exchangeable: false,
   showRating: true,
@@ -79,6 +80,7 @@ export default function AdminProductForm() {
           images: p.images || [],
           badge: p.badge || "",
           stock: p.stock ?? "",
+          stockQuantity: p.stockQuantity ?? "",
           inStock: p.inStock ?? true,
           exchangeable: p.exchangeable ?? false,
           showRating: p.showRating ?? true,
@@ -192,6 +194,7 @@ export default function AdminProductForm() {
       price: Number(form.price),
       originalPrice: Number(form.originalPrice),
       stock: Number(form.stock) || 0,
+      stockQuantity: Number(form.stockQuantity) || 0,
       // Drop fully-empty sections (no heading, no body) rather than saving
       // blank boxes the admin never filled in.
       descriptionSections: form.descriptionSections.filter(
@@ -366,7 +369,7 @@ export default function AdminProductForm() {
             {/* ── STOCK ──────────────────────────────────────────── */}
             <Section title="Stock">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field label="Quantity in Stock">
+                <Field label="Quantity in Stock (shown to customers)">
                   <input type="number" value={form.stock} onChange={e => update("stock", e.target.value)} placeholder="e.g. 50" className={inputClass} />
                 </Field>
                 <Field label="Stock Status">
@@ -387,6 +390,22 @@ export default function AdminProductForm() {
                       </button>
                     ))}
                   </div>
+                </Field>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-4">
+                <Field label="Actual Stock Quantity (internal only — never shown to customers)">
+                  <input
+                    type="number"
+                    value={form.stockQuantity}
+                    onChange={e => update("stockQuantity", e.target.value)}
+                    placeholder="e.g. 20"
+                    className={inputClass}
+                  />
+                  <p className="text-[11px] text-brand-muted font-body mt-1">
+                    Real units available to sell. Cart quantity and checkout are capped
+                    to this number, and it decreases automatically with every order.
+                    When it hits 0, this product is auto-marked Out of Stock.
+                  </p>
                 </Field>
               </div>
             </Section>

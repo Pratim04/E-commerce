@@ -3,6 +3,7 @@ const router = express.Router();
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const { protect } = require("../middleware/authMiddleware");
+const { isDepleted } = require("../utils/stockHelpers");
 // ⚠️ Adjust this import to match whatever your existing auth middleware
 // file/function is called — the one that already verifies the JWT cookie
 // and sets req.user on your other protected routes (e.g. AccountPage routes).
@@ -43,8 +44,20 @@ router.post("/add", protect, async (req, res) => {
 
         const requestedQty = quantity || 1;
 
-        if (!product.inStock) {
+        if (!product.inStock || isDepleted(product.stockQuantity)) {
             return res.status(400).json({ message: `"${product.name}" is out of stock.` });
+        }
+
+        // Cap total cart quantity (existing + requested) at the real stock
+        // count so the cart can never hold more units than actually exist.
+        const alreadyInCart = existing ? existing.quantity : 0;
+        if (alreadyInCart + requestedQty > product.stockQuantity) {
+            const remaining = Math.max(0, product.stockQuantity - alreadyInCart);
+            return res.status(400).json({
+                message: remaining > 0
+                    ? `Only ${remaining} more of "${product.name}" can be added — that's all that's left in stock.`
+                    : `You already have all the available stock of "${product.name}" in your cart.`,
+            });
         }
 
         if (existing) {
@@ -69,11 +82,17 @@ router.put("/increase", protect, async (req, res) => {
         );
     if (item) {
         const product = await Product.findById(productId);
-        if (!product || !product.inStock) {
+        if (!product || !product.inStock || isDepleted(product.stockQuantity)) {
             return res.status(400).json({
                 message: product
                     ? `"${product.name}" is out of stock.`
                     : "This product is no longer available.",
+                cart,
+            });
+        }
+        if (item.quantity + 1 > product.stockQuantity) {
+            return res.status(400).json({
+                message: `Only ${product.stockQuantity} of "${product.name}" available — that's all that's left in stock.`,
                 cart,
             });
         }
@@ -151,14 +170,20 @@ router.post("/merge", protect, async (req, res) => {
 
     (items || []).forEach((guestItem) => {
         const product = productById.get(String(guestItem.productId));
-        if (!product || !product.inStock) return; // skip unavailable items
+        if (!product || !product.inStock || isDepleted(product.stockQuantity)) return; // skip unavailable items
 
         const existing = cart.items.find(
             (i) =>
             i.productId.toString() === guestItem.productId &&
             i.selectedSize === guestItem.selectedSize
         );
-        const requestedQty = guestItem.quantity || 1;
+        const alreadyInCart = existing ? existing.quantity : 0;
+        // Cap merged quantity at the real stock count, same rule as /add.
+        const requestedQty = Math.max(
+            0,
+            Math.min(guestItem.quantity || 1, product.stockQuantity - alreadyInCart)
+        );
+        if (requestedQty === 0) return; // no room left for this item
 
         if (existing) {
             existing.quantity += requestedQty;

@@ -18,7 +18,7 @@ const formatDate = (date) =>
 // Public — resolves an Indian pincode to state/district via the free India
 // Post API, then estimates a delivery window from the static zone map.
 // No fee is calculated here; that's still driven by the existing flat
-// delivery-charge rule until real Shiprocket serviceability is wired in.
+// delivery-charge rule until real Ekart serviceability is wired in.
 const checkPincode = async (req, res) => {
   try {
     const { pincode } = req.params;

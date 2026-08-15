@@ -47,7 +47,7 @@ const orderSchema = new mongoose.Schema(
     cancelReason: { type: String, default: "" },
 
     // Shipping / tracking (filled in manually for now — becomes automatic once
-    // a courier API like Shiprocket is integrated)
+    // a courier API like Ekart is integrated)
     courierPartner: { type: String, default: "" },
     awbNumber:      { type: String, default: "" },
     trackingLink:   { type: String, default: "" },

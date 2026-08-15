@@ -30,7 +30,7 @@ export const MOCK_ORDERS = [
     date: '12 Jun 2025',
     estimatedDelivery: '18 Jun 2025',
     status: 'Delivered',
-    shiprocketId: 'SRP1042389741',
+    awbNumber: 'SRP1042389741',
     product: {
       name: 'Riwaz Classic Kurta',
       category: 'Customized',
@@ -68,7 +68,7 @@ export const MOCK_ORDERS = [
     date: '15 Jun 2025',
     estimatedDelivery: '21 Jun 2025',
     status: 'Shipped',
-    shiprocketId: 'SRP1042398812',
+    awbNumber: 'SRP1042398812',
     product: {
       name: 'Heritage Block Shirt',
       category: 'Ready to Wear',
@@ -106,7 +106,7 @@ export const MOCK_ORDERS = [
     date: '17 Jun 2025',
     estimatedDelivery: '24 Jun 2025',
     status: 'Confirmed',
-    shiprocketId: null,
+    awbNumber: null,
     product: {
       name: 'Retro Embroid Jacket',
       category: 'Customized',
@@ -144,7 +144,7 @@ export const MOCK_ORDERS = [
     date: '18 Jun 2025',
     estimatedDelivery: '—',
     status: 'Cancelled',
-    shiprocketId: null,
+    awbNumber: null,
     product: {
       name: 'Festive Bandhani Set',
       category: 'Ready to Wear',
@@ -184,7 +184,7 @@ export const MOCK_ORDERS = [
     date: '19 Jun 2025',
     estimatedDelivery: '26 Jun 2025',
     status: 'Placed',
-    shiprocketId: null,
+    awbNumber: null,
     product: {
       name: 'Riwaz Linen Co-ord Set',
       category: 'Ready to Wear',

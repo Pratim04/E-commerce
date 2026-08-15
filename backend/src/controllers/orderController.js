@@ -61,12 +61,12 @@ const applyCouponUsage = async (couponCode, userId, userEmail) => {
 };
 
 // ── Helper: reserve stock for every item in the order.
-// Availability is decided purely by the admin-controlled `inStock` toggle —
-// the `stock` number is a display-only "N left" hint and never blocks a
-// purchase, even at 0. If any item is toggled out of stock, an error is
-// thrown describing which product. `stock` is still decremented afterward
-// (floored at 0) purely so the "N left" hint stays roughly accurate; it is
-// never used as a gate and never auto-flips `inStock`. ──────────────────────
+// Availability is gated by two things: the admin-controlled `inStock`
+// toggle, and the real `stockQuantity` inventory count — an item whose
+// ordered quantity exceeds what's actually left in `stockQuantity` is
+// rejected too, so the storefront can never sell more units than exist.
+// The `stock` number is a separate, display-only "N left" marketing hint
+// and never blocks a purchase. ───────────────────────────────────────────
 const reserveStock = async (items) => {
   for (const item of items) {
     const product = await Product.findById(item.product);
@@ -80,6 +80,13 @@ const reserveStock = async (items) => {
       err.isStockError = true;
       throw err;
     }
+    if (item.quantity > (product.stockQuantity || 0)) {
+      const err = new Error(
+        `Only ${product.stockQuantity || 0} of "${item.name}" left in stock.`
+      );
+      err.isStockError = true;
+      throw err;
+    }
   }
 
   const reserved = []; // { productId, quantity } — used by releaseStock on later failure
@@ -90,7 +97,21 @@ const reserveStock = async (items) => {
     // every single placeOrder call.
     await Product.updateOne(
       { _id: item.product },
-      [{ $set: { stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] } } }],
+      [
+        {
+          $set: {
+            stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] },
+            stockQuantity: { $max: [{ $subtract: ["$stockQuantity", item.quantity] }, 0] },
+          },
+        },
+        // Auto out-of-stock: once stockQuantity hits 0, flip inStock off.
+        // Never flips it back on here — that stays a manual admin action.
+        {
+          $set: {
+            inStock: { $cond: [{ $lte: ["$stockQuantity", 0] }, false, "$inStock"] },
+          },
+        },
+      ],
       { updatePipeline: true }
     ).catch(() => {});
     reserved.push({ productId: item.product, quantity: item.quantity });
@@ -98,9 +119,11 @@ const reserveStock = async (items) => {
   return reserved;
 };
 
-// ── Helper: restore the display-only stock count for an order's items
-// (used on cancellation, or to roll back after a later failure). Never
-// touches `inStock` — that stays whatever the admin set it to. ─────────────
+// ── Helper: restore the display-only stock count AND the real stockQuantity
+// for an order's items (used on cancellation, or to roll back after a later
+// failure). Never touches `inStock` — that stays whatever the admin set it
+// to, even if this restores stockQuantity above 0. Re-enabling `inStock`
+// after a restock is a separate, manual admin step. ─────────────────────────
 const releaseStock = async (items) => {
   for (const item of items) {
     // FIX: same `updatePipeline: true` opt-in required here — this one was
@@ -108,7 +131,14 @@ const releaseStock = async (items) => {
     // never actually restored their stock count.
     await Product.updateOne(
       { _id: item.product },
-      [{ $set: { stock: { $add: ["$stock", item.quantity] } } }],
+      [
+        {
+          $set: {
+            stock: { $add: ["$stock", item.quantity] },
+            stockQuantity: { $add: ["$stockQuantity", item.quantity] },
+          },
+        },
+      ],
       { updatePipeline: true }
     ).catch(() => {});
   }
@@ -144,6 +174,11 @@ const placeOrder = async (req, res) => {
       if (!product.inStock) {
         return res.status(400).json({
           message: `"${product.name}" is out of stock.`,
+        });
+      }
+      if (quantity > (product.stockQuantity || 0)) {
+        return res.status(400).json({
+          message: `Only ${product.stockQuantity || 0} of "${product.name}" left in stock.`,
         });
       }
 
@@ -519,6 +554,11 @@ const adminCreateOrder = async (req, res) => {
       if (!product) return res.status(400).json({ message: "One of the items no longer exists." });
       if (!product.inStock) {
         return res.status(400).json({ message: `"${product.name}" is out of stock.` });
+      }
+      if (quantity > (product.stockQuantity || 0)) {
+        return res.status(400).json({
+          message: `Only ${product.stockQuantity || 0} of "${product.name}" left in stock.`,
+        });
       }
       items.push({
         product:  product._id,

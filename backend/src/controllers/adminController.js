@@ -107,7 +107,8 @@ const uploadImage = async (req, res) => {
 // state on the frontend), not disappear from listings.
 const getPublicProducts = async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
+    // stockQuantity is insider inventory data — never sent to the storefront.
+    const products = await Product.find().select("-stockQuantity").sort({ createdAt: -1 });
     res.json({ products });
   } catch (error) {
     res.status(500).json({ message: "Server error." });
@@ -118,7 +119,8 @@ const getPublicProducts = async (req, res) => {
 // Same reasoning as above — don't 404 an out-of-stock product's detail page.
 const getPublicProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    // stockQuantity is insider inventory data — never sent to the storefront.
+    const product = await Product.findById(req.params.id).select("-stockQuantity");
     if (!product) return res.status(404).json({ message: "Product not found." });
     res.json({ product });
   } catch (error) {

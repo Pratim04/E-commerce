@@ -394,7 +394,7 @@ export default function AdminOrders() {
                         <label className={modalLabelClass}>Courier Partner</label>
                         <input
                             type="text"
-                            placeholder="e.g. Shiprocket, Delhivery"
+                            placeholder="Ekart, Delhivery"
                             value={shipForm.courierPartner}
                             onChange={e => setShipForm(f => ({ ...f, courierPartner: e.target.value }))}
                             className={`${fieldClass} mb-3.5`}
@@ -403,7 +403,7 @@ export default function AdminOrders() {
                         <label className={modalLabelClass}>AWB / Tracking Number</label>
                         <input
                             type="text"
-                            placeholder="e.g. SR1234567890"
+                            placeholder="EK1234567890"
                             value={shipForm.awbNumber}
                             onChange={e => setShipForm(f => ({ ...f, awbNumber: e.target.value }))}
                             className={`${fieldClass} mb-3.5`}
@@ -412,7 +412,7 @@ export default function AdminOrders() {
                         <label className={modalLabelClass}>Tracking Link</label>
                         <input
                             type="text"
-                            placeholder="https://shiprocket.co/tracking/..."
+                            placeholder="https://Ekart.co/tracking/..."
                             value={shipForm.trackingLink}
                             onChange={e => setShipForm(f => ({ ...f, trackingLink: e.target.value }))}
                             className={`${fieldClass} mb-5`}

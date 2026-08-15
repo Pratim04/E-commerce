@@ -1,9 +1,9 @@
 // Static zone map used only to estimate delivery *dates* (not fees — fee
 // calculation is still the flat rule in CartWishlistContext / orderController
-// until real Shiprocket serviceability + rate calculation is integrated).
+// until real Ekart serviceability + rate calculation is integrated).
 //
 // Ships from West Bengal. Update this file (or swap resolveZone's
-// implementation for a real Shiprocket serviceability call) once that
+// implementation for a real Ekart serviceability call) once that
 // integration lands — nothing else needs to change.
 
 const WAREHOUSE_STATE = "West Bengal";

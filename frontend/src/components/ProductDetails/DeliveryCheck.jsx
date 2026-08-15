@@ -2,7 +2,7 @@
 // Pincode-based delivery availability + estimated delivery date, shown on the
 // product page just like most ecommerce platforms. Fee is intentionally not
 // shown here — delivery charge is still computed by the flat cart-wide rule
-// until real Shiprocket serviceability/rates are integrated.
+// until real Ekart serviceability/rates are integrated.
 
 import React, { useState } from "react";
 import { Truck, MapPin, Loader2 } from "lucide-react";
