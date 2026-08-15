@@ -1,5 +1,9 @@
 const healthCheck = (req, res) => {
-    res.status(200).json({ status: "ok" })
+    res.status(200).json({ status: "Chill bro!" });
 }
 
-module.exports = healthCheck;
+const apiStatus = (req, res) => {
+    res.json({"message": "what the hell are u doing here?!"});
+}
+
+module.exports = {healthCheck, apiStatus};
