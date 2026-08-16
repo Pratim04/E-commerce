@@ -42,6 +42,7 @@ export default function AdminProductForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const fileInputRef = useRef(null);
+  const errorRef = useRef(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(false);
@@ -106,6 +107,16 @@ export default function AdminProductForm() {
     };
     fetchProduct();
   }, [id, isEdit]);
+
+  // Whenever an error appears — client-side validation, image upload
+  // failure, or a failed submit — scroll it into view. The banner sits at
+  // the top of the form, so on a long form the admin can be scrolled well
+  // past it and would otherwise never see the message appear.
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [error]);
 
   const update = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -341,7 +352,7 @@ export default function AdminProductForm() {
         <form onSubmit={handleSubmit}>
 
           {error && (
-            <div className="bg-brand-errorBg border border-brand-btn rounded px-3.5 py-2.5 mb-5 text-[13px] text-brand-btn font-body">
+            <div ref={errorRef} className="bg-brand-errorBg border border-brand-btn rounded px-3.5 py-2.5 mb-5 text-[13px] text-brand-btn font-body">
               {error}
             </div>
           )}
