@@ -162,9 +162,11 @@ export default function ProductDetailsPage() {
             </div>
           </div>
 
-          {/* Thumbnail strip */}
+          {/* Thumbnail strip — horizontally scrollable so extra images never
+              push the page wider than the viewport (was causing horizontal
+              page shift on mobile with many images) */}
           {product.images?.length > 1 && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full max-w-full overflow-x-auto overscroll-x-contain pb-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {product.images.map((img, i) => (
                 <div
                   key={i}

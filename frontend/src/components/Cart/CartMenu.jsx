@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { X, ShoppingBag } from "lucide-react";
 import CartItem from "./CartItem";
 import CartSummary from "./CartSummary";
@@ -25,6 +25,21 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
     mrpDiscount,
   } = cart;
 
+  // Lock background page scroll while the drawer is open. Without this,
+  // the page underneath can still scroll on mobile, which — combined with
+  // the browser address bar showing/hiding — is what was making the drawer
+  // look like it was being cut off / shifting upward.
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
   return (
     <>
       {/* Overlay */}
@@ -37,7 +52,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
 
       {/* Drawer */}
       <div
-        className={`fixed top-0 right-0 h-full z-50 transition-transform duration-300 flex flex-col w-[min(360px,100vw)] bg-brand-dark border-l border-brand-muted ${
+        className={`fixed top-0 right-0 h-[100dvh] z-50 transition-transform duration-300 flex flex-col w-[min(360px,100vw)] bg-brand-dark border-l border-brand-muted ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -84,7 +99,7 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
         {/* Cart Items — scrollable */}
         {items.length > 0 && (
           <>
-            <div className="flex-1 overflow-y-auto px-6">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6">
               {/* Surprise gift teaser */}
               <div className="mt-4 mb-3 px-3 py-2 rounded-md bg-brand-btn/10 border border-brand-btn/30 text-center">
                 <p className="m-0 text-[12px] font-semibold text-brand-cream font-body tracking-wide">

@@ -99,8 +99,6 @@ const uploadImage = async (req, res) => {
   }
 };
 
-// ADD these 2 functions in adminController.js
-
 // GET all public products
 // NOTE: out-of-stock products are intentionally included here — they should
 // still be visible on the storefront (with an "Out of Stock" / "Notify Me"

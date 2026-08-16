@@ -13,8 +13,8 @@ const productSchema = new mongoose.Schema(
         },
         type: {
             type: String,
-            enum: ["Customized", "Non-Customized"],
-            default: "Non-Customized",
+            enum: ["Retroriwaaz Orignals", "Chicc & Casuals"],
+            default: "Chicc & Casuals",
         },
         // Legacy single-block description — kept so older products created
         // before descriptionSections existed still have their text. New
