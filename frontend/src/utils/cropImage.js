@@ -76,6 +76,29 @@ return new Promise((resolve, reject) => {
 }
 
 /**
+ * react-image-crop reports the crop rectangle in pixels relative to the
+ * *rendered* <img> element (whatever size it happens to be displayed at in
+ * the modal), not the source image's actual resolution. Before handing that
+ * rectangle to getCroppedImageBlob/File (which draw from the full-res
+ * image), scale it up to natural-pixel coordinates using the live <img>
+ * element's ref.
+ *
+ * @param {HTMLImageElement} imageEl - the rendered <img> react-image-crop wraps
+ * @param {{x:number,y:number,width:number,height:number}} displayedCrop
+ */
+export function getPixelCrop(imageEl, displayedCrop) {
+    const scaleX = imageEl.naturalWidth / imageEl.width;
+    const scaleY = imageEl.naturalHeight / imageEl.height;
+
+    return {
+        x: Math.round(displayedCrop.x * scaleX),
+        y: Math.round(displayedCrop.y * scaleY),
+        width: Math.round(displayedCrop.width * scaleX),
+        height: Math.round(displayedCrop.height * scaleY),
+    };
+}
+
+/**
  * Convenience wrapper: same as getCroppedImageBlob but returns a File so it
  * can be dropped straight into a FormData("image", file) call exactly like
  * the original raw <input type="file"> selection did.

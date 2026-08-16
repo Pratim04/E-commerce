@@ -1,40 +1,47 @@
-// components/admin/ImageCropModal.jsx
-// Simple image positioning/zoom modal shown before an admin's product image
-// upload actually happens. NOT a full editor — no filters, no brightness /
-// contrast / stickers / text. Only drag-to-position + zoom + crop, matching
-// the aspect ratio the storefront already expects for product images
-// (aspect-[5/6], see ProductCard.jsx / ProductDetailsPage.jsx / WishlistPage.jsx).
+// components/Admin/ImageCropModal.jsx
+// Free-form crop tool shown before an admin's product image upload actually
+// happens. NOT a full editor — no filters, no brightness/contrast/stickers/
+// text. The admin drags a crop box of ANY shape/ratio onto the image; the
+// storefront is responsible for displaying the result consistently
+// regardless of what shape comes out of here (see components/common/ProductPhoto.jsx).
 
-import React, { useCallback, useState } from "react";
-import Cropper from "react-easy-crop";
+import React, { useState, useRef, useCallback } from "react";
+import ReactCrop from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
 import { RotateCcw, X, Check, Loader } from "lucide-react";
+import { getPixelCrop } from "../../utils/cropImage";
 
-// Matches the aspect-[5/6] used everywhere product images are displayed.
-export const PRODUCT_IMAGE_ASPECT = 5 / 6;
+// Generous default starting selection — % based so it holds regardless of
+// the source image's own dimensions. No `aspect` is ever passed to
+// ReactCrop, which is what makes the crop box free-form.
+const DEFAULT_CROP = { unit: "%", x: 10, y: 10, width: 80, height: 80 };
 
 export default function ImageCropModal({
     imageSrc,
-    aspect = PRODUCT_IMAGE_ASPECT,
     onCancel,
     onApply,
     applying = false,
 }) {
-    const [crop, setCrop] = useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = useState(1);
-    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+    const [crop, setCrop] = useState(DEFAULT_CROP);
+    const [completedCrop, setCompletedCrop] = useState(null);
+    const imgRef = useRef(null);
 
-    const handleCropComplete = useCallback((_croppedArea, croppedAreaPixelsResult) => {
-        setCroppedAreaPixels(croppedAreaPixelsResult);
+    // Reset to the default selection once we know the image has actually
+    // rendered (react-image-crop needs the real element to size against).
+    const handleImageLoad = useCallback(() => {
+        setCrop(DEFAULT_CROP);
+        setCompletedCrop(null);
     }, []);
 
     const handleReset = () => {
-        setCrop({ x: 0, y: 0 });
-        setZoom(1);
+        setCrop(DEFAULT_CROP);
+        setCompletedCrop(null);
     };
 
     const handleApplyClick = () => {
-        if (!croppedAreaPixels) return;
-        onApply(croppedAreaPixels);
+        if (!completedCrop?.width || !completedCrop?.height || !imgRef.current) return;
+        const pixelCrop = getPixelCrop(imgRef.current, completedCrop);
+        onApply(pixelCrop);
     };
 
     return (
@@ -55,50 +62,46 @@ export default function ImageCropModal({
                     </button>
                 </div>
 
-                {/* Crop area */}
-                <div className="relative w-full flex-shrink-0" style={{ height: "min(65vw, 380px)" }}>
-                    <Cropper
-                        image={imageSrc}
+                {/* Crop area — free-form, any aspect ratio the admin drags.
+                    No `aspect` prop is passed to ReactCrop on purpose. */}
+                <div
+                    className="w-full flex-shrink-0 flex items-center justify-center bg-black overflow-auto"
+                    style={{ maxHeight: "min(65vw, 380px)" }}
+                >
+                    <ReactCrop
                         crop={crop}
-                        zoom={zoom}
-                        aspect={aspect}
-                        onCropChange={setCrop}
-                        onZoomChange={setZoom}
-                        onCropComplete={handleCropComplete}
-                        objectFit="contain"
-                        style={{
-                            containerStyle: { backgroundColor: "#1D1D1D" },
-                            cropAreaStyle: { border: "2px solid #FCFFFC" },
-                        }}
-                    />
+                        onChange={(_pixelCrop, percentCrop) => setCrop(percentCrop)}
+                        onComplete={(pixelCrop) => setCompletedCrop(pixelCrop)}
+                        keepSelection
+                    >
+                        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+                        <img
+                            ref={imgRef}
+                            src={imageSrc}
+                            alt="Crop preview"
+                            onLoad={handleImageLoad}
+                            style={{ maxHeight: "min(65vw, 380px)", width: "auto" }}
+                        />
+                    </ReactCrop>
                 </div>
 
                 {/* Controls */}
                 <div className="px-4 py-3 flex-shrink-0 border-t border-brand-border">
-                    <div className="flex items-center gap-3">
-                        <span className="text-[11px] font-body text-brand-muted w-9">Zoom</span>
-                        <input
-                            type="range"
-                            min={1}
-                            max={3}
-                            step={0.01}
-                            value={zoom}
-                            onChange={(e) => setZoom(Number(e.target.value))}
-                            className="flex-1 accent-brand-btn"
-                        />
+                    <div className="flex items-center justify-between gap-3">
+                        <p className="text-[11px] text-brand-muted font-body m-0">
+                            Drag the corners to crop any shape — the storefront will still
+                            display it at a consistent size.
+                        </p>
                         <button
                             type="button"
                             onClick={handleReset}
                             disabled={applying}
-                            title="Reset position and zoom"
+                            title="Reset crop"
                             className="w-7 h-7 flex items-center justify-center rounded-full bg-transparent border border-brand-border text-brand-muted hover:text-brand-gold hover:border-brand-gold disabled:cursor-not-allowed flex-shrink-0"
                         >
                             <RotateCcw size={13} />
                         </button>
                     </div>
-                    <p className="text-[11px] text-brand-muted font-body mt-2 mb-0">
-                        Drag the image to reposition. Only the area inside the frame will be uploaded.
-                    </p>
                 </div>
 
                 {/* Actions */}
@@ -114,7 +117,7 @@ export default function ImageCropModal({
                     <button
                         type="button"
                         onClick={handleApplyClick}
-                        disabled={applying || !croppedAreaPixels}
+                        disabled={applying || !completedCrop?.width}
                         className="flex-1 py-2.5 rounded-md border-none bg-brand-btn text-white text-[13px] font-body cursor-pointer flex items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {applying

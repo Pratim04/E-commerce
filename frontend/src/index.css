@@ -105,6 +105,17 @@ html {
   transform: scale(1.08);
 }
 
+/* react-image-crop: theme the free-form crop selection to match the brand
+   palette instead of the library's default blue. Pulled from the Tailwind
+   config via theme() rather than hardcoded so it stays in sync with
+   tailwind.config.js. */
+.ReactCrop__crop-selection {
+  border-color: theme('colors.brand.gold');
+}
+.ReactCrop__drag-handle::after {
+  background-color: theme('colors.brand.gold');
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,

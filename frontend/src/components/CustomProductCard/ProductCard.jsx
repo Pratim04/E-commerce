@@ -11,7 +11,7 @@ import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
 import NotifyMeButton from "../ProductDetails/NotifyMeButton";
-import { getOptimizedImage } from "../../utils/cloudinaryImage";
+import ProductPhoto from "../common/ProductPhoto";
 
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
@@ -49,20 +49,15 @@ export default function ProductCard({ product }) {
       onClick={goToDetails}
       className="bg-brand-dark border border-brand-muted hover:border-brand-muted/[33%] rounded-md overflow-hidden flex flex-col cursor-pointer transition-colors duration-200"
     >
-      {/* Image */}
-      <div className="relative w-full aspect-[5/6] overflow-hidden bg-brand-dark">
-        {product.images?.[0] ? (
-          <img
-            src={getOptimizedImage(product.images[0], 400)}
-            alt={product.name}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <div className="w-full h-full bg-brand-dark flex items-center justify-center text-brand-muted text-[11px] font-body">
-            No image
-          </div>
-        )}
-
+      {/* Image — fixed card-shaped box, cropped to fill regardless of the
+          aspect ratio the admin chose when uploading */}
+      <ProductPhoto
+        src={product.images?.[0]}
+        alt={product.name}
+        aspect="card"
+        fit="cover"
+        width={400}
+      >
         {/* Top-left: badge + exclusive */}
         <div className="absolute top-2 left-2 flex gap-1 flex-wrap">
           {product.badge && <BadgePill text={product.badge} />}
@@ -99,7 +94,7 @@ export default function ProductCard({ product }) {
             />
           ))}
         </div>
-      </div>
+      </ProductPhoto>
 
       {/* Info */}
       <div className="px-3 py-2.5 flex flex-col gap-1.5 flex-1">
