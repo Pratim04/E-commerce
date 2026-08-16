@@ -8,9 +8,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Plus, X, Upload, Loader } from "lucide-react";
 import api from "../../services/api";
 import { SIZE_CHART_OPTIONS, DEFAULT_SIZE_CHART_KEY } from "../../data/sizeCharts";
-import ImageCropModal from "../../components/Admin/ImageCropModal";
+import ImageCropModal, { PRODUCT_IMAGE_ASPECT } from "../../components/Admin/ImageCropModal";
 import { getCroppedImageFile } from "../../utils/cropImage";
-import ProductPhoto from "../../components/common/ProductPhoto";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
@@ -629,12 +628,10 @@ export default function AdminProductForm() {
                 <div className="flex flex-wrap gap-2.5 mb-2">
                   {form.images.map((img, i) => (
                     <div key={i} className="relative w-20 h-20">
-                      <ProductPhoto
+                      <img
                         src={img}
                         alt={`Product ${i + 1}`}
-                        fit="cover"
-                        fill
-                        className="rounded-md border border-brand-border"
+                        className="w-full h-full object-cover rounded-md border border-brand-border"
                       />
                       <button
                         type="button"
@@ -725,6 +722,7 @@ export default function AdminProductForm() {
       {cropImageSrc && (
         <ImageCropModal
           imageSrc={cropImageSrc}
+          aspect={PRODUCT_IMAGE_ASPECT}
           onCancel={handleCropCancel}
           onApply={handleCropApply}
           applying={cropApplying}
