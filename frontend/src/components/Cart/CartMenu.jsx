@@ -25,19 +25,31 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
     mrpDiscount,
   } = cart;
 
-  // Lock background page scroll while the drawer is open. Without this,
-  // the page underneath can still scroll on mobile, which — combined with
-  // the browser address bar showing/hiding — is what was making the drawer
-  // look like it was being cut off / shifting upward.
+  // Lock background page scroll while the drawer is open. `overflow: hidden`
+  // alone doesn't reliably stop touch-scroll on mobile (especially iOS
+  // Safari) — the page can still drag underneath the drawer. Pinning the
+  // body with position: fixed actually locks it in place, and we restore
+  // the scroll position on close so the page doesn't jump to the top.
   useEffect(() => {
     if (isOpen) {
+      const scrollY = window.scrollY;
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
       document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
+
+      return () => {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        document.body.style.overflow = "";
+        window.scrollTo(0, scrollY);
+      };
     }
-    return () => {
-      document.body.style.overflow = "";
-    };
   }, [isOpen]);
 
   return (
@@ -46,7 +58,8 @@ export default function CartDrawer({ isOpen, onClose, cart }) {
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-40"
+          onTouchMove={(e) => e.preventDefault()}
+          className="fixed inset-0 bg-black/60 backdrop-blur-[2px] z-40 touch-none"
         />
       )}
 
