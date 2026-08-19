@@ -14,12 +14,8 @@ const handleMarquee = (locked) => {
     return [
       "✦ Authentic Fashion Sense",
       "✦ Free Shipping on Orders Above ₹999",
-      "✦ Customized Unique Clothing",
-      "✦ 100% Original Designs",
-      "✦ Easy Returns & Exchange",
       "✦ COD Available",
-      "✦ Handcrafted with Love",
-      "✦ Express Delivery Available",
+      "✦ Special Launch Price ENDS in 24h",
     ];
   }
 };
