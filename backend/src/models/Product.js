@@ -13,8 +13,8 @@ const productSchema = new mongoose.Schema(
         },
         type: {
             type: String,
-            enum: ["Retroriwaaz Orignals", "Chicc & Casuals"],
-            default: "Chicc & Casuals",
+            enum: ["Customized", "Non-Customized"],
+            default: "Non-Customized",
         },
         // Legacy single-block description — kept so older products created
         // before descriptionSections existed still have their text. New
@@ -46,6 +46,28 @@ const productSchema = new mongoose.Schema(
         },
         sizes: {
             type: [String],
+            default: [],
+        },
+        // Real, admin-only per-size inventory. One entry per size the admin
+        // has selected in `sizes`. This is what actually gates whether a
+        // given size can be added to cart / ordered — NOT `stockQuantity`,
+        // which is now just the auto-computed sum of these (kept around for
+        // backward compatibility with anything that reads a single total).
+        // A size hitting 0 does not remove it from `sizes` or delete the
+        // product's overall in-stock status — it just makes that one size
+        // unselectable on the storefront, same as any normal size-based
+        // e-commerce site. Never sent to the public API — see
+        // getPublicProducts/getPublicProduct, which strip this and instead
+        // send a computed `sizeAvailability` (size + boolean) so the
+        // storefront knows which sizes to grey out without ever seeing
+        // exact counts.
+        sizeQuantities: {
+            type: [
+                {
+                    size: { type: String, required: true, trim: true },
+                    quantity: { type: Number, default: 0, min: 0 },
+                },
+            ],
             default: [],
         },
         colors: {

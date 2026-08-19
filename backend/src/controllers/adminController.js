@@ -1,6 +1,29 @@
 const Product = require("../models/Product");
 const { cloudinary } = require("../config/cloudinary");
 const { sendRestockNotifications } = require("./notifyController");
+const { computeStockQuantity, buildSizeAvailability } = require("../utils/stockHelpers");
+
+// Real per-size inventory (sizeQuantities) is the source of truth whenever
+// it's provided — `stockQuantity` (the old single total) is always
+// recomputed from it server-side so the two can never drift out of sync,
+// no matter what the client sends.
+const withComputedStockQuantity = (body) => {
+    if (Array.isArray(body.sizeQuantities)) {
+        return { ...body, stockQuantity: computeStockQuantity(body.sizeQuantities) };
+    }
+    return body;
+};
+
+// Strips admin-only inventory data (exact per-size counts + the total) from
+// a product before it's sent to the storefront, replacing it with a
+// public-safe `sizeAvailability` list (size + in-stock boolean only).
+const toPublicProduct = (productDoc) => {
+    const obj = productDoc.toObject ? productDoc.toObject() : { ...productDoc };
+    obj.sizeAvailability = buildSizeAvailability(obj);
+    delete obj.stockQuantity;
+    delete obj.sizeQuantities;
+    return obj;
+};
 
 // GET all products
 const getProducts = async (req, res) => {
@@ -27,7 +50,7 @@ const getProduct = async (req, res) => {
 // POST create product
 const createProduct = async (req, res) => {
     try {
-        const product = await Product.create(req.body);
+        const product = await Product.create(withComputedStockQuantity(req.body));
         res.status(201).json({ message: "Product created successfully.", product });
     } catch (error) {
         res.status(500).json({ message: "Server error.", error: error.message });
@@ -44,7 +67,7 @@ const updateProduct = async (req, res) => {
         const before = await Product.findById(req.params.id);
         if (!before) return res.status(404).json({ message: "Product not found." });
 
-        const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+        const product = await Product.findByIdAndUpdate(req.params.id, withComputedStockQuantity(req.body), {
         returnDocument: "after",
         runValidators: true,
     });
@@ -105,9 +128,11 @@ const uploadImage = async (req, res) => {
 // state on the frontend), not disappear from listings.
 const getPublicProducts = async (req, res) => {
   try {
-    // stockQuantity is insider inventory data — never sent to the storefront.
-    const products = await Product.find().select("-stockQuantity").sort({ createdAt: -1 });
-    res.json({ products });
+    // stockQuantity + sizeQuantities are insider inventory data — never sent
+    // to the storefront as-is. toPublicProduct strips them and attaches a
+    // computed sizeAvailability list instead.
+    const products = await Product.find().sort({ createdAt: -1 });
+    res.json({ products: products.map(toPublicProduct) });
   } catch (error) {
     res.status(500).json({ message: "Server error." });
   }
@@ -117,10 +142,9 @@ const getPublicProducts = async (req, res) => {
 // Same reasoning as above — don't 404 an out-of-stock product's detail page.
 const getPublicProduct = async (req, res) => {
   try {
-    // stockQuantity is insider inventory data — never sent to the storefront.
-    const product = await Product.findById(req.params.id).select("-stockQuantity");
+    const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found." });
-    res.json({ product });
+    res.json({ product: toPublicProduct(product) });
   } catch (error) {
     res.status(500).json({ message: "Server error." });
   }

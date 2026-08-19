@@ -8,11 +8,20 @@ import React, { useState } from "react";
 import { Ruler, ChevronDown, ChevronUp } from "lucide-react";
 import { SIZE_CHARTS, DEFAULT_SIZE_CHART_KEY } from "../../data/sizeCharts";
 
-export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeChartImage, sizeChartKey }) {
+export default function SizeSelector({ sizes, sizeAvailability, selectedSize, onSelectSize, sizeChartImage, sizeChartKey }) {
   const [chartOpen, setChartOpen] = useState(false);
   const [unit, setUnit] = useState("in");
 
   const chart = SIZE_CHARTS[sizeChartKey] || SIZE_CHARTS[DEFAULT_SIZE_CHART_KEY];
+
+  // Whether a given size still has stock. Products without sizeAvailability
+  // data (shouldn't normally happen) default every size to available so we
+  // never accidentally block a purchase due to missing data.
+  const isSizeInStock = (size) => {
+    if (!sizeAvailability || sizeAvailability.length === 0) return true;
+    const entry = sizeAvailability.find(a => a.size === size);
+    return entry ? entry.inStock : true;
+  };
 
   return (
     <div className="mb-6">
@@ -31,20 +40,33 @@ export default function SizeSelector({ sizes, selectedSize, onSelectSize, sizeCh
 
       {/* Size buttons */}
       <div className="flex gap-2 flex-wrap">
-        {sizes.map(s => (
-          <button
-            key={s}
-            onClick={() => onSelectSize(s)}
-            className={`min-w-[44px] h-11 px-3 rounded border font-semibold text-[13px] cursor-pointer font-body ${
-              selectedSize === s
-                ? "border-brand-gold bg-brand-muted text-brand-gold"
-                : "border-brand-border bg-transparent text-brand-description"
-            }`}
-          >
-            {s}
-          </button>
-        ))}
+        {sizes.map(s => {
+          const inStock = isSizeInStock(s);
+          return (
+            <button
+              key={s}
+              disabled={!inStock}
+              onClick={() => inStock && onSelectSize(s)}
+              title={inStock ? undefined : "Out of stock"}
+              className={`min-w-[44px] h-11 px-3 rounded border font-semibold text-[13px] font-body relative ${
+                !inStock
+                  ? "border-brand-border bg-transparent text-brand-muted opacity-50 cursor-not-allowed"
+                  : selectedSize === s
+                    ? "border-brand-gold bg-brand-muted text-brand-gold cursor-pointer"
+                    : "border-brand-border bg-transparent text-brand-description cursor-pointer"
+              }`}
+            >
+              {s}
+              {!inStock && (
+                <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <span className="w-full h-px bg-brand-muted rotate-[-12deg]" />
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
+
 
       {/* Expandable size chart */}
       {chartOpen && (

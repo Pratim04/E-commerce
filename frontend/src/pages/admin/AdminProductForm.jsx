@@ -13,22 +13,26 @@ import { getCroppedImageFile } from "../../utils/cropImage";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const BADGES = ["", "New", "Hot", "Sale", "Limited", "Exclusive", "Trending"];
-const TYPES = ["Retroriwaaz Orignals", "Chicc & Casuals"];
+const TYPES = ["Customized", "Non-Customized"];
 const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Sweatshirts", "Jackets", "Trousers", "Co-ords", "Accessories"];
 
 const EMPTY_FORM = {
   name: "",
   category: "",
-  type: "Chicc & Casuals",
+  type: "Non-Customized",
   descriptionSections: [{ heading: "", body: "" }],
   price: "",
   originalPrice: "",
   sizes: [],
+  // Real, per-size inventory — one entry per selected size, e.g.
+  // [{ size: "M", quantity: 12 }]. This is what actually gates whether a
+  // size can be bought; the old single `stockQuantity` total below is now
+  // just auto-computed from this on submit.
+  sizeQuantities: [],
   colors: [],
   images: [],
   badge: "",
   stock: "",
-  stockQuantity: "",
   inStock: true,
   exchangeable: false,
   showRating: true,
@@ -81,6 +85,14 @@ export default function AdminProductForm() {
               ? [{ heading: "", body: p.description }]
               : [{ heading: "", body: "" }];
 
+        // Prefer real per-size stock data. If this is an older product saved
+        // before sizeQuantities existed, seed one zero-quantity entry per
+        // selected size so the admin can fill in real counts.
+        const sizeQuantities =
+          p.sizeQuantities?.length > 0
+            ? p.sizeQuantities.map(sq => ({ size: sq.size, quantity: sq.quantity ?? 0 }))
+            : (p.sizes || []).map(s => ({ size: s, quantity: 0 }));
+
         setForm({
           name: p.name || "",
           category: p.category || "",
@@ -89,11 +101,11 @@ export default function AdminProductForm() {
           price: p.price || "",
           originalPrice: p.originalPrice || "",
           sizes: p.sizes || [],
+          sizeQuantities,
           colors: p.colors || [],
           images: p.images || [],
           badge: p.badge || "",
           stock: p.stock ?? "",
-          stockQuantity: p.stockQuantity ?? "",
           inStock: p.inStock ?? true,
           exchangeable: p.exchangeable ?? false,
           showRating: p.showRating ?? true,
@@ -145,14 +157,36 @@ export default function AdminProductForm() {
   };
 
   // ── Sizes ──────────────────────────────────────────────────────────
+  // Toggling a size on/off keeps `sizeQuantities` in sync — selecting a
+  // size adds a zero-quantity entry for the admin to fill in; deselecting
+  // it removes that entry entirely (the size is no longer offered at all,
+  // as opposed to being offered with 0 stock).
   const toggleSize = (size) => {
+    setForm(prev => {
+      const nowSelected = !prev.sizes.includes(size);
+      return {
+        ...prev,
+        sizes: nowSelected
+          ? [...prev.sizes, size]
+          : prev.sizes.filter(s => s !== size),
+        sizeQuantities: nowSelected
+          ? [...prev.sizeQuantities, { size, quantity: 0 }]
+          : prev.sizeQuantities.filter(sq => sq.size !== size),
+      };
+    });
+  };
+
+  const updateSizeQuantity = (size, value) => {
+    const quantity = Math.max(0, Number(value) || 0);
     setForm(prev => ({
       ...prev,
-      sizes: prev.sizes.includes(size)
-        ? prev.sizes.filter(s => s !== size)
-        : [...prev.sizes, size],
+      sizeQuantities: prev.sizeQuantities.map(sq =>
+        sq.size === size ? { ...sq, quantity } : sq
+      ),
     }));
   };
+
+  const totalStock = form.sizeQuantities.reduce((sum, sq) => sum + (Number(sq.quantity) || 0), 0);
 
   // ── Colors ─────────────────────────────────────────────────────────
   const addColor = () => {
@@ -288,7 +322,7 @@ export default function AdminProductForm() {
       price: Number(form.price),
       originalPrice: Number(form.originalPrice),
       stock: Number(form.stock) || 0,
-      stockQuantity: Number(form.stockQuantity) || 0,
+      sizeQuantities: form.sizeQuantities.map(sq => ({ size: sq.size, quantity: Number(sq.quantity) || 0 })),
       // Drop fully-empty sections (no heading, no body) rather than saving
       // blank boxes the admin never filled in.
       descriptionSections: form.descriptionSections.filter(
@@ -488,17 +522,16 @@ export default function AdminProductForm() {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mt-4">
                 <Field label="Actual Stock Quantity (internal only — never shown to customers)">
-                  <input
-                    type="number"
-                    value={form.stockQuantity}
-                    onChange={e => update("stockQuantity", e.target.value)}
-                    placeholder="e.g. 20"
-                    className={inputClass}
-                  />
+                  <div className={`${inputClass} flex items-center justify-between cursor-default select-none`}>
+                    <span>{totalStock}</span>
+                    <span className="text-[10px] text-brand-muted">auto-totaled</span>
+                  </div>
                   <p className="text-[11px] text-brand-muted font-body mt-1">
-                    Real units available to sell. Cart quantity and checkout are capped
-                    to this number, and it decreases automatically with every order.
-                    When it hits 0, this product is auto-marked Out of Stock.
+                    Auto-totaled from the per-size quantities set below in "Available Sizes."
+                    Cart quantity and checkout are capped per size, and each size's count
+                    decreases automatically with every order. When a size hits 0, that size
+                    becomes unselectable on the storefront (the product itself stays listed
+                    and other sizes stay purchasable).
                   </p>
                 </Field>
               </div>
@@ -598,6 +631,36 @@ export default function AdminProductForm() {
                   </button>
                 ))}
               </div>
+
+              {form.sizes.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-[11px] text-brand-muted font-body mb-2">
+                    Set real stock for each selected size. A size left at 0 becomes
+                    unselectable on the storefront — it stays visible, just greyed out —
+                    without affecting the other sizes or removing the product.
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {form.sizes.map(size => {
+                      const qty = form.sizeQuantities.find(sq => sq.size === size)?.quantity ?? 0;
+                      return (
+                        <div key={size} className="flex items-center gap-2">
+                          <span className="w-9 h-9 flex items-center justify-center rounded border border-brand-border text-[12px] font-bold text-brand-gold font-body flex-shrink-0">
+                            {size}
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={qty}
+                            onChange={e => updateSizeQuantity(size, e.target.value)}
+                            placeholder="0"
+                            className={`${inputClass} py-2`}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </Section>
 
             {/* ── COLORS ─────────────────────────────────────────── */}

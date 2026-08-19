@@ -28,7 +28,7 @@ function AccordionItem({ heading, body, isOpen, onToggle }) {
         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
       >
         <div className="overflow-hidden">
-          <p className="text-sm text-brand-muted leading-relaxed font-body whitespace-pre-line pb-4 pr-2">
+          <p className="text-sm text-brand-description leading-relaxed font-body whitespace-pre-line pb-4 pr-2">
             {body}
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function DescriptionAccordion({ sections, fallbackDescription }) 
 
   if (!sections || sections.length === 0) {
     return (
-      <p className="text-sm text-brand-muted leading-relaxed font-body">
+      <p className="text-sm text-brand-description leading-relaxed font-body">
         {fallbackDescription ||
           "A premium piece crafted with attention to detail, made for everyday comfort and standout style."}
       </p>

@@ -10,6 +10,7 @@ const generateInvoice = require("../utils/generateInvoice");
 const { isExpired, isUsageExhausted, computeDiscount } = require("../utils/couponHelpers");
 const { creditWallet, debitWallet } = require("../utils/walletHelpers");
 const notifyAdmin = require("../utils/notifyAdmin");
+const { getSizeQuantity } = require("../utils/stockHelpers");
 const razorpay = require("../config/razorpay"); // FIX: shared, validated Razorpay
                                                   // instance instead of creating a
                                                   // new one inline on every order —
@@ -61,12 +62,13 @@ const applyCouponUsage = async (couponCode, userId, userEmail) => {
 };
 
 // ── Helper: reserve stock for every item in the order.
-// Availability is gated by two things: the admin-controlled `inStock`
-// toggle, and the real `stockQuantity` inventory count — an item whose
-// ordered quantity exceeds what's actually left in `stockQuantity` is
-// rejected too, so the storefront can never sell more units than exist.
-// The `stock` number is a separate, display-only "N left" marketing hint
-// and never blocks a purchase. ───────────────────────────────────────────
+// Availability is gated by three things: the admin-controlled `inStock`
+// toggle, and — per size — the real per-size inventory count in
+// `sizeQuantities`. An item whose ordered quantity exceeds what's actually
+// left for THAT size is rejected, so the storefront can never sell more
+// units of a given size than exist, even if other sizes of the same
+// product still have plenty of stock. The `stock` number is a separate,
+// display-only "N left" marketing hint and never blocks a purchase. ───────
 const reserveStock = async (items) => {
   for (const item of items) {
     const product = await Product.findById(item.product);
@@ -80,16 +82,19 @@ const reserveStock = async (items) => {
       err.isStockError = true;
       throw err;
     }
-    if (item.quantity > (product.stockQuantity || 0)) {
+    const availableForSize = getSizeQuantity(product, item.size);
+    if (item.quantity > availableForSize) {
       const err = new Error(
-        `Only ${product.stockQuantity || 0} of "${item.name}" left in stock.`
+        item.size
+          ? `Only ${availableForSize} of "${item.name}" (size ${item.size}) left in stock.`
+          : `Only ${availableForSize} of "${item.name}" left in stock.`
       );
       err.isStockError = true;
       throw err;
     }
   }
 
-  const reserved = []; // { productId, quantity } — used by releaseStock on later failure
+  const reserved = []; // { productId, size, quantity } — used by releaseStock on later failure
   for (const item of items) {
     // FIX: Mongoose 9.x requires explicit opt-in (`updatePipeline: true`) to
     // accept an array as the update — without it this threw "Cannot pass an
@@ -98,14 +103,44 @@ const reserveStock = async (items) => {
     await Product.updateOne(
       { _id: item.product },
       [
+        // Decrement just the matching size's bucket inside sizeQuantities.
+        {
+          $set: {
+            sizeQuantities: {
+              $map: {
+                input: "$sizeQuantities",
+                as: "sq",
+                in: {
+                  size: "$$sq.size",
+                  quantity: {
+                    $cond: [
+                      { $eq: ["$$sq.size", item.size] },
+                      { $max: [{ $subtract: ["$$sq.quantity", item.quantity] }, 0] },
+                      "$$sq.quantity",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        // Recompute the total from the (now-updated) per-size buckets, and
+        // decrement the display-only "N left" hint the same way as before.
         {
           $set: {
             stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] },
-            stockQuantity: { $max: [{ $subtract: ["$stockQuantity", item.quantity] }, 0] },
+            stockQuantity: {
+              $reduce: {
+                input: "$sizeQuantities",
+                initialValue: 0,
+                in: { $add: ["$$value", "$$this.quantity"] },
+              },
+            },
           },
         },
-        // Auto out-of-stock: once stockQuantity hits 0, flip inStock off.
-        // Never flips it back on here — that stays a manual admin action.
+        // Auto out-of-stock: once every size is depleted (total hits 0),
+        // flip inStock off. Never flips it back on here — that stays a
+        // manual admin action.
         {
           $set: {
             inStock: { $cond: [{ $lte: ["$stockQuantity", 0] }, false, "$inStock"] },
@@ -114,16 +149,16 @@ const reserveStock = async (items) => {
       ],
       { updatePipeline: true }
     ).catch(() => {});
-    reserved.push({ productId: item.product, quantity: item.quantity });
+    reserved.push({ productId: item.product, size: item.size, quantity: item.quantity });
   }
   return reserved;
 };
 
-// ── Helper: restore the display-only stock count AND the real stockQuantity
-// for an order's items (used on cancellation, or to roll back after a later
-// failure). Never touches `inStock` — that stays whatever the admin set it
-// to, even if this restores stockQuantity above 0. Re-enabling `inStock`
-// after a restock is a separate, manual admin step. ─────────────────────────
+// ── Helper: restore the display-only stock count AND the real per-size
+// inventory for an order's items (used on cancellation, or to roll back
+// after a later failure). Never touches `inStock` — that stays whatever
+// the admin set it to, even if this restores stock above 0. Re-enabling
+// `inStock` after a restock is a separate, manual admin step. ─────────────
 const releaseStock = async (items) => {
   for (const item of items) {
     // FIX: same `updatePipeline: true` opt-in required here — this one was
@@ -134,8 +169,34 @@ const releaseStock = async (items) => {
       [
         {
           $set: {
+            sizeQuantities: {
+              $map: {
+                input: "$sizeQuantities",
+                as: "sq",
+                in: {
+                  size: "$$sq.size",
+                  quantity: {
+                    $cond: [
+                      { $eq: ["$$sq.size", item.size] },
+                      { $add: ["$$sq.quantity", item.quantity] },
+                      "$$sq.quantity",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        {
+          $set: {
             stock: { $add: ["$stock", item.quantity] },
-            stockQuantity: { $add: ["$stockQuantity", item.quantity] },
+            stockQuantity: {
+              $reduce: {
+                input: "$sizeQuantities",
+                initialValue: 0,
+                in: { $add: ["$$value", "$$this.quantity"] },
+              },
+            },
           },
         },
       ],
@@ -176,9 +237,13 @@ const placeOrder = async (req, res) => {
           message: `"${product.name}" is out of stock.`,
         });
       }
-      if (quantity > (product.stockQuantity || 0)) {
+      const size = raw.size || "";
+      const availableForSize = getSizeQuantity(product, size);
+      if (quantity > availableForSize) {
         return res.status(400).json({
-          message: `Only ${product.stockQuantity || 0} of "${product.name}" left in stock.`,
+          message: size
+            ? `Only ${availableForSize} of "${product.name}" (size ${size}) left in stock.`
+            : `Only ${availableForSize} of "${product.name}" left in stock.`,
         });
       }
 
@@ -188,7 +253,7 @@ const placeOrder = async (req, res) => {
         image:    product.images?.[0] || "",
         price:    product.price, // authoritative price, ignores client-sent price
         quantity,
-        size:     raw.size || "",
+        size,
       });
     }
 
@@ -263,7 +328,7 @@ const placeOrder = async (req, res) => {
       try {
         await debitWallet(req.user._id, walletAmountUsed, "Used at checkout", { relatedOrder: null });
       } catch (error) {
-        await releaseStock(reserved.map((r) => ({ product: r.productId, quantity: r.quantity })));
+        await releaseStock(reserved.map((r) => ({ product: r.productId, size: r.size, quantity: r.quantity })));
         if (error.isWalletError) {
           return res.status(400).json({ message: "Your wallet balance has changed. Please refresh and try again." });
         }
@@ -295,7 +360,7 @@ const placeOrder = async (req, res) => {
       });
     } catch (error) {
       // Order creation failed after stock was reserved (and wallet debited) — give both back.
-      await releaseStock(reserved.map((r) => ({ product: r.productId, quantity: r.quantity })));
+      await releaseStock(reserved.map((r) => ({ product: r.productId, size: r.size, quantity: r.quantity })));
       if (walletAmountUsed > 0) {
         await creditWallet(req.user._id, walletAmountUsed, "Refund — order creation failed").catch(() => {});
       }
@@ -555,9 +620,13 @@ const adminCreateOrder = async (req, res) => {
       if (!product.inStock) {
         return res.status(400).json({ message: `"${product.name}" is out of stock.` });
       }
-      if (quantity > (product.stockQuantity || 0)) {
+      const size = raw.size || "";
+      const availableForSize = getSizeQuantity(product, size);
+      if (quantity > availableForSize) {
         return res.status(400).json({
-          message: `Only ${product.stockQuantity || 0} of "${product.name}" left in stock.`,
+          message: size
+            ? `Only ${availableForSize} of "${product.name}" (size ${size}) left in stock.`
+            : `Only ${availableForSize} of "${product.name}" left in stock.`,
         });
       }
       items.push({
@@ -566,7 +635,7 @@ const adminCreateOrder = async (req, res) => {
         image:    product.images?.[0] || "",
         price:    product.price,
         quantity,
-        size:     raw.size || "",
+        size,
       });
     }
 
@@ -609,7 +678,7 @@ const adminCreateOrder = async (req, res) => {
         placedByAdmin:  true,
       });
     } catch (error) {
-      await releaseStock(reserved.map((r) => ({ product: r.productId, quantity: r.quantity })));
+      await releaseStock(reserved.map((r) => ({ product: r.productId, size: r.size, quantity: r.quantity })));
       throw error;
     }
 

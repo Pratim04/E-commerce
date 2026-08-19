@@ -30,8 +30,12 @@ export default function ProductCard({ product }) {
 
   const handleAddToCart = async (e) => {
     stopPropagation(e);
-    // Use the first available size as default from product listing page
-    const defaultSize = product.sizes?.[0] || "M";
+    // Prefer the first in-stock size; fall back to the first size at all
+    // (server still validates and will reject if it's actually depleted).
+    const inStockSizes = product.sizeAvailability?.length
+      ? product.sizes?.filter(s => product.sizeAvailability.find(a => a.size === s)?.inStock)
+      : product.sizes;
+    const defaultSize = inStockSizes?.[0] || product.sizes?.[0] || "M";
     const result = await addToCart({ ...product, image: product.images?.[0] || "" }, defaultSize);
     if (!result.success) {
       setCartError(result.message);
@@ -120,14 +124,23 @@ export default function ProductCard({ product }) {
         )}
 
         <div className="flex gap-[3px] flex-wrap">
-          {product.sizes.map(s => (
-            <span
-              key={s}
-              className="text-[10px] px-[5px] py-px border border-brand-muted rounded text-brand-muted font-body"
-            >
-              {s}
-            </span>
-          ))}
+          {product.sizes.map(s => {
+            const inStock = product.sizeAvailability?.length
+              ? product.sizeAvailability.find(a => a.size === s)?.inStock !== false
+              : true;
+            return (
+              <span
+                key={s}
+                className={`text-[10px] px-[5px] py-px border rounded font-body ${
+                  inStock
+                    ? "border-brand-muted text-brand-muted"
+                    : "border-brand-muted/40 text-brand-muted/40 line-through"
+                }`}
+              >
+                {s}
+              </span>
+            );
+          })}
         </div>
 
         <div className="flex items-center justify-between mt-auto pt-1">

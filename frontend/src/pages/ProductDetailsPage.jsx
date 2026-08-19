@@ -231,6 +231,7 @@ export default function ProductDetailsPage() {
           {/* Size selector */}
           <SizeSelector
             sizes={product.sizes}
+            sizeAvailability={product.sizeAvailability}
             selectedSize={selectedSize}
             onSelectSize={(s) => { setSelectedSize(s); setSizeError(""); }}
             sizeChartKey={product.sizeChart}

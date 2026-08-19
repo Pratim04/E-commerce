@@ -103,19 +103,28 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
             SELECT SIZE
           </p>
           <div className="flex gap-[5px]">
-            {product.sizes.map((s) => (
-              <button
-                key={s}
-                onClick={() => setSelectedSize(s)}
-                className={`w-[34px] h-[34px] rounded border text-[11px] font-semibold cursor-pointer font-body ${
-                  selectedSize === s
-                    ? "border-brand-gold bg-brand-muted text-brand-gold"
-                    : "border-brand-border bg-transparent text-brand-description"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+            {product.sizes.map((s) => {
+              const inStock = product.sizeAvailability?.length
+                ? product.sizeAvailability.find((a) => a.size === s)?.inStock !== false
+                : true;
+              return (
+                <button
+                  key={s}
+                  disabled={!inStock}
+                  onClick={() => inStock && setSelectedSize(s)}
+                  title={inStock ? undefined : "Out of stock"}
+                  className={`w-[34px] h-[34px] rounded border text-[11px] font-semibold font-body ${
+                    !inStock
+                      ? "border-brand-border bg-transparent text-brand-muted opacity-50 cursor-not-allowed line-through"
+                      : selectedSize === s
+                        ? "border-brand-gold bg-brand-muted text-brand-gold cursor-pointer"
+                        : "border-brand-border bg-transparent text-brand-description cursor-pointer"
+                  }`}
+                >
+                  {s}
+                </button>
+              );
+            })}
           </div>
         </div>
 

@@ -3,7 +3,7 @@ const router = express.Router();
 const Cart = require("../models/Cart");
 const Product = require("../models/Product");
 const { protect } = require("../middleware/authMiddleware");
-const { isDepleted } = require("../utils/stockHelpers");
+const { isDepleted, getSizeQuantity, isSizeDepleted } = require("../utils/stockHelpers");
 // ⚠️ Adjust this import to match whatever your existing auth middleware
 // file/function is called — the one that already verifies the JWT cookie
 // and sets req.user on your other protected routes (e.g. AccountPage routes).
@@ -44,19 +44,21 @@ router.post("/add", protect, async (req, res) => {
 
         const requestedQty = quantity || 1;
 
-        if (!product.inStock || isDepleted(product.stockQuantity)) {
-            return res.status(400).json({ message: `"${product.name}" is out of stock.` });
+        if (!product.inStock || isSizeDepleted(product, selectedSize)) {
+            return res.status(400).json({ message: `"${product.name}" (size ${selectedSize}) is out of stock.` });
         }
 
-        // Cap total cart quantity (existing + requested) at the real stock
-        // count so the cart can never hold more units than actually exist.
+        // Cap total cart quantity (existing + requested) at the real
+        // per-size stock count so the cart can never hold more units of a
+        // given size than actually exist for it.
+        const sizeStock = getSizeQuantity(product, selectedSize);
         const alreadyInCart = existing ? existing.quantity : 0;
-        if (alreadyInCart + requestedQty > product.stockQuantity) {
-            const remaining = Math.max(0, product.stockQuantity - alreadyInCart);
+        if (alreadyInCart + requestedQty > sizeStock) {
+            const remaining = Math.max(0, sizeStock - alreadyInCart);
             return res.status(400).json({
                 message: remaining > 0
-                    ? `Only ${remaining} more of "${product.name}" can be added — that's all that's left in stock.`
-                    : `You already have all the available stock of "${product.name}" in your cart.`,
+                    ? `Only ${remaining} more of "${product.name}" (size ${selectedSize}) can be added — that's all that's left in stock.`
+                    : `You already have all the available stock of "${product.name}" (size ${selectedSize}) in your cart.`,
             });
         }
 
@@ -82,17 +84,18 @@ router.put("/increase", protect, async (req, res) => {
         );
     if (item) {
         const product = await Product.findById(productId);
-        if (!product || !product.inStock || isDepleted(product.stockQuantity)) {
+        if (!product || !product.inStock || isSizeDepleted(product, selectedSize)) {
             return res.status(400).json({
                 message: product
-                    ? `"${product.name}" is out of stock.`
+                    ? `"${product.name}" (size ${selectedSize}) is out of stock.`
                     : "This product is no longer available.",
                 cart,
             });
         }
-        if (item.quantity + 1 > product.stockQuantity) {
+        const sizeStock = getSizeQuantity(product, selectedSize);
+        if (item.quantity + 1 > sizeStock) {
             return res.status(400).json({
-                message: `Only ${product.stockQuantity} of "${product.name}" available — that's all that's left in stock.`,
+                message: `Only ${sizeStock} of "${product.name}" (size ${selectedSize}) available — that's all that's left in stock.`,
                 cart,
             });
         }
@@ -170,7 +173,7 @@ router.post("/merge", protect, async (req, res) => {
 
     (items || []).forEach((guestItem) => {
         const product = productById.get(String(guestItem.productId));
-        if (!product || !product.inStock || isDepleted(product.stockQuantity)) return; // skip unavailable items
+        if (!product || !product.inStock || isSizeDepleted(product, guestItem.selectedSize)) return; // skip unavailable items
 
         const existing = cart.items.find(
             (i) =>
@@ -178,10 +181,11 @@ router.post("/merge", protect, async (req, res) => {
             i.selectedSize === guestItem.selectedSize
         );
         const alreadyInCart = existing ? existing.quantity : 0;
-        // Cap merged quantity at the real stock count, same rule as /add.
+        // Cap merged quantity at the real per-size stock count, same rule as /add.
+        const sizeStock = getSizeQuantity(product, guestItem.selectedSize);
         const requestedQty = Math.max(
             0,
-            Math.min(guestItem.quantity || 1, product.stockQuantity - alreadyInCart)
+            Math.min(guestItem.quantity || 1, sizeStock - alreadyInCart)
         );
         if (requestedQty === 0) return; // no room left for this item
 

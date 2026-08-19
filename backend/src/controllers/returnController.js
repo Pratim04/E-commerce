@@ -5,6 +5,7 @@ const razorpay = require("../config/razorpay");
 const sendEmail = require("../utils/sendEmail");
 const { creditWallet } = require("../utils/walletHelpers");
 const notifyAdmin = require("../utils/notifyAdmin");
+const { getSizeQuantity } = require("../utils/stockHelpers");
 const {
   returnRequestedEmail,
   returnStatusEmail,
@@ -26,12 +27,13 @@ const ALLOWED_TRANSITIONS = {
 };
 
 // ── Helper: reserve stock for the exchange's new size. Availability is
-// decided purely by the admin-controlled `inStock` toggle — the `stock`
-// number is a display-only "N left" hint and never blocks the exchange.
-// `stock` is still decremented afterward (floored at 0) purely to keep the
-// hint roughly accurate; it never auto-flips `inStock`. Duplicated locally
-// (rather than imported) to keep the two controllers independently
-// deployable. ────────────────────────────────────────────────────────────
+// decided by the admin-controlled `inStock` toggle AND, per size, the real
+// `sizeQuantities` count for the size being exchanged into — an exchange
+// can't be granted into a size that's actually depleted, even if the
+// product overall is still marked in stock. `stock` is still decremented
+// afterward (floored at 0) purely to keep the display-only "N left" hint
+// roughly accurate. Duplicated locally (rather than imported) to keep the
+// two controllers independently deployable. ───────────────────────────────
 const reserveExchangeStock = async (items) => {
   for (const item of items) {
     const product = await Product.findById(item.product);
@@ -45,15 +47,55 @@ const reserveExchangeStock = async (items) => {
       err.isStockError = true;
       throw err;
     }
+    const availableForSize = getSizeQuantity(product, item.size);
+    if (item.quantity > availableForSize) {
+      const err = new Error(`"${item.name}" (size ${item.size}) is out of stock for the exchange.`);
+      err.isStockError = true;
+      throw err;
+    }
   }
 
   const reserved = [];
   for (const item of items) {
     await Product.updateOne(
       { _id: item.product },
-      [{ $set: { stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] } } }]
+      [
+        {
+          $set: {
+            sizeQuantities: {
+              $map: {
+                input: "$sizeQuantities",
+                as: "sq",
+                in: {
+                  size: "$$sq.size",
+                  quantity: {
+                    $cond: [
+                      { $eq: ["$$sq.size", item.size] },
+                      { $max: [{ $subtract: ["$$sq.quantity", item.quantity] }, 0] },
+                      "$$sq.quantity",
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+        {
+          $set: {
+            stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] },
+            stockQuantity: {
+              $reduce: {
+                input: "$sizeQuantities",
+                initialValue: 0,
+                in: { $add: ["$$value", "$$this.quantity"] },
+              },
+            },
+          },
+        },
+      ],
+      { updatePipeline: true }
     ).catch(() => {});
-    reserved.push({ productId: item.product, quantity: item.quantity });
+    reserved.push({ productId: item.product, size: item.size, quantity: item.quantity });
   }
   return reserved;
 };
@@ -153,6 +195,9 @@ const createReturnRequest = async (req, res) => {
         }
         if (product.sizes?.length && !product.sizes.includes(exchangeToSize)) {
           return res.status(400).json({ message: `Size ${exchangeToSize} isn't available for "${orderItem.name}".` });
+        }
+        if (getSizeQuantity(product, exchangeToSize) <= 0) {
+          return res.status(400).json({ message: `Size ${exchangeToSize} is currently out of stock for "${orderItem.name}".` });
         }
       }
 
