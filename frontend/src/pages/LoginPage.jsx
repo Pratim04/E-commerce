@@ -175,7 +175,7 @@ export default function LoginPage() {
             {mode === "otp" && "Verify Your Email"}
           </h1>
           <p className="text-[13px] text-brand-description font-body mt-2 leading-relaxed">
-            {mode === "login" && "Good taste deserves 10% off."}
+            {mode === "login" && "Good taste deserves a ₹150 off."}
             {mode === "signup" && "Join us for exclusive drops and faster checkout."}
             {mode === "forgot" && "We'll email you a link to reset your password."}
             {mode === "otp" && <>We sent a 6-digit code to <strong className="text-brand-gold">{form.email}</strong></>}
