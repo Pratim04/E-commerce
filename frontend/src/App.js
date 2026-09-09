@@ -1,5 +1,5 @@
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import React, { useEffect } from "react";
+import React, { useEffect, useLayoutEffect } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -105,7 +105,18 @@ function NotFoundRedirect() {
   return null;
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname]);
+
+  return null;
+}
+
 function AppInner() {
+  
   const location = useLocation();
 
   const hideNavbar = location.pathname === "/login";
@@ -156,6 +167,7 @@ function AppInner() {
 
   return (
     <>
+      <ScrollToTop />
       <div className="min-h-screen bg-brand-dark text-brand-cream">
         {/* <LaunchBanner /> */}
         {/* const { user, isLoggedIn } = useAuth(); */}
