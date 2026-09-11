@@ -11,6 +11,13 @@ const notifyRequestSchema = new mongoose.Schema(
       ref: "Product",
       required: true,
     },
+    // Which size the customer wants restocked. Null/omitted means the
+    // signup is for the whole product going back in stock (the old,
+    // pre-size-level-notify behaviour) rather than one specific size.
+    size: {
+      type: String,
+      default: null,
+    },
     email: {
       type: String,
       required: [true, "Email is required"],
@@ -29,8 +36,10 @@ const notifyRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// One pending request per (product, email) — prevents duplicate signups
-// from the same person spamming the collection.
-notifyRequestSchema.index({ product: 1, email: 1 }, { unique: true });
+// One pending request per (product, size, email) — prevents duplicate
+// signups from the same person spamming the collection. Size is included
+// so a customer can sign up for multiple out-of-stock sizes of the same
+// product independently.
+notifyRequestSchema.index({ product: 1, size: 1, email: 1 }, { unique: true });
 
 module.exports = mongoose.model("NotifyRequest", notifyRequestSchema);

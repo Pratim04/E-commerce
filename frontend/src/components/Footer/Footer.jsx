@@ -28,8 +28,8 @@ const socials = [
 ];
 
 // Demo values — override these in .env (REACT_APP_SUPPORT_EMAIL / REACT_APP_SUPPORT_PHONE)
-const SUPPORT_EMAIL = process.env.REACT_APP_SUPPORT_EMAIL || "support@retroriwaaz.com";
-const SUPPORT_PHONE = process.env.REACT_APP_SUPPORT_PHONE || "+91 90000 00000";
+const SUPPORT_EMAIL = process.env.REACT_APP_SUPPORT_EMAIL || "supportretroriwaaz@gmail.com";
+const SUPPORT_PHONE = process.env.REACT_APP_SUPPORT_PHONE || "+91 7439 809 177";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -196,7 +196,7 @@ export default function Footer() {
             <li>
               <div className="flex items-start gap-3 font-body text-brand-description text-sm">
                 <MapPin size={15} className="mt-0.5 shrink-0" />
-                <span>Pan India Shipping · Ships in 5–7 business days</span>
+                <span>Ekart Shipping · Ships in 5–7 business days</span>
               </div>
             </li>
           </ul>

@@ -1,7 +1,7 @@
 const Product = require("../models/Product");
 const { cloudinary } = require("../config/cloudinary");
-const { sendRestockNotifications } = require("./notifyController");
-const { computeStockQuantity, buildSizeAvailability } = require("../utils/stockHelpers");
+const { sendRestockNotifications, sendSizeRestockNotifications } = require("./notifyController");
+const { computeStockQuantity, buildSizeAvailability, getSizeQuantity } = require("../utils/stockHelpers");
 
 // Real per-size inventory (sizeQuantities) is the source of truth whenever
 // it's provided — `stockQuantity` (the old single total) is always
@@ -80,6 +80,17 @@ const updateProduct = async (req, res) => {
         // Fire-and-forget — don't make the admin wait on email sending,
         // and never let it block/break the product update response.
         sendRestockNotifications(product);
+    }
+
+    // Per-size restock — for each size that went from 0 to >0, notify
+    // whoever signed up for that specific size (independent of whether
+    // the product's overall inStock flag changed at all).
+    for (const sq of product.sizeQuantities || []) {
+        const wasDepleted = getSizeQuantity(before, sq.size) <= 0;
+        const isNowAvailable = (Number(sq.quantity) || 0) > 0;
+        if (wasDepleted && isNowAvailable) {
+            sendSizeRestockNotifications(product, sq.size);
+        }
     }
 
     res.json({ message: "Product updated successfully.", product });

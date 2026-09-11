@@ -106,8 +106,18 @@ export default function ProductDetailsPage() {
   const wishlisted = isWishlisted(product._id);
   const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 
+  // Per-size stock check — mirrors the logic in SizeSelector so the page
+  // knows whether the currently selected size can actually be bought.
+  const isSizeInStock = (size) => {
+    if (!product.sizeAvailability || product.sizeAvailability.length === 0) return true;
+    const entry = product.sizeAvailability.find(a => a.size === size);
+    return entry ? entry.inStock : true;
+  };
+  const selectedSizeOutOfStock = selectedSize && !isSizeInStock(selectedSize);
+
   const handleAddToCart = async () => {
     if (!selectedSize) { setSizeError("Please select a size before adding to cart."); return; }
+    if (selectedSizeOutOfStock) { setSizeError("This size is out of stock."); return; }
     setSizeError("");
     const result = await addToCart({ ...product, id: product._id, image: product.images?.[0] || "" }, selectedSize);
     if (!result.success) {
@@ -238,12 +248,19 @@ export default function ProductDetailsPage() {
           />
           {sizeError && <p className="text-xs text-brand-btn -mt-3.5 mb-[18px] font-body">{sizeError}</p>}
 
-          {/* Stock status */}
+          {/* Stock status — reflects the selected size once one is chosen,
+              falls back to the overall product status before that */}
           <div className="mb-4">
-            {product.inStock ? (
-              <span className="text-xs text-brand-success font-body">● In Stock {product.stock > 0 ? `(${product.stock} left)` : ""}</span>
-            ) : (
+            {!product.inStock ? (
               <span className="text-xs text-brand-btn font-body">● Out of Stock</span>
+            ) : selectedSize ? (
+              selectedSizeOutOfStock ? (
+                <span className="text-xs text-brand-btn font-body">● Out of Stock</span>
+              ) : (
+                <span className="text-xs text-brand-success font-body">● In Stock {product.stock > 0 ? `(${product.stock} left)` : ""}</span>
+              )
+            ) : (
+              <span className="text-xs text-brand-success font-body">● In Stock {product.stock > 0 ? `(${product.stock} left)` : ""}</span>
             )}
           </div>
 
@@ -272,15 +289,17 @@ export default function ProductDetailsPage() {
               >
                 Launching Soon
               </button>
-            ) : product.inStock ? (
+            ) : !product.inStock ? (
+              <NotifyMeButton productId={product._id} />
+            ) : selectedSizeOutOfStock ? (
+              <NotifyMeButton productId={product._id} size={selectedSize} />
+            ) : (
               <button
                 onClick={handleAddToCart}
                 className="flex-1 min-w-[180px] px-5 py-[13px] rounded border-none bg-brand-btn text-white text-[13px] font-bold font-body cursor-pointer flex items-center justify-center gap-2"
               >
                 <ShoppingBag size={16} /> Add to Cart
               </button>
-            ) : (
-              <NotifyMeButton productId={product._id} />
             )}
 
             <button

@@ -2,12 +2,15 @@ const NotifyRequest = require("../models/NotifyRequest");
 const Product = require("../models/Product");
 const sendEmail = require("../utils/sendEmail");
 const { restockEmail } = require("../utils/notifyEmailTemplates");
+const { isSizeDepleted } = require("../utils/stockHelpers");
 
 // POST /api/notify
-// Public — called from the "Notify Me" button when a product is out of stock.
+// Public — called from the "Notify Me" button. `size` is optional: when
+// present, this is a signup for one specific out-of-stock size (product
+// overall may still be inStock); when omitted, it's the whole product.
 const addNotifyRequest = async (req, res) => {
   try {
-    const { productId, email } = req.body;
+    const { productId, email, size } = req.body;
 
     if (!productId || !email) {
       return res.status(400).json({ message: "Product and email are required." });
@@ -23,16 +26,25 @@ const addNotifyRequest = async (req, res) => {
       return res.status(404).json({ message: "Product not found." });
     }
 
-    // Nothing to notify about if it's already in stock.
-    if (product.inStock) {
-      return res.status(400).json({ message: "This product is already in stock." });
+    // Nothing to notify about if the thing they're signing up for is
+    // already available — checked per-size when a size was given,
+    // otherwise against the product's overall inStock flag.
+    if (size ? !isSizeDepleted(product, size) : product.inStock) {
+      return res.status(400).json({
+        message: size ? "This size is already in stock." : "This product is already in stock.",
+      });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedSize = size || null;
 
     // Upsert so the same person clicking twice doesn't create duplicates
     // or throw a duplicate-key error.
-    const existing = await NotifyRequest.findOne({ product: productId, email: normalizedEmail });
+    const existing = await NotifyRequest.findOne({
+      product: productId,
+      size: normalizedSize,
+      email: normalizedEmail,
+    });
     if (existing) {
       // If they'd already been notified before (e.g. they signed up for
       // a previous restock) and it's out of stock again, re-arm it.
@@ -44,7 +56,7 @@ const addNotifyRequest = async (req, res) => {
       return res.json({ message: "You're already on the list — we'll email you when it's back." });
     }
 
-    await NotifyRequest.create({ product: productId, email: normalizedEmail });
+    await NotifyRequest.create({ product: productId, size: normalizedSize, email: normalizedEmail });
     res.status(201).json({ message: "Got it! We'll email you the moment it's back in stock." });
   } catch (error) {
     // Duplicate-key race condition safety net
@@ -57,10 +69,11 @@ const addNotifyRequest = async (req, res) => {
 
 // Internal helper (not a route) — called from adminController.updateProduct
 // whenever a product transitions from out-of-stock back to in-stock.
-// Emails everyone who asked to be notified, then marks them as notified.
+// Emails everyone who signed up for the whole product (size: null), then
+// marks them as notified.
 const sendRestockNotifications = async (product) => {
   try {
-    const pending = await NotifyRequest.find({ product: product._id, notified: false });
+    const pending = await NotifyRequest.find({ product: product._id, size: null, notified: false });
     if (pending.length === 0) return;
 
     const html = restockEmail(product);
@@ -79,4 +92,28 @@ const sendRestockNotifications = async (product) => {
   }
 };
 
-module.exports = { addNotifyRequest, sendRestockNotifications };
+// Internal helper (not a route) — called from adminController.updateProduct
+// for each size whose quantity went from 0 to >0. Emails everyone who
+// signed up for that specific size, then marks them as notified.
+const sendSizeRestockNotifications = async (product, size) => {
+  try {
+    const pending = await NotifyRequest.find({ product: product._id, size, notified: false });
+    if (pending.length === 0) return;
+
+    const html = restockEmail(product, size);
+
+    await Promise.all(
+      pending.map((entry) => sendEmail(entry.email, `${product.name} (size ${size}) is back in stock!`, html))
+    );
+
+    await NotifyRequest.updateMany(
+      { _id: { $in: pending.map((p) => p._id) } },
+      { $set: { notified: true, notifiedAt: new Date() } }
+    );
+  } catch (error) {
+    // Never let a notification failure break the product update itself.
+    console.error("Failed to send size restock notifications:", error.message);
+  }
+};
+
+module.exports = { addNotifyRequest, sendRestockNotifications, sendSizeRestockNotifications };

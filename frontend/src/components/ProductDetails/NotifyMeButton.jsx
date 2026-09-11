@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import { Bell, Check } from "lucide-react";
 import api from "../../services/api";
 
-export default function NotifyMeButton({ productId, compact = false }) {
+export default function NotifyMeButton({ productId, size, compact = false }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
@@ -19,7 +19,7 @@ export default function NotifyMeButton({ productId, compact = false }) {
     if (!email.trim()) return;
     setStatus("loading");
     try {
-      const res = await api.post("/notify", { productId, email: email.trim() });
+      const res = await api.post("/notify", { productId, size, email: email.trim() });
       setStatus("success");
       setMessage(res.data?.message || "You're on the list!");
     } catch (err) {

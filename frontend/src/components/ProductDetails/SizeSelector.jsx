@@ -23,11 +23,25 @@ export default function SizeSelector({ sizes, sizeAvailability, selectedSize, on
     return entry ? entry.inStock : true;
   };
 
+  // Haptics
+  const handleSizeClick = (size) => {
+    const inStock = isSizeInStock(size);
+
+    if (navigator.vibrate) {
+      navigator.vibrate(inStock ? 30 : [40, 60, 40]);
+    }
+
+    onSelectSize(size);
+  };
+
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-2.5">
         <span className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase">
           Select Size{selectedSize ? `: ${selectedSize}` : ""}
+          {selectedSize && !isSizeInStock(selectedSize) && (
+            <span className="text-brand-btn normal-case tracking-normal"> · Out of Stock</span>
+          )}
         </span>
         <button
           onClick={() => setChartOpen(o => !o)}
@@ -38,22 +52,27 @@ export default function SizeSelector({ sizes, sizeAvailability, selectedSize, on
         </button>
       </div>
 
-      {/* Size buttons */}
+      {/* Size buttons — every size is selectable, even out-of-stock ones.
+          An out-of-stock size stays visually faded with a strike-through,
+          but clicking it still selects it; the page below then swaps the
+          "Add to Cart" button for "Notify Me" based on the selection. */}
       <div className="flex gap-2 flex-wrap">
         {sizes.map(s => {
           const inStock = isSizeInStock(s);
+          const isSelected = selectedSize === s;
           return (
             <button
               key={s}
-              disabled={!inStock}
-              onClick={() => inStock && onSelectSize(s)}
-              title={inStock ? undefined : "Out of stock"}
-              className={`min-w-[44px] h-11 px-3 rounded border font-semibold text-[13px] font-body relative ${
+              onClick={() => handleSizeClick(s)}
+              title={inStock ? undefined : "Out of stock — select to get notified"}
+              className={`min-w-[44px] h-11 px-3 rounded border font-semibold text-[13px] font-body relative cursor-pointer ${
                 !inStock
-                  ? "border-brand-border bg-transparent text-brand-muted opacity-50 cursor-not-allowed"
-                  : selectedSize === s
-                    ? "border-brand-gold bg-brand-muted text-brand-gold cursor-pointer"
-                    : "border-brand-border bg-transparent text-brand-description cursor-pointer"
+                  ? isSelected
+                    ? "border-brand-btn bg-transparent text-brand-muted opacity-70"
+                    : "border-brand-border bg-transparent text-brand-muted opacity-50"
+                  : isSelected
+                    ? "border-brand-gold bg-brand-muted text-brand-gold"
+                    : "border-brand-border bg-transparent text-brand-description"
               }`}
             >
               {s}
