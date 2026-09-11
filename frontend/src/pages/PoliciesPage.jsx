@@ -152,10 +152,10 @@ export default function PoliciesPage() {
                 <p>
                   Need to update your shipping address? Please contact us as soon as possible at{" "}
                   <a
-                    href="mailto:retroriwaaz@gmail.com"
+                    href="mailto:supportretroriwaaz@gmail.com"
                     className="text-brand-cream hover:text-brand-gold underline"
                   >
-                    retroriwaaz@gmail.com
+                    supportretroriwaaz@gmail.com
                   </a>{" "}
                   with your order number and updated address details.
                 </p>
@@ -230,10 +230,10 @@ export default function PoliciesPage() {
                 <p className="mt-2">
                   Email:{" "}
                   <a
-                    href="mailto:retroriwaaz@gmail.com"
+                    href="mailto:supportretroriwaaz@gmail.com"
                     className="text-brand-cream hover:text-brand-gold underline"
                   >
-                    retroriwaaz@gmail.com
+                    supportretroriwaaz@gmail.com
                   </a>
                   <br />
                   Instagram:{" "}
@@ -358,10 +358,10 @@ export default function PoliciesPage() {
                 <p className="mt-2">
                   Email:{" "}
                   <a
-                    href="mailto:retroriwaaz@gmail.com"
+                    href="mailto:supportretroriwaaz@gmail.com"
                     className="text-brand-cream hover:text-brand-gold underline"
                   >
-                    retroriwaaz@gmail.com
+                    supportretroriwaaz@gmail.com
                   </a>
                   <br />
                   Instagram:{" "}
