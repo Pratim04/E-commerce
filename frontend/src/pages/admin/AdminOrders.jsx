@@ -52,18 +52,22 @@ export default function AdminOrders() {
 
     useEffect(() => {
         fetchOrders();
+        // Poll for changes made from the customer side (cancellations, etc.)
+        // so this list stays live without needing a manual refresh.
+        const interval = setInterval(() => fetchOrders({ silent: true }), 15000);
+        return () => clearInterval(interval);
     }, []);
 
-    const fetchOrders = async () => {
+    const fetchOrders = async ({ silent = false } = {}) => {
         try {
-            setLoading(true);
+            if (!silent) setLoading(true);
             const res = await api.get("/orders/admin/all");
             setOrders(res.data.orders);
             setError("");
         } catch (err) {
-            setError("Failed to load orders.");
+            if (!silent) setError("Failed to load orders.");
         } finally {
-            setLoading(false);
+            if (!silent) setLoading(false);
         }
     };
 

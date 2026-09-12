@@ -762,6 +762,53 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// ── CANCEL UNPAID/ABANDONED RAZORPAY ORDER ─────────────────────────────────────
+// PUT /api/orders/:id/cancel-pending
+// Called by the frontend the moment the customer closes/dismisses the Razorpay
+// checkout modal without completing payment. Without this, an order created
+// right before the Razorpay modal opens (so Razorpay has an order_id to bind
+// to) would sit forever as a "placed" order with paymentStatus "pending" even
+// though the customer never paid — cluttering the admin panel with orders that
+// never actually happened. Safe/idempotent: only acts on an order that's still
+// razorpay + pending + placed (i.e. verify-payment never ran for it); anything
+// else (already verified, already cancelled, COD, etc.) is left untouched.
+const cancelPendingPayment = async (req, res) => {
+  try {
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
+    if (!order) return res.status(404).json({ message: "Order not found." });
+
+    const isAbandonable =
+      order.paymentMethod === "razorpay" &&
+      order.paymentStatus === "pending" &&
+      order.orderStatus === "placed";
+
+    if (!isAbandonable) {
+      // Already paid/verified (or already cleaned up) in the time it took the
+      // dismiss handler to fire — nothing to do, and definitely don't touch it.
+      return res.json({ message: "Nothing to cancel." });
+    }
+
+    await releaseStock(order.items);
+
+    if (order.walletAmountUsed > 0) {
+      await creditWallet(
+        order.user,
+        order.walletAmountUsed,
+        "Refund — payment not completed",
+        { relatedOrder: order._id }
+      ).catch(() => {});
+    }
+
+    // No payment ever happened, so there's nothing worth keeping a record of —
+    // delete it outright rather than leaving a "cancelled" order behind.
+    await Order.deleteOne({ _id: order._id });
+
+    res.json({ message: "Unpaid order removed." });
+  } catch (error) {
+    res.status(500).json({ message: "Server error.", error: error.message });
+  }
+};
+
 // ── DOWNLOAD INVOICE ─────────────────────────────────────────────────────────
 // GET /api/orders/:id/invoice
 // Customer can download their own order's invoice; admin can download any.
@@ -788,6 +835,7 @@ module.exports = {
   getMyOrders,
   getOrder,
   cancelOrder,
+  cancelPendingPayment,
   getAllOrders,
   updateOrderStatus,
   downloadInvoice,

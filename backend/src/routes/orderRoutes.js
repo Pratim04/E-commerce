@@ -9,6 +9,7 @@ const {
   getMyOrders,
   getOrder,
   cancelOrder,
+  cancelPendingPayment,
   getAllOrders,
   updateOrderStatus,
   downloadInvoice,
@@ -20,7 +21,8 @@ router.post("/",                protect, requireUnlocked, placeOrder);
 router.post("/verify-payment",  protect, requireUnlocked, verifyPayment);
 router.get("/my",               protect, getMyOrders);
 router.get("/:id",              protect, getOrder);
-router.put("/:id/cancel",       protect, cancelOrder);
+router.put("/:id/cancel",         protect, cancelOrder);
+router.put("/:id/cancel-pending", protect, cancelPendingPayment);
 router.get("/:id/invoice",      protect, downloadInvoice);
 
 // ── ADMIN ROUTES ─────────────────────────────────────────────────────

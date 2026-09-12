@@ -64,17 +64,20 @@ const MyOrders = () => {
   const searchBoxRef = useRef(null);
 
   useEffect(() => {
-    const fetchOrders = async () => {
+    const fetchOrders = async ({ silent = false } = {}) => {
       try {
         const res = await api.get("/orders/my");
         setOrders(res.data.orders);
       } catch (err) {
         console.error("Failed to fetch orders:", err);
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     };
     fetchOrders();
+    // Poll so a status change made by the admin (e.g. cancelling an order)
+    // shows up here without the customer needing to reload the page.
+    const interval = setInterval(() => fetchOrders({ silent: true }), 15000);
 
     // Pull every return/exchange request the customer has ever filed, grouped
     // by order (newest first) — this powers two things: (1) showing "Refund
@@ -120,6 +123,8 @@ const MyOrders = () => {
       }
     };
     fetchProductMeta();
+
+    return () => clearInterval(interval);
   }, []);
 
   const statusFiltered = useMemo(() => {

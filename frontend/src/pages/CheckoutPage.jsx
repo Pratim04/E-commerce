@@ -120,7 +120,7 @@ export default function CheckoutPage() {
             document.body.appendChild(script);
         });
 
-    const handleRazorpayPayment = async (orderId, amount) => {
+    const handleRazorpayPayment = async (razorpayOrderId, internalOrderId, amount) => {
         const loaded = await loadRazorpayScript();
         if (!loaded) {
             setError("Failed to load payment gateway. Please try again.");
@@ -134,7 +134,7 @@ export default function CheckoutPage() {
             currency: "INR",
             name: "RetroRiwaaz",
             description: "Heritage Clothing Order",
-            order_id: orderId,
+            order_id: razorpayOrderId,
             handler: async (response) => {
                 try {
                     await api.post("/orders/verify-payment", {
@@ -164,7 +164,16 @@ export default function CheckoutPage() {
                 wallet: true,
             },
             theme: { color: "#C0202A" },
-            modal: { ondismiss: () => setLoading(false) },
+            // Customer closed the Razorpay modal without paying — the order
+            // record created just before this modal opened (so Razorpay had
+            // an order_id to bind to) never got paid, so remove it instead of
+            // leaving a phantom "placed" order sitting in the admin panel.
+            modal: {
+                ondismiss: () => {
+                    setLoading(false);
+                    api.put(`/orders/${internalOrderId}/cancel-pending`).catch(() => {});
+                },
+            },
         };
 
         const rzp = new window.Razorpay(options);
@@ -256,7 +265,7 @@ export default function CheckoutPage() {
                     setLoading(false);
                     return;
                 }
-                await handleRazorpayPayment(res.data.razorpayOrderId, payableTotal);
+                await handleRazorpayPayment(res.data.razorpayOrderId, res.data.orderId, payableTotal);
             } else {
                 await persistAddress();
                 clearCart();
