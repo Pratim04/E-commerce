@@ -261,6 +261,9 @@ export default function AdminOrders() {
 
                                         <span className={`text-[10px] px-2.5 py-1 rounded-full uppercase tracking-[0.05em] font-body border ${statusStyle.bg} ${statusStyle.text} ${statusStyle.border}`}>
                                             {order.orderStatus}
+                                            {order.orderStatus === "cancelled" && order.cancelledBy && (
+                                                ` · by ${order.cancelledBy}`
+                                            )}
                                         </span>
 
                                         {/* Status selector */}
@@ -344,6 +347,11 @@ export default function AdminOrders() {
                                                 {order.cancelReason && (
                                                     <p className="text-xs text-brand-btn mt-2.5 font-body">
                                                         Cancel reason: {order.cancelReason}
+                                                    </p>
+                                                )}
+                                                {order.orderStatus === "cancelled" && order.cancelledBy && (
+                                                    <p className="text-xs text-brand-muted mt-1.5 font-body">
+                                                        Cancelled by: {order.cancelledBy === "customer" ? "Customer" : order.cancelledBy === "admin" ? "Admin" : "System (unpaid order)"}
                                                     </p>
                                                 )}
 

@@ -156,9 +156,14 @@ const reserveStock = async (items) => {
 
 // ── Helper: restore the display-only stock count AND the real per-size
 // inventory for an order's items (used on cancellation, or to roll back
-// after a later failure). Never touches `inStock` — that stays whatever
-// the admin set it to, even if this restores stock above 0. Re-enabling
-// `inStock` after a restock is a separate, manual admin step. ─────────────
+// after a later failure). Also re-enables `inStock` once total stock is
+// back above 0 — mirrors reserveStock's auto-depletion flip, so a
+// cancelled/mistaken order actually makes the product purchasable again
+// instead of just bumping a number nobody can act on. Note: if an admin
+// deliberately turned a product off for a reason unrelated to stock
+// (discontinued, etc.) while units still remained, a later cancellation
+// affecting that product will flip it back on — there's no separate flag
+// to distinguish "auto-depleted" from "manually disabled". ─────────────
 const releaseStock = async (items) => {
   for (const item of items) {
     // FIX: same `updatePipeline: true` opt-in required here — this one was
@@ -197,6 +202,11 @@ const releaseStock = async (items) => {
                 in: { $add: ["$$value", "$$this.quantity"] },
               },
             },
+          },
+        },
+        {
+          $set: {
+            inStock: { $cond: [{ $gt: ["$stockQuantity", 0] }, true, "$inStock"] },
           },
         },
       ],
@@ -429,6 +439,7 @@ const placeOrder = async (req, res) => {
         }
         order.orderStatus = "cancelled";
         order.cancelReason = "Payment gateway error during order creation.";
+        order.cancelledBy = "system";
         await order.save().catch(() => {});
         return res.status(500).json({
           message: "Payment gateway error. Please try again.",
@@ -559,6 +570,7 @@ const cancelOrder = async (req, res) => {
 
     order.orderStatus = "cancelled";
     order.cancelReason = reason || "";
+    order.cancelledBy = "customer";
     await order.save();
 
     await releaseStock(order.items);
@@ -719,6 +731,9 @@ const updateOrderStatus = async (req, res) => {
     if (courierPartner !== undefined) update.courierPartner = courierPartner;
     if (awbNumber !== undefined)      update.awbNumber = awbNumber;
     if (trackingLink !== undefined)   update.trackingLink = trackingLink;
+    // Admin explicitly picked "cancelled" from the status dropdown — tag it
+    // so the admin panel can show "Cancelled by admin" vs "by customer".
+    if (orderStatus === "cancelled") update.cancelledBy = "admin";
 
     const existing = await Order.findById(req.params.id);
     if (!existing) return res.status(404).json({ message: "Order not found." });
@@ -772,6 +787,26 @@ const updateOrderStatus = async (req, res) => {
 // never actually happened. Safe/idempotent: only acts on an order that's still
 // razorpay + pending + placed (i.e. verify-payment never ran for it); anything
 // else (already verified, already cancelled, COD, etc.) is left untouched.
+// ── Shared: discard an order that never got paid ────────────────────────────
+// One order document, given back its stock and any wallet amount used, then
+// deleted outright — there's no payment on record, so there's nothing worth
+// keeping. Used by both the "customer closed the Razorpay popup" endpoint
+// below and the scheduled sweep in jobs/cleanupAbandonedOrders.js that
+// catches the cases where the popup's dismiss handler never fired (closed
+// tab, lost connection, phone died mid-checkout, etc).
+const discardUnpaidOrder = async (order) => {
+  await releaseStock(order.items);
+  if (order.walletAmountUsed > 0) {
+    await creditWallet(
+      order.user,
+      order.walletAmountUsed,
+      "Refund — payment not completed",
+      { relatedOrder: order._id }
+    ).catch(() => {});
+  }
+  await Order.deleteOne({ _id: order._id });
+};
+
 const cancelPendingPayment = async (req, res) => {
   try {
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
@@ -788,20 +823,7 @@ const cancelPendingPayment = async (req, res) => {
       return res.json({ message: "Nothing to cancel." });
     }
 
-    await releaseStock(order.items);
-
-    if (order.walletAmountUsed > 0) {
-      await creditWallet(
-        order.user,
-        order.walletAmountUsed,
-        "Refund — payment not completed",
-        { relatedOrder: order._id }
-      ).catch(() => {});
-    }
-
-    // No payment ever happened, so there's nothing worth keeping a record of —
-    // delete it outright rather than leaving a "cancelled" order behind.
-    await Order.deleteOne({ _id: order._id });
+    await discardUnpaidOrder(order);
 
     res.json({ message: "Unpaid order removed." });
   } catch (error) {
@@ -836,6 +858,7 @@ module.exports = {
   getOrder,
   cancelOrder,
   cancelPendingPayment,
+  discardUnpaidOrder,
   getAllOrders,
   updateOrderStatus,
   downloadInvoice,

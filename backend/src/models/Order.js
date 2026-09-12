@@ -45,6 +45,10 @@ const orderSchema = new mongoose.Schema(
       default: "placed",
     },
     cancelReason: { type: String, default: "" },
+    // Who actually cancelled it — lets the admin panel distinguish a
+    // customer-initiated cancellation from one the admin made themselves.
+    // "system" covers automatic cleanup (e.g. unpaid Razorpay orders).
+    cancelledBy: { type: String, enum: ["customer", "admin", "system"], default: undefined },
 
     // Shipping / tracking (filled in manually for now — becomes automatic once
     // a courier API like Ekart is integrated)

@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const connectDB = require("./src/config/db");
+const { startAbandonedOrderCleanup } = require("./src/jobs/cleanupAbandonedOrders");
 
 dotenv.config();
 connectDB();
@@ -51,4 +52,7 @@ app.use("/api/health", require("./src/routes/healthRoutes"));
 
 app.get("/favicon.ico", (req, res) => res.status(204).end());
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    startAbandonedOrderCleanup();
+});
