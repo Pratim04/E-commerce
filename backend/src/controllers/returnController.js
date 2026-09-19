@@ -119,6 +119,13 @@ const createReturnRequest = async (req, res) => {
     if (order.orderStatus !== "delivered") {
       return res.status(400).json({ message: "Only delivered orders are eligible for return or exchange." });
     }
+    // Return/exchange window: 2 days from delivery. Orders delivered before
+    // this feature shipped won't have deliveredAt set — treat those as still
+    // eligible rather than silently locking out existing customers.
+    const RETURN_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+    if (order.deliveredAt && Date.now() - new Date(order.deliveredAt).getTime() > RETURN_WINDOW_MS) {
+      return res.status(400).json({ message: "The 2-day return/exchange window for this order has ended." });
+    }
     if (order.activeReturn) {
       return res.status(400).json({ message: "There's already an active return/exchange request for this order." });
     }

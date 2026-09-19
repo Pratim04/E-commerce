@@ -44,6 +44,12 @@ const orderSchema = new mongoose.Schema(
       enum: ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"],
       default: "placed",
     },
+    // Set the moment orderStatus first transitions to "delivered". Drives the
+    // 2-day return/exchange eligibility window — kept separate from
+    // updatedAt since that field also changes on unrelated updates
+    // (tracking info, activeReturn toggling, etc).
+    deliveredAt: { type: Date, default: null },
+
     cancelReason: { type: String, default: "" },
     // Who actually cancelled it — lets the admin panel distinguish a
     // customer-initiated cancellation from one the admin made themselves.

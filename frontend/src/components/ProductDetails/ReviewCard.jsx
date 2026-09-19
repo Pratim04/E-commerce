@@ -2,11 +2,15 @@
 // Renders a single customer review: rating, author, text, optional images.
 // Shows Edit/Delete controls when the review belongs to the logged-in user.
 
-import React from "react";
-import { Star, BadgeCheck, Pencil, Trash2 } from "lucide-react";
+import React, { useState } from "react";
+import { Star, BadgeCheck, Pencil, Trash2, X } from "lucide-react";
 import { getOptimizedImage } from "../../utils/cloudinaryImage";
 
 export default function ReviewCard({ review, isOwn, onEdit, onDelete }) {
+  // Full-size lightbox for review photos — clicking a thumbnail opens the
+  // original image instead of doing nothing.
+  const [lightboxImg, setLightboxImg] = useState(null);
+
   return (
     <div className="border-b border-brand-border py-5">
       <div className="flex items-center justify-between mb-2">
@@ -48,9 +52,31 @@ export default function ReviewCard({ review, isOwn, onEdit, onDelete }) {
               key={i}
               src={getOptimizedImage(img, 150)}
               alt={`Review photo ${i + 1}`}
-              className="w-16 h-16 object-cover rounded border border-brand-border"
+              onClick={() => setLightboxImg(img)}
+              className="w-16 h-16 object-cover rounded border border-brand-border cursor-pointer hover:opacity-80 transition-opacity"
             />
           ))}
+        </div>
+      )}
+
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setLightboxImg(null)}
+        >
+          <button
+            onClick={() => setLightboxImg(null)}
+            className="absolute top-4 right-4 text-brand-cream bg-transparent border-none cursor-pointer p-2"
+            aria-label="Close"
+          >
+            <X size={24} />
+          </button>
+          <img
+            src={getOptimizedImage(lightboxImg, 1200)}
+            alt="Review photo full size"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-full object-contain rounded"
+          />
         </div>
       )}
 

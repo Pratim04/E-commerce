@@ -742,6 +742,14 @@ const updateOrderStatus = async (req, res) => {
     // avoids double-crediting stock if it was already cancelled before.
     const isNewlyCancelled = orderStatus === "cancelled" && existing.orderStatus !== "cancelled";
 
+    // Stamp deliveredAt the moment the order newly becomes "delivered" — this
+    // is what starts the 2-day return/exchange eligibility window. Re-stamped
+    // every time it freshly transitions into "delivered" (e.g. if it was
+    // bounced back to shipped and marked delivered again), so the window
+    // always counts from the most recent delivery.
+    const isNewlyDelivered = orderStatus === "delivered" && existing.orderStatus !== "delivered";
+    if (isNewlyDelivered) update.deliveredAt = new Date();
+
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       update,

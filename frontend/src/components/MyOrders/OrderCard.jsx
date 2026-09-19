@@ -73,7 +73,17 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
   // brand starts acting on it (confirmed/processing/shipped), it can't be
   // self-cancelled anymore. Matches the backend rule in cancelOrder.
   const canCancel = status === 'placed';
-  const canReturn = status === 'delivered' && !order.activeReturn && !fullyReturned;
+
+  // Return/exchange window: 2 days from delivery (matches backend rule in
+  // createReturnRequest). Orders delivered before this feature shipped have
+  // no deliveredAt — treat those as still within window rather than hiding
+  // the button for existing customers.
+  const RETURN_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+  const withinReturnWindow =
+    !order.deliveredAt || (Date.now() - new Date(order.deliveredAt).getTime() <= RETURN_WINDOW_MS);
+  const returnWindowExpired = status === 'delivered' && !withinReturnWindow;
+
+  const canReturn = status === 'delivered' && !order.activeReturn && !fullyReturned && withinReturnWindow;
   const hasActiveReturn = status === 'delivered' && !!order.activeReturn;
   const canReview = status === 'delivered';
 
@@ -204,6 +214,11 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
         {hasActiveReturn && (
           <span className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-semibold tracking-widest uppercase bg-brand-btn/[9%] border border-brand-btn/[25%] text-brand-btn font-body">
             <RefreshCw size={12} /> Return/Exchange In Progress
+          </span>
+        )}
+        {returnWindowExpired && !order.activeReturn && !fullyReturned && (
+          <span className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-semibold tracking-widest uppercase bg-brand-muted/[9%] border border-brand-muted/[25%] text-brand-muted font-body">
+            <RefreshCw size={12} /> Return Window Ended
           </span>
         )}
         <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} colorClass="text-brand-gold bg-brand-muted/[9%] border-brand-muted/[25%]" />
