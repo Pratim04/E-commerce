@@ -1,7 +1,7 @@
 // pages/ProductDetailsPage.jsx
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
-import { Heart, ShoppingBag, Star, ChevronLeft } from "lucide-react";
+import { Heart, ShoppingBag, Star, ChevronLeft, RefreshCw } from "lucide-react";
 import api from "../services/api";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
@@ -271,6 +271,12 @@ export default function ProductDetailsPage() {
 
           {/* Delivery check */}
           <DeliveryCheck />
+
+          {/* Return/exchange policy note */}
+          <div className="flex items-center gap-1.5 mb-5 text-[11px] text-brand-muted font-body">
+            <RefreshCw size={12} className="flex-shrink-0" />
+            Easy returns &amp; exchanges — available within 2 days of delivery
+          </div>
 
           {/* Cart flash */}
           {cartFlash && (

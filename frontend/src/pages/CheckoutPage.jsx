@@ -1,7 +1,7 @@
 // pages/CheckoutPage.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, X, CheckCircle, ChevronRight } from "lucide-react";
+import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, X, CheckCircle, ChevronRight, RefreshCw } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import { getOptimizedImage } from "../utils/cloudinaryImage";
@@ -578,6 +578,11 @@ export default function CheckoutPage() {
                         <div className="flex items-center justify-center gap-2 py-2.5">
                             <ShieldCheck size={14} className="stroke-brand-muted" />
                             <p className="m-0 text-[11px] text-brand-muted font-body">Secure & encrypted checkout</p>
+                        </div>
+
+                        <div className="flex items-center justify-center gap-2 pb-2.5">
+                            <RefreshCw size={14} className="stroke-brand-muted" />
+                            <p className="m-0 text-[11px] text-brand-muted font-body">Easy returns &amp; exchanges within 2 days of delivery</p>
                         </div>
                     </div>
 

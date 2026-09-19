@@ -82,6 +82,9 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
   const withinReturnWindow =
     !order.deliveredAt || (Date.now() - new Date(order.deliveredAt).getTime() <= RETURN_WINDOW_MS);
   const returnWindowExpired = status === 'delivered' && !withinReturnWindow;
+  const returnDeadline = order.deliveredAt
+    ? new Date(new Date(order.deliveredAt).getTime() + RETURN_WINDOW_MS)
+    : null;
 
   const canReturn = status === 'delivered' && !order.activeReturn && !fullyReturned && withinReturnWindow;
   const hasActiveReturn = status === 'delivered' && !!order.activeReturn;
@@ -232,6 +235,14 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
           />
         )}
       </div>
+
+      {/* Return/exchange deadline hint — only worth showing while the window
+          is actually open and there's no active/finished request muddying it. */}
+      {canReturn && returnDeadline && (
+        <p className="px-4 sm:px-5 -mt-2.5 mb-4 text-[11px] text-brand-muted font-body">
+          Return / exchange available until {formatDate(returnDeadline)}
+        </p>
+      )}
 
       {/* Resolved return/exchange status — shown once, until the customer
           files a new request on this order (which replaces latestReturn). */}
