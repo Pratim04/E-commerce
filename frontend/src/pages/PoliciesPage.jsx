@@ -254,129 +254,52 @@ export default function PoliciesPage() {
             </div>
           </section>
 
-          {/* RETURN & EXCHANGE — FINAL, client-confirmed */}
+          {/* RETURN & REFUND — FINAL, client-confirmed */}
           <section id="returns" className="scroll-mt-24">
             <h2 className="font-display font-bold text-2xl text-brand-gold mb-4">
-              Return & Exchange
+              Return & Refund
             </h2>
             <div className="font-body text-brand-cream/70 text-sm leading-relaxed space-y-4">
               <p>
-                You may request a return or exchange within 2–3 days after delivery. Items must be in
+                You may request a return or exchange within 2-3 days after delivery. Items must be in
                 original condition. Please read our Return & Refund Policy carefully before placing an
                 order.
+              </p>
+              <p>
+                We only accept returns for wrong or damaged products. No returns will be accepted for any
+                other reason, including size issues, change of mind, or incorrect orders placed by the
+                customer.
               </p>
 
               <div>
                 <h3 className="font-body font-semibold text-brand-cream text-base mb-2">
-                  Eligibility
+                  Return Eligibility
                 </h3>
-                <p>To be eligible for a return, the item must be:</p>
+                <p>To request a return:</p>
                 <ul className="list-disc list-inside space-y-1 mt-2">
-                  <li>Unused and unworn</li>
-                  <li>Unwashed</li>
-                  <li>In its original condition</li>
-                  <li>Returned with all original tags and packaging</li>
-                </ul>
-                <p className="mt-2">
-                  Returns that do not meet these conditions may not be accepted. Exchanges are subject to
-                  product availability.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-body font-semibold text-brand-cream text-base mb-2">
-                  How to Start a Return
-                </h3>
-                <ol className="list-decimal list-inside space-y-1">
-                  <li>Visit our Returns Center on our website.</li>
-                  <li>Enter your order details and submit a return request.</li>
-                  <li>Select the item(s) you wish to return and follow the instructions.</li>
-                </ol>
-                <p className="mt-2">
-                  Once your request is approved, you will receive further instructions regarding the
-                  return process. Please note that customers are responsible for a ₹100 return shipping
-                  fee.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-body font-semibold text-brand-cream text-base mb-2">
-                  Important Information
-                </h3>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>RETRORIWAAZ currently ships only within India.</li>
                   <li>
-                    You'll receive your refund as Store Credit in your RETRORIWAAZ Wallet, allowing you to
-                    use the full amount on any future purchase from our website.
+                    A clear, continuous, unedited unboxing video is mandatory, showing the package sealed
+                    before opening.
                   </li>
-                  <li>We reserve the right to refuse returns that do not comply with this policy.</li>
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="font-body font-semibold text-brand-cream text-base mb-2">
-                  Damaged or Incorrect Items
-                </h3>
-                <p>
-                  If you receive a damaged, defective, or incorrect item, please contact us within 48 hours
-                  of receiving your order. To process your request, you must provide:
-                </p>
-                <ul className="list-disc list-inside space-y-1 mt-2">
-                  <li>A clear unboxing video (mandatory)</li>
-                  <li>Clear photographs of the item and packaging</li>
-                  <li>Your order number</li>
+                  <li>
+                    The product must remain unused, unworn and unwashed. In its original condition.
+                    Returned with all original tags and packaging.
+                  </li>
+                  <li>
+                    The video must clearly show the package, product, and issue without any cuts or edits.
+                  </li>
+                  <li>
+                    Submit your request within 48 hours of delivery, along with your order number and
+                    unboxing video via Instagram DM or our Returns Center.
+                  </li>
                 </ul>
                 <p className="mt-2">
-                  These cases are handled separately from standard returns. Once the issue has been
-                  verified, we will arrange a replacement for the item. Customers are responsible for the
-                  applicable shipping charges.
+                  Edited, cut, or incomplete videos will not be accepted as valid proof. Returns that do
+                  not meet these conditions may not be accepted.
                 </p>
                 <p className="mt-2">
-                  Please note that cash refunds will not be issued. If a replacement cannot be provided,
-                  the product value will be credited to your RETRORIWAAZ Wallet as Store Credit.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-body font-semibold text-brand-cream text-base mb-2">
-                  Order Cancellations
-                </h3>
-                <p>
-                  Orders can be cancelled within 12 hours of purchase. After this period, we cannot
-                  guarantee cancellation, as your order may already have entered the fulfillment process,
-                  even if tracking information has not yet been updated.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-body font-semibold text-brand-cream text-base mb-2">
-                  Questions?
-                </h3>
-                <p>
-                  If you have any questions regarding shipping or your order, please contact us at:
-                </p>
-                <p className="mt-2">
-                  Email:{" "}
-                  <a
-                    href="mailto:supportretroriwaaz@gmail.com"
-                    className="text-brand-cream hover:text-brand-gold underline"
-                  >
-                    supportretroriwaaz@gmail.com
-                  </a>
-                  <br />
-                  Instagram:{" "}
-                  <a
-                    href="https://instagram.com/RetroRiwaaz_ofc"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-brand-cream hover:text-brand-gold underline"
-                  >
-                    @RetroRiwaaz_ofc
-                  </a>
-                </p>
-                <p className="mt-3">
-                  Thank you for shopping with RETRORIWAAZ. We appreciate your support and look forward to
-                  delivering your order.
+                  Once the issue is verified, the return will be approved and the refund will be issued to
+                  the original payment method.
                 </p>
               </div>
             </div>
