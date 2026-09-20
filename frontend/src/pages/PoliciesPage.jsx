@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 
 const sections = [
   { id: "shipping", label: "Shipping Policy" },
-  { id: "returns", label: "Return & Exchange" },
+  { id: "returns", label: "Return & Refund" },
   { id: "payment", label: "Payment Policy" },
   { id: "privacy", label: "Privacy Policy" },
   { id: "terms", label: "Terms of Service" },
