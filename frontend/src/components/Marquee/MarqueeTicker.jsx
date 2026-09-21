@@ -17,7 +17,7 @@ const handleMarquee = (locked) => {
       "✦ Free Shipping",
       // "✦ Customized Unique Clothing",
       // "✦ 100% Original Designs",
-      // "✦ Easy Returns & Exchange",
+      // "✦ Easy Returns",
       "✦ COD Available",
       // "✦ Handcrafted with Love",
       // "✦ Express Delivery Available",

@@ -275,7 +275,7 @@ export default function ProductDetailsPage() {
           {/* Return/exchange policy note */}
           <div className="flex items-center gap-1.5 mb-5 text-[11px] text-brand-muted font-body">
             <RefreshCw size={12} className="flex-shrink-0" />
-            Easy returns &amp; exchanges — available within 2 days of delivery
+            Easy returns &amp; refunds — available within 2 days of delivery
           </div>
 
           {/* Cart flash */}
