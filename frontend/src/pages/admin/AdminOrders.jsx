@@ -8,6 +8,12 @@ import { getOptimizedImage } from "../../utils/cloudinaryImage";
 import api from "../../services/api";
 import AdminNotificationBell from "../../components/AdminNotificationBell";
 
+// Use the filename the server sent (the invoice ID); fall back to the given name
+const getFileName = (res, fallback) => {
+  const m = /filename="?([^";]+)"?/i.exec(res.headers?.["content-disposition"] || "");
+  return m ? m[1] : fallback;
+};
+
 const STATUS_OPTIONS = ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
 // NOTE: "confirmed" / "shipped" use #4A90D9 (blue) — this hex has no matching token
@@ -108,7 +114,7 @@ export default function AdminOrders() {
             const url = window.URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
             const link = document.createElement("a");
             link.href = url;
-            link.download = `invoice-${order._id.slice(-8).toUpperCase()}.pdf`;
+            link.download = getFileName(res, `${order.invoiceId || "invoice-" + order._id.slice(-8).toUpperCase()}.pdf`);
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -337,13 +343,15 @@ export default function AdminOrders() {
                                                     </span>
                                                 </p>
 
-                                                <button
-                                                    onClick={() => handleDownloadInvoice(order)}
-                                                    disabled={downloadingInvoice === order._id}
-                                                    className="flex items-center gap-1.5 bg-brand-dark border border-brand-border rounded px-3.5 py-[7px] text-xs text-brand-gold cursor-pointer font-body mt-3.5"
-                                                >
-                                                    <Download size={13} /> {downloadingInvoice === order._id ? "Downloading..." : "Download Invoice"}
-                                                </button>
+                                                {["confirmed", "processing", "shipped", "delivered"].includes(order.orderStatus) && (
+                                                    <button
+                                                        onClick={() => handleDownloadInvoice(order)}
+                                                        disabled={downloadingInvoice === order._id}
+                                                        className="flex items-center gap-1.5 bg-brand-dark border border-brand-border rounded px-3.5 py-[7px] text-xs text-brand-gold cursor-pointer font-body mt-3.5"
+                                                    >
+                                                        <Download size={13} /> {downloadingInvoice === order._id ? "Downloading..." : "Download Invoice"}
+                                                    </button>
+                                                )}
                                                 {order.cancelReason && (
                                                     <p className="text-xs text-brand-btn mt-2.5 font-body">
                                                         Cancel reason: {order.cancelReason}

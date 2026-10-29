@@ -1,10 +1,11 @@
+const dotenv = require("dotenv");
+dotenv.config(); // must run before any other file is loaded, so process.env is ready
+
 const express = require("express");
 const cors = require("cors");
-const dotenv = require("dotenv");
 const connectDB = require("./src/config/db");
 const { startAbandonedOrderCleanup } = require("./src/jobs/cleanupAbandonedOrders");
 
-dotenv.config();
 connectDB();
 
 const app = express();
@@ -26,6 +27,7 @@ app.use(cors({
         }
     },
     credentials: true,
+    exposedHeaders: ["Content-Disposition"], // lets the frontend read the invoice filename
 }));
 
 app.use(express.json());

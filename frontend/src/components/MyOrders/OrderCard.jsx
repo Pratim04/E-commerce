@@ -9,6 +9,12 @@ import { useCartWishlist } from '../../context/CartWishlistContext';
 import { useLaunchLock } from '../../context/LaunchLockcontext';
 import api from '../../services/api';
 
+// Use the filename the server sent (the invoice ID); fall back to the given name
+const getFileName = (res, fallback) => {
+  const m = /filename="?([^";]+)"?/i.exec(res.headers?.['content-disposition'] || '');
+  return m ? m[1] : fallback;
+};
+
 // NOTE: #4A7FA5 (blue, used for confirmed/processing/shipped) has no matching
 // brand token — same unmapped blue seen in SecuritySection's Google-user banner.
 // Recommend adding e.g. brand.info to tailwind.config.js.
@@ -89,6 +95,8 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
   const canReturn = status === 'delivered' && !order.activeReturn && !fullyReturned && withinReturnWindow;
   const hasActiveReturn = status === 'delivered' && !!order.activeReturn;
   const canReview = status === 'delivered';
+  // Invoice is only available once the order is confirmed (not while just placed, or if cancelled)
+  const canDownloadInvoice = ['confirmed', 'processing', 'shipped', 'delivered'].includes(status);
 
   // Only show a resolved-return banner once there's no active request left
   // (activeReturn cleared) and the most recent request actually ended in a
@@ -135,7 +143,7 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `invoice-${order._id.slice(-8).toUpperCase()}.pdf`;
+      link.download = getFileName(res, `${order.invoiceId || 'invoice-' + order._id.slice(-8).toUpperCase()}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -224,7 +232,7 @@ const OrderCard = ({ order, onCancel, onTrack, onReturn, latestReturn = null, fu
             <RefreshCw size={12} /> Return Window Ended
           </span>
         )}
-        <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} colorClass="text-brand-gold bg-brand-muted/[9%] border-brand-muted/[25%]" />
+        {canDownloadInvoice && <ActionBtn icon={Download} label={downloadingInvoice ? "Downloading..." : "Invoice"} onClick={handleDownloadInvoice} colorClass="text-brand-gold bg-brand-muted/[9%] border-brand-muted/[25%]" />}
         <ActionBtn icon={ShoppingCart} label={locked ? "Launching Soon" : buyingAgain ? "Adding..." : "Buy Again"} onClick={handleBuyAgain} colorClass="text-brand-gold bg-brand-muted/[9%] border-brand-muted/[25%]" disabled={locked} />
         {canReview && (
           <ActionBtn

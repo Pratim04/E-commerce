@@ -18,12 +18,13 @@ const formatDate = (d) =>
  * @param {object} res    Express response object
  */
 function generateInvoice(order, res) {
+  const invoiceNumber = order.invoiceId || order._id.toString().slice(-8).toUpperCase();
   const doc = new PDFDocument({ size: "A4", margin: 50 });
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename=invoice-${order._id.toString().slice(-8).toUpperCase()}.pdf`
+    `attachment; filename=${invoiceNumber}.pdf`
   );
 
   doc.pipe(res);
@@ -51,7 +52,7 @@ function generateInvoice(order, res) {
     .fillColor(GREY)
     .fontSize(9)
     .font("Helvetica")
-    .text(`Invoice #: ${order._id.toString().slice(-8).toUpperCase()}`, 400, 74, { align: "right" })
+    .text(`Invoice #: ${invoiceNumber}`, 400, 74, { align: "right" })
     .text(`Date: ${formatDate(order.createdAt)}`, 400, 88, { align: "right" });
 
   doc.moveTo(50, 110).lineTo(545, 110).strokeColor("#DDD6C8").stroke();

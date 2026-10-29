@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { generateInvoiceId } = require("../utils/invoiceId");
 
 const orderItemSchema = new mongoose.Schema({
   product:  { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
@@ -17,6 +18,11 @@ const orderSchema = new mongoose.Schema(
       required: true,
     },
     items: [orderItemSchema],
+
+    // Human-readable invoice number, e.g. NCPO20261029A001 (see utils/invoiceId.js).
+    // Generated automatically for every new order (storefront, admin, exchange).
+    invoiceId: { type: String, unique: true, sparse: true, trim: true },
+
     shippingAddress: {
       fullName:     { type: String, required: true },
       phone:        { type: String, required: true },
@@ -102,5 +108,14 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Assign the invoice ID once, when an order is first created
+orderSchema.pre("validate", async function () {
+  if (!this.isNew || this.invoiceId) return;
+  this.invoiceId = await generateInvoiceId({
+    items: this.items,
+    paymentMethod: this.paymentMethod,
+  });
+});
 
 module.exports = mongoose.model("Order", orderSchema);

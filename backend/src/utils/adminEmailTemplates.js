@@ -84,7 +84,23 @@ const exchangeShippedEmail = (ret, order, exchangeOrder) => shell(
   `
 );
 
+// ── Sent to the admin (ADMIN_EMAIL) for new orders, cancellations and
+// return/exchange requests. Used by utils/notifyAdmin.js. ────────────────────
+const adminNotificationEmail = (title, message, ctaLabel, ctaUrl) => shell(
+  title,
+  `
+    <p style="color:#9A9070;font-size:14px;margin:0 0 20px;">
+      ${message}
+    </p>
+    ${ctaUrl ? `
+    <a href="${ctaUrl}" style="display:inline-block;background:#C9A84C;color:#181713;text-decoration:none;font-size:12px;font-weight:bold;padding:10px 18px;border-radius:4px;">
+      ${ctaLabel || "View in Admin Panel"}
+    </a>` : ""}
+  `
+);
+
 module.exports = {
+  adminNotificationEmail,
   returnRequestedEmail,
   returnStatusEmail,
   refundProcessedEmail,

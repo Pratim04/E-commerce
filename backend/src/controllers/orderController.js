@@ -7,6 +7,7 @@ const crypto  = require("crypto");
 const sendEmail = require("../utils/sendEmail");
 const { orderConfirmationEmail, shippedEmail } = require("../utils/orderEmailTemplates");
 const generateInvoice = require("../utils/generateInvoice");
+const { ensureInvoiceId } = require("../utils/invoiceId");
 const { isExpired, isUsageExhausted, computeDiscount } = require("../utils/couponHelpers");
 const { creditWallet, debitWallet } = require("../utils/walletHelpers");
 const notifyAdmin = require("../utils/notifyAdmin");
@@ -853,6 +854,14 @@ const downloadInvoice = async (req, res) => {
       return res.status(403).json({ message: "Not authorized to view this invoice." });
     }
 
+    // No invoice for orders that are only placed (not yet confirmed) or were cancelled
+    if (!["confirmed", "processing", "shipped", "delivered"].includes(order.orderStatus)) {
+      return res.status(400).json({
+        message: "Invoice is available once the order is confirmed.",
+      });
+    }
+
+    await ensureInvoiceId(order); // older orders get their ID the first time here
     generateInvoice(order, res);
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });

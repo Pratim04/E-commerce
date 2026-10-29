@@ -35,12 +35,17 @@ const notifyAdmin = async ({ type, title, message, relatedOrder, relatedReturn, 
 
   // Email alert — silently skipped if ADMIN_EMAIL isn't configured yet.
   if (process.env.ADMIN_EMAIL) {
-    const ctaUrl = ctaPath && ADMIN_PANEL_URL ? `${ADMIN_PANEL_URL.replace(/\/$/, "")}${ctaPath}` : null;
-    sendEmail(
-      process.env.ADMIN_EMAIL,
-      `[Retroriwaaz Admin] ${title}`,
-      adminNotificationEmail(title, message, "View in Admin Panel", ctaUrl)
-    );
+    try {
+      const ctaUrl = ctaPath && ADMIN_PANEL_URL ? `${ADMIN_PANEL_URL.replace(/\/$/, "")}${ctaPath}` : null;
+      await sendEmail(
+        process.env.ADMIN_EMAIL,
+        `[Retroriwaaz Admin] ${title}`,
+        adminNotificationEmail(title, message, "View in Admin Panel", ctaUrl)
+      );
+    } catch (error) {
+      // Never let a failed admin email crash the server or break order placement
+      console.error("Failed to email admin notification:", error.message);
+    }
   }
 };
 
