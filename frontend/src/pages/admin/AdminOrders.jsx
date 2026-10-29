@@ -14,6 +14,10 @@ const getFileName = (res, fallback) => {
   return m ? m[1] : fallback;
 };
 
+// Order label shown in the admin panel: the new invoice ID, or the old 8-char code for
+// orders that don't have an invoice ID yet (placed before the invoice update)
+const orderLabel = (order) => order.invoiceId || order._id.slice(-8).toUpperCase();
+
 const STATUS_OPTIONS = ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
 // NOTE: "confirmed" / "shipped" use #4A90D9 (blue) — this hex has no matching token
@@ -157,6 +161,7 @@ export default function AdminOrders() {
         const q = search.toLowerCase();
         const matchesSearch =
             o._id.toLowerCase().includes(q) ||
+            o.invoiceId?.toLowerCase().includes(q) ||
             o.shippingAddress?.fullName?.toLowerCase().includes(q) ||
             o.user?.email?.toLowerCase().includes(q);
         return matchesStatus && matchesSearch;
@@ -200,7 +205,7 @@ export default function AdminOrders() {
                         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
                         <input
                             type="text"
-                            placeholder="Search by order ID, name, or email..."
+                            placeholder="Search by invoice ID, name, or email..."
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             className="w-full bg-brand-dark border border-brand-border rounded pl-[38px] pr-3 py-2.5 text-[13px] text-brand-gold outline-none box-border font-body"
@@ -254,7 +259,7 @@ export default function AdminOrders() {
                                     >
                                         <div className="flex-1 min-w-[180px]">
                                             <p className="text-[13px] font-semibold text-brand-gold mb-[3px] font-body">
-                                                #{order._id.slice(-8).toUpperCase()}
+                                                #{orderLabel(order)}
                                             </p>
                                             <p className="text-[11px] text-brand-muted m-0 font-body">
                                                 {order.shippingAddress?.fullName} · {new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
@@ -408,7 +413,7 @@ export default function AdminOrders() {
                             </button>
                         </div>
                         <p className="text-[13px] text-brand-muted mb-5 font-body">
-                            #{shipModal._id.slice(-8).toUpperCase()} · {shipModal.shippingAddress?.fullName}
+                            #{orderLabel(shipModal)} · {shipModal.shippingAddress?.fullName}
                         </p>
 
                         <label className={modalLabelClass}>Courier Partner</label>
