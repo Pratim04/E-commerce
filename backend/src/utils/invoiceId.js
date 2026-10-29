@@ -1,10 +1,10 @@
 // utils/invoiceId.js
-// Invoice ID format:  NCPO20261029A001
+// Invoice ID format:  NCPO2026A001
 //   NC / CC  -> NC = Non-customized (Chic & Casuals), CC = Customized (Retroriwaaz Originals)
 //   PO / PC  -> PO = payment online (Razorpay), PC = payment offline (COD)
-//   YYYYMMDD -> order date (IST)
+//   YYYY     -> order year (IST)
 //   A001     -> running serial: A001..A999, B001..B999, ... Z999, then AA001...
-// The serial is ONE global counter (never resets per day/category) and is
+// The serial is ONE global counter (never resets per year/category) and is
 // incremented atomically in MongoDB, so two simultaneous orders never clash.
 
 const Counter = require("../models/Counter");
@@ -25,11 +25,9 @@ function serialToCode(n) {
   return letters + String(num).padStart(3, "0");
 }
 
-// YYYYMMDD in IST so an order at 11:30 PM doesn't get tomorrow's date on a UTC server
-function getDateStamp(date = new Date()) {
-  return new Date(date)
-    .toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) // 2026-10-29
-    .replace(/-/g, "");
+// Year (YYYY) in IST, so an order placed just after midnight on 1 Jan IST gets the right year on a UTC server
+function getYearStamp(date = new Date()) {
+  return new Date(date).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric" }); // 2026
 }
 
 // CC if any item in the order is a Customized product, otherwise NC
@@ -50,7 +48,7 @@ async function generateInvoiceId({ items, paymentMethod, date }) {
     { returnDocument: "after", upsert: true }
   );
 
-  return `${cat}${pay}${getDateStamp(date)}${serialToCode(counter.seq)}`;
+  return `${cat}${pay}${getYearStamp(date)}${serialToCode(counter.seq)}`;
 }
 
 // For orders that were placed before this feature existed: give them an invoice
@@ -76,4 +74,4 @@ async function ensureInvoiceId(order) {
   return order.invoiceId;
 }
 
-module.exports = { generateInvoiceId, ensureInvoiceId, serialToCode, getDateStamp };
+module.exports = { generateInvoiceId, ensureInvoiceId, serialToCode, getYearStamp };
