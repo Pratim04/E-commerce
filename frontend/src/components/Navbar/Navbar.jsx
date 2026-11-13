@@ -9,6 +9,7 @@ import BrandLogo from "../../assets/LOGO/retroriwaazMain.svg";
 import BurgerMenu from "./BurgerMenu";
 import Cart from "../Cart/CartMenu";
 import api from "../../services/api";
+import SubName from "../Common/SubName";
 // import LoginButton from "../Auth/LoginButton";
 
 const MAX_SUGGESTIONS = 5;
@@ -66,7 +67,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  const suggestions = useSearch(allProducts, searchQuery, ["name", "category", "description"]).slice(0, MAX_SUGGESTIONS);
+  const suggestions = useSearch(allProducts, searchQuery, ["name", "subName", "category", "description"]).slice(0, MAX_SUGGESTIONS);
   const showSuggestions = searchOpen && searchQuery.trim().length > 0;
 
   const goToProduct = (product) => {
@@ -248,7 +249,7 @@ export default function Navbar({ cartCount = 0, wishlistCount = 0, cart }) {
                           className="w-10 h-10 object-cover rounded flex-shrink-0 bg-brand-muted"
                         />
                         <span className="flex-1 min-w-0">
-                          <span className="block text-sm text-brand-cream truncate font-body">{product.name}</span>
+                          <span className="block text-sm text-brand-cream truncate font-body">{product.name}<SubName text={product.subName} /></span>
                           <span className="block text-[11px] text-brand-border font-body">{product.category}</span>
                         </span>
                         <span className="text-sm text-brand-cream font-body flex-shrink-0">₹{product.price}</span>

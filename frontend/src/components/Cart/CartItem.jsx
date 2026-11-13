@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Trash2, Plus, Minus } from "lucide-react";
 import { getOptimizedImage } from "../../utils/cloudinaryImage";
+import SubName from "../Common/SubName";
 
 export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
   const subtotal = item.price * item.quantity;
@@ -42,7 +43,7 @@ export default function CartItem({ item, onRemove, onIncrease, onDecrease }) {
 
         {/* Name */}
         <p className="text-[13px] font-semibold text-brand-gold m-0 leading-tight">
-          {item.name}
+          {item.name}<SubName text={item.subName} />
         </p>
 
         {/* Size + Color */}

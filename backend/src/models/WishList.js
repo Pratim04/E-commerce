@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const wishlistItemSchema = new mongoose.Schema({
   productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
   name: { type: String, required: true },
+  subName: { type: String, default: "" }, // bracket text shown beside the name
   images: { type: [String], default: [] },
   price: { type: Number, required: true },
   originalPrice: { type: Number },

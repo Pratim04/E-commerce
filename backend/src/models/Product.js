@@ -7,6 +7,16 @@ const productSchema = new mongoose.Schema(
             required: [true, "Product name is required"],
             trim: true,
         },
+        // Optional admin-controlled bracket text shown right beside the product
+        // name everywhere it appears, in a smaller size — e.g. name "Midnight
+        // Sakura" + subName "Hand Embroidery" renders as
+        // "Midnight Sakura (Hand Embroidery)". Stored WITHOUT brackets; the
+        // storefront adds them. Also matched by storefront search.
+        subName: {
+            type: String,
+            default: "",
+            trim: true,
+        },
         category: {
             type: String,
             required: [false, "Category is required"],

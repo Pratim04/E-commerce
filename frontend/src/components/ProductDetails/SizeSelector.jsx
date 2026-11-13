@@ -35,8 +35,8 @@ export default function SizeSelector({ sizes, sizeAvailability, selectedSize, on
   };
 
   return (
-    <div className="mb-6">
-      <div className="flex items-center justify-between mb-2.5">
+    <div className="mb-3">
+      <div className="flex items-center justify-between mb-2">
         <span className="text-[11px] text-brand-description font-body tracking-[0.1em] uppercase">
           Select Size{selectedSize ? `: ${selectedSize}` : ""}
           {selectedSize && !isSizeInStock(selectedSize) && (
@@ -65,7 +65,7 @@ export default function SizeSelector({ sizes, sizeAvailability, selectedSize, on
               key={s}
               onClick={() => handleSizeClick(s)}
               title={inStock ? undefined : "Out of stock — select to get notified"}
-              className={`min-w-[44px] h-11 px-3 rounded border font-semibold text-[13px] font-body relative cursor-pointer ${
+              className={`min-w-[44px] h-10 px-3 rounded border font-semibold text-[13px] font-body relative cursor-pointer ${
                 !inStock
                   ? isSelected
                     ? "border-brand-btn bg-transparent text-brand-muted opacity-70"

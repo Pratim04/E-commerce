@@ -9,6 +9,7 @@ import api from "../services/api";
 import AvailableOffers from "../components/Coupons/AvailableOffers";
 import OffersModal from "../components/Coupons/OffersModal";
 import PriceDetails from "../components/Cart/PriceDetails";
+import SubName from "../components/Common/SubName";
 
 // Flat payment-method incentives — kept in sync with the server-side
 // constants in orderController.js. Purely a display mirror here; the
@@ -478,7 +479,7 @@ export default function CheckoutPage() {
                                             )}
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="m-0 text-xs font-bold text-brand-gold whitespace-nowrap overflow-hidden text-ellipsis">{item.name}</p>
+                                            <p className="m-0 text-xs font-bold text-brand-gold whitespace-nowrap overflow-hidden text-ellipsis">{item.name}<SubName text={item.subName} /></p>
                                             <p className="mt-0.5 mb-0 text-[11px] text-brand-muted font-body">
                                                 {(item.selectedSize || item.size) && `Size: ${item.selectedSize || item.size}`}
                                             </p>

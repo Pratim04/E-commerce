@@ -22,13 +22,13 @@ router.get("/", protect, async (req, res) => {
 // POST /api/wishlist/add
 router.post("/add", protect, async (req, res) => {
   try {
-    const { productId, name, images, price, originalPrice, category, badge, rating, reviews, sizes, colors } = req.body;
+    const { productId, name, subName, images, price, originalPrice, category, badge, rating, reviews, sizes, colors } = req.body;
     if (!productId) return res.status(400).json({ message: "productId is required" });
 
     const wishlist = await getOrCreateWishlist(req.user.id);
     const exists = wishlist.items.find((i) => i.productId.toString() === productId);
     if (!exists) {
-      wishlist.items.push({ productId, name, images, price, originalPrice, category, badge, rating, reviews, sizes, colors });
+      wishlist.items.push({ productId, name, subName: subName || "", images, price, originalPrice, category, badge, rating, reviews, sizes, colors });
       await wishlist.save();
     }
     res.json({ wishlist });
@@ -62,6 +62,7 @@ router.post("/merge", protect, async (req, res) => {
         wishlist.items.push({
           productId: guestItem.productId,
           name: guestItem.name,
+          subName: guestItem.subName || "",
           images: guestItem.images,
           price: guestItem.price,
           originalPrice: guestItem.originalPrice,

@@ -5,6 +5,7 @@ import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import { useNavigate } from "react-router-dom";
 import { getOptimizedImage } from "../utils/cloudinaryImage";
+import SubName from "../components/Common/SubName";
 import StarRating from "../components/WishList/StarRating";
 import BadgePill from "../components/WishList/BadgePill";
 
@@ -75,7 +76,7 @@ function WishlistCard({ product }) {
       <div className="px-3 py-2.5 flex flex-col gap-2 flex-1">
         <div>
           <p className="text-[10px] text-brand-muted uppercase tracking-[0.15em] font-body m-0">{product.category}</p>
-          <p onClick={() => navigate(`/product/${product.id}`)} className="text-[13px] font-semibold text-brand-gold mt-[3px] leading-tight cursor-pointer font-body">{product.name}</p>
+          <p onClick={() => navigate(`/product/${product.id}`)} className="text-[13px] font-semibold text-brand-gold mt-[3px] leading-tight cursor-pointer font-body">{product.name}<SubName text={product.subName} /></p>
         </div>
 
         {product.showRating !== false && (

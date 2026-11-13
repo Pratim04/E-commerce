@@ -42,7 +42,7 @@ export default function AllProducts() {
   // Get unique categories from real products
   const allCategories = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
 
-  const searchedProducts = useSearch(products, searchQuery, ["name", "category", "description"]);
+  const searchedProducts = useSearch(products, searchQuery, ["name", "subName", "category", "description"]);
 
   const filteredProducts = searchedProducts
     .filter(p => selectedType === "All" || p.type === selectedType)

@@ -12,6 +12,7 @@ import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
 import NotifyMeButton from "../ProductDetails/NotifyMeButton";
 import { getOptimizedImage } from "../../utils/cloudinaryImage";
+import SubName from "../Common/SubName";
 
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useCartWishlist();
@@ -112,7 +113,7 @@ export default function ProductCard({ product }) {
             {product.category}
           </p>
           <p className="text-[13px] font-semibold text-brand-gold mt-0.5 mb-0 leading-tight">
-            {product.name}
+            {product.name}<SubName text={product.subName} />
           </p>
         </div>
 

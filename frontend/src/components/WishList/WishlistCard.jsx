@@ -4,6 +4,7 @@ import ProductImage from "./ProductImage";
 import StarRating from "./StarRating";
 import BadgePill from "./BadgePill";
 import { getOptimizedImage } from "../../utils/cloudinaryImage";
+import SubName from "../Common/SubName";
 import { useNavigate } from "react-router-dom";
 
 export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedToCart }) {
@@ -72,7 +73,7 @@ export default function WishlistCard({ product, onRemove, onMoveToCart, isAddedT
             onClick={() => navigate(`/product/${product.id}`)}
             className="text-[13px] font-semibold text-brand-heading font-display mt-[3px] mb-0 leading-[1.3] cursor-pointer"
           >
-            {product.name}
+            {product.name}<SubName text={product.subName} />
           </p>
         </div>
 

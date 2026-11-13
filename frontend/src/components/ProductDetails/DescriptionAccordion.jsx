@@ -9,7 +9,7 @@ function AccordionItem({ heading, body, isOpen, onToggle }) {
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="w-full flex items-center justify-between gap-3 py-3.5 text-left bg-transparent border-none cursor-pointer"
+        className="w-full flex items-center justify-between gap-3 py-3 text-left bg-transparent border-none cursor-pointer"
       >
         <span className="text-[13px] font-bold text-brand-gold tracking-[0.08em] uppercase font-body">
           {heading}
@@ -28,7 +28,7 @@ function AccordionItem({ heading, body, isOpen, onToggle }) {
         style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
       >
         <div className="overflow-hidden">
-          <p className="text-sm text-brand-description leading-relaxed font-body whitespace-pre-line pb-4 pr-2">
+          <p className="text-sm text-brand-description leading-relaxed font-body whitespace-pre-line pb-3 pr-2">
             {body}
           </p>
         </div>

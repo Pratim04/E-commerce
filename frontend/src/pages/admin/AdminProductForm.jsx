@@ -18,6 +18,7 @@ const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Sweatshirts", "Jackets", "
 
 const EMPTY_FORM = {
   name: "",
+  subName: "",
   category: "",
   type: "Non-Customized",
   descriptionSections: [{ heading: "", body: "" }],
@@ -95,6 +96,7 @@ export default function AdminProductForm() {
 
         setForm({
           name: p.name || "",
+          subName: p.subName || "",
           category: p.category || "",
           type: p.type || "Non-Customized",
           descriptionSections,
@@ -401,7 +403,23 @@ export default function AdminProductForm() {
             {/* ── BASIC INFO ─────────────────────────────────────── */}
             <Section title="Basic Info">
               <Field label="Product Name">
-                <input type="text" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Heritage Linen Shirt" className={inputClass} />
+                <input type="text" value={form.name} onChange={e => update("name", e.target.value)} placeholder="e.g. Midnight Sakura" className={inputClass} />
+              </Field>
+
+              <Field label="Sub Name (shown in brackets beside the name — optional)">
+                <input
+                  type="text"
+                  value={form.subName}
+                  onChange={e => update("subName", e.target.value)}
+                  maxLength={60}
+                  placeholder="e.g. Hand Embroidery"
+                  className={inputClass}
+                />
+                <p className="text-[11px] text-brand-muted font-body mt-1.5 mb-0">
+                  Don't type the brackets. Shows as: {form.name || "Product Name"}
+                  {form.subName.trim() ? ` (${form.subName.trim().replace(/^[\s(]+/, "").replace(/[\s)]+$/, "")})` : ""}
+                  {" "}— also searchable by customers.
+                </p>
               </Field>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -12,6 +12,10 @@
 //                coupon the logged-in user has already used up to their
 //                per-user limit.
 //
+// `compact` (used on the Product Details page) shrinks the collapsed banner to
+// two slim lines and trims padding so it takes far less vertical space.
+// Checkout keeps the default, roomier layout.
+//
 // Collapsed by default: shows the single best applicable coupon plus the
 // resulting price ("Get it at ₹X"). Tapping the header expands a dropdown
 // with the full offer list. Renders nothing (no empty-state clutter) if
@@ -21,7 +25,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Tag, Copy, Check, ChevronDown, ChevronUp, ChevronRight } from "lucide-react";
 import api from "../../services/api";
 
-export default function AvailableOffers({ mode = "info", onApply, appliedCode = "", subtotal = null }) {
+export default function AvailableOffers({ mode = "info", onApply, appliedCode = "", subtotal = null, compact = false }) {
   const [coupons, setCoupons] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copiedCode, setCopiedCode] = useState("");
@@ -112,7 +116,34 @@ export default function AvailableOffers({ mode = "info", onApply, appliedCode = 
         onClick={() => setExpanded((e) => !e)}
         className="w-full bg-transparent cursor-pointer text-left"
       >
-        {showBestPreview ? (
+        {showBestPreview && compact ? (
+          <>
+            {/* Compact: one slim line — Deal badge, final price, savings, toggle */}
+            <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-1">
+              <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap min-w-0">
+                <span className="shrink-0 flex items-center gap-1 bg-brand-btn text-white text-[9px] font-extrabold tracking-[0.04em] uppercase px-1.5 py-[3px] rounded leading-none font-body">
+                  <Tag size={9} />
+                  Deal
+                </span>
+                <span className="text-[13px] font-extrabold text-brand-gold font-body">
+                  Get at ₹{finalPrice.toLocaleString()}
+                </span>
+                <span className="text-[11px] font-bold text-brand-success font-body whitespace-nowrap">
+                  Extra ₹{Math.round(bestOffer.discountAmount).toLocaleString()} off
+                </span>
+              </div>
+              <span className="shrink-0 flex items-center gap-0.5 text-[11px] text-brand-btn font-bold font-body">
+                {expanded ? "Hide" : "Details"}
+                {expanded ? <ChevronUp size={12} /> : <ChevronRight size={12} />}
+              </span>
+            </div>
+            <div className="px-3 pb-2">
+              <span className="block text-[11px] text-brand-muted font-body truncate">
+                With <span className="text-brand-gold font-bold">{bestOffer.coupon.code}</span> coupon
+              </span>
+            </div>
+          </>
+        ) : showBestPreview ? (
           <>
             {/* Row 1: MEGA DEAL badge + "Get at ₹X" + discount pill */}
             <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -145,7 +176,7 @@ export default function AvailableOffers({ mode = "info", onApply, appliedCode = 
             </div>
           </>
         ) : (
-          <div className="flex items-center justify-between gap-3 px-4 py-3">
+          <div className={`flex items-center justify-between gap-3 ${compact ? "px-3 py-2" : "px-4 py-3"}`}>
             <span className="text-[11px] tracking-[0.2em] uppercase text-brand-gold font-body">
               Available Offers
             </span>
@@ -165,7 +196,7 @@ export default function AvailableOffers({ mode = "info", onApply, appliedCode = 
           {visibleCoupons.map((c) => {
             const eligible = subtotal === null || subtotal >= (c.minOrderValue || 0);
             return (
-              <div key={c.code} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div key={c.code} className={`flex items-center justify-between gap-3 ${compact ? "px-3 py-2" : "px-4 py-3"}`}>
                 <div className="flex items-center gap-3 min-w-0">
                   <Tag size={15} className="text-brand-btn shrink-0" />
                   <div className="min-w-0">

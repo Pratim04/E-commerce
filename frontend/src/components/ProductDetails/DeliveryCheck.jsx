@@ -39,8 +39,8 @@ export default function DeliveryCheck() {
   };
 
   return (
-    <div className="mb-5 p-4 bg-brand-dark border border-brand-border rounded-md">
-      <p className="text-[11px] text-brand-muted font-display tracking-[0.1em] uppercase mb-2.5 flex items-center gap-1.5">
+    <div className="mb-2 p-3 bg-brand-dark border border-brand-border rounded-md">
+      <p className="text-[11px] text-brand-muted font-display tracking-[0.1em] uppercase mb-2 flex items-center gap-1.5">
         <Truck size={13} /> Check Delivery
       </p>
 
@@ -53,12 +53,12 @@ export default function DeliveryCheck() {
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
           onKeyDown={handleKeyDown}
           placeholder="Enter pincode"
-          className="flex-1 min-w-0 bg-brand-dark border border-brand-border rounded text-brand-gold outline-none font-display text-[13px] px-3 py-2.5"
+          className="flex-1 min-w-0 bg-brand-dark border border-brand-border rounded text-brand-gold outline-none font-display text-[13px] px-3 py-2"
         />
         <button
           onClick={handleCheck}
           disabled={loading}
-          className={`flex-shrink-0 px-5 py-2.5 bg-brand-btn text-brand-gold border-none rounded text-xs font-bold font-display flex items-center justify-center gap-1.5 whitespace-nowrap min-w-[84px] ${
+          className={`flex-shrink-0 px-5 py-2 bg-brand-btn text-brand-gold border-none rounded text-xs font-bold font-display flex items-center justify-center gap-1.5 whitespace-nowrap min-w-[84px] ${
             loading ? "cursor-not-allowed opacity-80" : "cursor-pointer"
           }`}
         >

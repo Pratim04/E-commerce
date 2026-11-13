@@ -18,6 +18,7 @@ import ProductDetailsSkeleton from "../components/ProductDetails/ProductDetailsS
 import { useCartWishlist } from "../context/CartWishlistContext";
 import { useLaunchLock } from "../context/LaunchLockcontext";
 import ProductCard from "../components/CustomProductCard/ProductCard";
+import SubName from "../components/Common/SubName";
 
 // Display-only label for the product "type" — the underlying stored value
 // stays "Customized"/"Non-Customized" (used by filters, routes, and the
@@ -141,7 +142,7 @@ export default function ProductDetailsPage() {
         </button>
       </div>
 
-      <div className="product-details-grid max-w-[1200px] mx-auto px-4 pt-5 grid grid-cols-1 gap-8 md:grid-cols-2">
+      <div className="product-details-grid max-w-[1200px] mx-auto px-4 pt-4 grid grid-cols-1 gap-5 md:gap-8 md:grid-cols-2">
 
         {/* Images */}
         <div>
@@ -193,16 +194,16 @@ export default function ProductDetailsPage() {
 
         {/* Info */}
         <div>
-          <p className="text-[11px] text-brand-muted uppercase tracking-[0.15em] font-body mb-1.5">
+          <p className="text-[11px] text-brand-muted uppercase tracking-[0.15em] font-body mb-1">
             {product.category} {product.type ? `· ${typeDisplayLabel(product.type)}` : ""}
           </p>
-          <h1 className="text-[28px] font-extrabold text-brand-heading font-display mb-2.5 leading-tight">
-            {product.name}
+          <h1 className="text-2xl md:text-[28px] font-extrabold text-brand-heading font-display mb-1.5 leading-tight">
+            {product.name}<SubName text={product.subName} />
           </h1>
 
           {/* Rating */}
           {product.showRating !== false && (
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-2.5">
               <div className="flex gap-0.5">
                 {[1, 2, 3, 4, 5].map(i => (
                   <Star
@@ -219,16 +220,16 @@ export default function ProductDetailsPage() {
           )}
 
           {/* Price */}
-          <div className="flex items-baseline gap-2.5 mb-[18px]">
-            <span className="text-[26px] font-extrabold text-brand-gold font-body">₹{product.price.toLocaleString()}</span>
+          <div className="flex items-baseline gap-2.5 mb-3">
+            <span className="text-2xl font-extrabold text-brand-gold font-body">₹{product.price.toLocaleString()}</span>
             <span className="text-sm text-brand-muted line-through font-body">₹{product.originalPrice.toLocaleString()}</span>
             <span className="text-[13px] text-brand-success font-semibold font-body">{discount}% off</span>
           </div>
 
           {/* Colors */}
           {product.colors?.length > 0 && (
-            <div className="mb-5">
-              <p className="text-[11px] text-brand-muted font-body tracking-[0.1em] uppercase mb-2">Color</p>
+            <div className="mb-3">
+              <p className="text-[11px] text-brand-muted font-body tracking-[0.1em] uppercase mb-1.5">Color</p>
               <div className="flex gap-2">
                 {product.colors.map((c, i) => (
                   // NOTE: dynamic per-product color from API data — not a design token, stays inline.
@@ -246,11 +247,11 @@ export default function ProductDetailsPage() {
             onSelectSize={(s) => { setSelectedSize(s); setSizeError(""); }}
             sizeChartKey={product.sizeChart}
           />
-          {sizeError && <p className="text-xs text-brand-btn -mt-3.5 mb-[18px] font-body">{sizeError}</p>}
+          {sizeError && <p className="text-xs text-brand-btn mt-0 mb-2 font-body">{sizeError}</p>}
 
           {/* Stock status — reflects the selected size once one is chosen,
               falls back to the overall product status before that */}
-          <div className="mb-4">
+          <div className="mb-2.5">
             {!product.inStock ? (
               <span className="text-xs text-brand-btn font-body">● Out of Stock</span>
             ) : selectedSize ? (
@@ -265,33 +266,24 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Available Offers — coupon wallet, right below the product */}
-          <div className="max-w-[1200px] mx-auto mb-4 px-0 mt-8">
-            <AvailableOffers mode="info" subtotal={product.price} />
-          </div>
-
-          {/* Delivery check */}
-          <DeliveryCheck />
-
-          {/* Return/exchange policy note */}
-          <div className="flex items-center gap-1.5 mb-5 text-[11px] text-brand-muted font-body">
-            <RefreshCw size={12} className="flex-shrink-0" />
-            Easy returns &amp; refunds — available within 2 days of delivery
+          <div className="mb-3">
+            <AvailableOffers mode="info" subtotal={product.price} compact />
           </div>
 
           {/* Cart flash */}
           {cartFlash && (
-            <div className="mb-3 px-3.5 py-2 bg-brand-successBg border border-brand-success rounded text-xs text-brand-success font-body">
+            <div className="mb-2.5 px-3.5 py-2 bg-brand-successBg border border-brand-success rounded text-xs text-brand-success font-body">
               ✓ Added to cart!
             </div>
           )}
 
           {/* Action buttons */}
-          <div className="flex gap-2.5 mb-3.5 flex-wrap">
+          <div className="flex gap-2 mb-3 flex-wrap">
             {locked ? (
               <button
                 disabled
                 title="Orders open soon"
-                className="flex-1 min-w-[180px] px-5 py-[13px] rounded border border-brand-border bg-brand-dark text-brand-muted text-[13px] font-bold font-body cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex-1 min-w-[180px] px-5 py-3 rounded border border-brand-border bg-brand-dark text-brand-muted text-[13px] font-bold font-body cursor-not-allowed flex items-center justify-center gap-2"
               >
                 Launching Soon
               </button>
@@ -302,7 +294,7 @@ export default function ProductDetailsPage() {
             ) : (
               <button
                 onClick={handleAddToCart}
-                className="flex-1 min-w-[180px] px-5 py-[13px] rounded border-none bg-brand-btn text-white text-[13px] font-bold font-body cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 min-w-[180px] px-5 py-3 rounded border-none bg-brand-btn text-white text-[13px] font-bold font-body cursor-pointer flex items-center justify-center gap-2"
               >
                 <ShoppingBag size={16} /> Add to Cart
               </button>
@@ -310,7 +302,7 @@ export default function ProductDetailsPage() {
 
             <button
               onClick={() => toggleWishlist({ ...product, id: product._id })}
-              className="w-12 h-12 rounded border border-brand-border bg-brand-dark flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 rounded border border-brand-border bg-brand-dark flex items-center justify-center cursor-pointer"
             >
               <Heart
                 size={18}
@@ -323,13 +315,22 @@ export default function ProductDetailsPage() {
             <ShareButton title={product.name} />
           </div>
 
-          {/* Description — collapsible sections, sits at the bottom of the info panel */}
-          <div className="mt-5">
+          {/* Description — collapsible sections (material, care, returns…) */}
+          <div className="mt-3">
             <DescriptionAccordion
               sections={product.descriptionSections}
               fallbackDescription={product.description}
             />
           </div>
+
+          {/* Return/exchange policy note */}
+          <div className="flex items-center gap-1.5 mt-3 mb-3 text-[11px] text-brand-muted font-body">
+            <RefreshCw size={12} className="flex-shrink-0" />
+            Easy returns &amp; refunds — available within 2 days of delivery
+          </div>
+
+          {/* Delivery check — last item in the info panel */}
+          <DeliveryCheck />
         </div>
       </div>
 

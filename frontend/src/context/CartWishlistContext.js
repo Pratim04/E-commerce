@@ -57,7 +57,7 @@ export function CartWishlistProvider({ children }) {
     if (isLoggedIn) {
       try {
         const res = await api.post("/cart/add", {
-          productId, name: product.name, image, price: product.price, originalPrice: product.originalPrice || 0,
+          productId, name: product.name, subName: product.subName || "", image, price: product.price, originalPrice: product.originalPrice || 0,
           category: product.category, colors: product.colors, selectedSize, quantity: 1,
         });
         setCartItems(normalizeServerItems(res.data.cart.items));
@@ -88,7 +88,7 @@ export function CartWishlistProvider({ children }) {
             i.id === productId && i.selectedSize === selectedSize ? { ...i, quantity: i.quantity + 1 } : i
           );
         }
-        return [...prev, { id: productId, productId, name: product.name, image, price: product.price, originalPrice: product.originalPrice || 0, category: product.category, colors: product.colors, selectedSize, quantity: 1, inStock }];
+        return [...prev, { id: productId, productId, name: product.name, subName: product.subName || "", image, price: product.price, originalPrice: product.originalPrice || 0, category: product.category, colors: product.colors, selectedSize, quantity: 1, inStock }];
       });
       return result;
     }
@@ -247,7 +247,7 @@ export function CartWishlistProvider({ children }) {
           setWishlistItems(normalizeServerWishlist(res.data.wishlist.items));
         } else {
           const res = await api.post("/wishlist/add", {
-            productId, name: product.name, images: product.images, price: product.price,
+            productId, name: product.name, subName: product.subName || "", images: product.images, price: product.price,
             originalPrice: product.originalPrice, category: product.category, badge: product.badge,
             rating: product.rating, reviews: product.reviews, sizes: product.sizes, colors: product.colors,
           });

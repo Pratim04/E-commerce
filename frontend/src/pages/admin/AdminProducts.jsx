@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Edit2, Trash2, ChevronLeft, ToggleLeft, ToggleRight, Search } from "lucide-react";
 import { getOptimizedImage } from "../../utils/cloudinaryImage";
+import SubName from "../../components/Common/SubName";
 import api from "../../services/api";
 
 export default function AdminProducts() {
@@ -62,6 +63,7 @@ export default function AdminProducts() {
 
   const filtered = products.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
+    (p.subName || "").toLowerCase().includes(search.toLowerCase()) ||
     p.category.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -156,7 +158,7 @@ export default function AdminProducts() {
 
                 {/* Info */}
                 <div className="flex-1 min-w-[160px]">
-                  <p className="text-sm font-semibold text-brand-gold mb-[3px] font-body">{product.name}</p>
+                  <p className="text-sm font-semibold text-brand-gold mb-[3px] font-body">{product.name}<SubName text={product.subName} /></p>
                   <p className="text-[11px] text-brand-muted m-0 font-body">
                     {product.category} · ₹{product.price?.toLocaleString()} · Stock: {product.stock ?? "—"}
                   </p>
