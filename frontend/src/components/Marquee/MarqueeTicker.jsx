@@ -5,14 +5,14 @@ const handleMarquee = (locked) => {
   
   if (locked) {
     return [
-      "✦ Authentic Fashion Sense",
+      "✦ COOL PEOPLE STORE",
       "✦ Coming Soon",
       "✦ 100% Original Designs",
       "✦ Launching Soon",
     ];
   } else {
     return [
-      "✦ Authentic Fashion Sense",
+      "✦ COOL PEOPLE STORE",
       "✦ Special Launch Price ENDS in 24h",
       "✦ Free Shipping",
       // "✦ Customized Unique Clothing",
