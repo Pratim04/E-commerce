@@ -1,5 +1,5 @@
 // pages/CheckoutPage.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, FileText, CreditCard, Truck, ShieldCheck, Save, X, CheckCircle, ChevronRight, RefreshCw } from "lucide-react";
 import { useCartWishlist } from "../context/CartWishlistContext";
@@ -25,7 +25,7 @@ const EMPTY_ADDRESS = {
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
-    const { cartItems, subtotal, deliveryCharge, discount, total, mrpTotal, mrpDiscount, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCartWishlist();
+    const { cartItems, subtotal, deliveryCharge = 0, discount, total, mrpTotal, mrpDiscount, clearCart, appliedCoupon, applyCoupon, removeCoupon } = useCartWishlist();
     const { locked } = useLaunchLock();
 
     const [address, setAddress] = useState(EMPTY_ADDRESS);
@@ -39,6 +39,19 @@ export default function CheckoutPage() {
     const [useWallet, setUseWallet] = useState(false);
     const [couponMsg, setCouponMsg] = useState(null);
     const [offersOpen, setOffersOpen] = useState(false);
+    // One ID per checkout attempt. Retrying a slow request returns the same
+    // backend order instead of creating/reserving a second one.
+    const checkoutRequestIdRef = useRef(null);
+
+    const getCheckoutRequestId = () => {
+        if (!checkoutRequestIdRef.current) {
+            const bytes = new Uint32Array(2);
+            window.crypto?.getRandomValues?.(bytes);
+            checkoutRequestIdRef.current = `checkout_${Date.now()}_${bytes[0].toString(36)}${bytes[1].toString(36)}`;
+        }
+        return checkoutRequestIdRef.current;
+    };
+    const resetCheckoutAttempt = () => { checkoutRequestIdRef.current = null; };
 
     // Applying a coupon from the "Available Offers" list at checkout —
     // works the same as applying it back on the cart page.
@@ -122,9 +135,32 @@ export default function CheckoutPage() {
         });
 
     const handleRazorpayPayment = async (razorpayOrderId, internalOrderId, amount) => {
+        const safelyCancelPendingPayment = async () => {
+            try {
+                const { data } = await api.put(`/orders/${internalOrderId}/cancel-pending`);
+                if (data?.confirmed) {
+                    await persistAddress();
+                    clearCart();
+                    removeCoupon();
+                    resetCheckoutAttempt();
+                    navigate("/orders");
+                    return true;
+                }
+                if (data?.pending) {
+                    setError("Your payment is still being confirmed. Check My Orders before trying again.");
+                    return true;
+                }
+                resetCheckoutAttempt();
+                return false;
+            } catch {
+                // Server-side cleanup remains the safety net if offline.
+                return false;
+            }
+        };
         const loaded = await loadRazorpayScript();
         if (!loaded) {
             setError("Failed to load payment gateway. Please try again.");
+            await safelyCancelPendingPayment();
             setLoading(false);
             return;
         }
@@ -146,6 +182,7 @@ export default function CheckoutPage() {
                     await persistAddress();
                     clearCart();
                     removeCoupon();
+                    resetCheckoutAttempt();
                     navigate("/orders");
                 } catch {
                     setError("We could not confirm your payment yet. If money was deducted, your order will appear in My Orders shortly. Please do not pay again.");
@@ -172,26 +209,18 @@ export default function CheckoutPage() {
             modal: {
                 ondismiss: async () => {
                     setLoading(false);
-                    try {
-                        const { data } = await api.put(`/orders/${internalOrderId}/cancel-pending`);
-                        if (data?.confirmed) {
-                            // Payment had actually gone through (e.g. UPI app switch)
-                            clearCart();
-                            removeCoupon();
-                            navigate("/orders");
-                        } else if (data?.pending) {
-                            setError("Your payment is still being confirmed. Please check My Orders in a minute before trying again.");
-                        }
-                    } catch {
-                        /* ignore — server-side sweep will resolve it */
-                    }
+                    await safelyCancelPendingPayment();
                 },
             },
         };
 
         const rzp = new window.Razorpay(options);
-        rzp.on("payment.failed", function (response) {
+        rzp.on("payment.failed", async function (response) {
             setError("Payment failed: " + response.error.description);
+            // Do the same safe server-side reconciliation as a dismiss. This
+            // releases stock/wallet promptly only after Razorpay confirms no
+            // payment is still in flight.
+            await safelyCancelPendingPayment();
             setLoading(false);
         });
         try {
@@ -250,6 +279,7 @@ export default function CheckoutPage() {
             onlinePaymentDiscount: paymentMethod === "razorpay" ? Math.abs(paymentAdjustment) : 0,
             codHandlingFee: paymentMethod === "cod" ? paymentAdjustment : 0,
             useWalletAmount: walletAmountUsed,
+            checkoutRequestId: getCheckoutRequestId(),
         };
 
         setLoading(true);
@@ -263,6 +293,7 @@ export default function CheckoutPage() {
                 await persistAddress();
                 clearCart();
                 removeCoupon();
+                resetCheckoutAttempt();
                 navigate("/orders");
                 return;
             }
@@ -275,6 +306,7 @@ export default function CheckoutPage() {
                 // Guard against it explicitly.
                 if (!res.data.razorpayOrderId) {
                     setError("Could not initiate payment. Please try again.");
+                    resetCheckoutAttempt();
                     setLoading(false);
                     return;
                 }
@@ -283,10 +315,12 @@ export default function CheckoutPage() {
                 await persistAddress();
                 clearCart();
                 removeCoupon();
+                resetCheckoutAttempt();
                 navigate("/orders");
             }
         } catch (err) {
             setError(err.response?.data?.message || "Failed to place order. Please try again.");
+            if (err.response?.status && err.response.status < 500) resetCheckoutAttempt();
             setLoading(false);
         }
     };

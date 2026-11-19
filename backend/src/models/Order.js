@@ -72,6 +72,9 @@ const orderSchema = new mongoose.Schema(
     deliveryCharge: { type: Number, default: 0 },
     discount:       { type: Number, default: 0 },
     couponCode:     { type: String, default: "" },
+    // A limited coupon is reserved when checkout begins and released only if
+    // that checkout is abandoned before becoming an order.
+    couponUsageReserved: { type: Boolean, default: false },
     walletAmountUsed: { type: Number, default: 0 }, // store-wallet credit applied at checkout
 
     // ── Payment-method-based adjustments ────────────────────────────────────
@@ -83,10 +86,20 @@ const orderSchema = new mongoose.Schema(
 
     total:          { type: Number, required: true },
 
+    // A client-generated key makes checkout retries safe.  The same attempt
+    // must always return the same order instead of reserving stock twice.
+    checkoutRequestId: { type: String, unique: true, sparse: true, trim: true },
+
     // Razorpay fields
     razorpayOrderId:   { type: String, default: "" },
     razorpayPaymentId: { type: String, default: "" },
     razorpaySignature: { type: String, default: "" },
+    razorpayRefundId:  { type: String, default: "" },
+    refundStatus: {
+      type: String,
+      enum: ["", "processing", "initiated", "failed"],
+      default: "",
+    },
 
     // ── Return / Exchange linkage ──────────────────────────────────────────
     // Points at the active Return/Exchange request against this order, if

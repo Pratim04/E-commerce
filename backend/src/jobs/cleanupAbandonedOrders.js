@@ -52,6 +52,11 @@ const sweepAbandonedOrders = async () => {
 
 // Runs every 10 minutes.
 const startAbandonedOrderCleanup = () => {
+  // Also sweep at boot. A hosted service may sleep between cron ticks, so
+  // waiting another ten minutes after it wakes unnecessarily locks stock.
+  sweepAbandonedOrders().catch((error) => {
+    console.error("[cleanupAbandonedOrders] Initial sweep failed:", error);
+  });
   cron.schedule("*/10 * * * *", () => {
     sweepAbandonedOrders().catch((error) => {
       console.error("[cleanupAbandonedOrders] Sweep failed:", error);

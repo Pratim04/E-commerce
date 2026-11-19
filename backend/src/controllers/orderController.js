@@ -33,21 +33,56 @@ const generateOrderNumber = () => {
 // amount for either of these, same principle as price/subtotal below.
 const ONLINE_PAYMENT_DISCOUNT = 30;
 const COD_HANDLING_FEE = 50;
+// Delivery is currently free.  Keeping this explicit makes the displayed and
+// charged amount match, and gives one server-side place to change later.
+const DELIVERY_CHARGE = 0;
+
+const validShippingAddress = (address = {}) => {
+  const required = ["fullName", "email", "addressLine1", "city", "state", "country"];
+  if (required.some((key) => !String(address[key] || "").trim())) return false;
+  return /^\d{10}$/.test(String(address.phone || "")) && /^\d{6}$/.test(String(address.pincode || ""));
+};
 
 // ── Helper: record that a coupon was actually used on a confirmed order.
 // Increments the coupon's global usedCount (enforces admin's usageLimit) and,
 // if this user/email previously claimed it (e.g. via the welcome popup),
 // marks that claim as used (enforces perUserLimit). Safe no-op if no coupon
 // code was applied to the order. ─────────────────────────────────────────────
-const applyCouponUsage = async (couponCode, userId, userEmail) => {
+const reserveCouponUsage = async (couponCode) => {
+  if (!couponCode) return true;
+  const coupon = await Coupon.findOneAndUpdate(
+    {
+      code: couponCode.trim().toUpperCase(),
+      $or: [{ usageLimit: 0 }, { $expr: { $lt: ["$usedCount", "$usageLimit"] } }],
+    },
+    { $inc: { usedCount: 1 } },
+    { returnDocument: "after" }
+  );
+  return Boolean(coupon);
+};
+
+const releaseReservedCouponUsage = async (couponCode, reserved) => {
+  if (!couponCode || !reserved) return;
+  await Coupon.updateOne(
+    { code: couponCode.trim().toUpperCase(), usedCount: { $gt: 0 } },
+    { $inc: { usedCount: -1 } }
+  ).catch((error) => console.error("Failed to release coupon reservation:", error));
+};
+
+const applyCouponUsage = async (couponCode, userId, userEmail, alreadyReserved = false) => {
   if (!couponCode) return;
   try {
-    const coupon = await Coupon.findOneAndUpdate(
-      { code: couponCode.trim().toUpperCase() },
-      { $inc: { usedCount: 1 } },
-      { returnDocument: "after" }
-    );
-    if (!coupon) return;
+    const coupon = alreadyReserved
+      ? await Coupon.findOne({ code: couponCode.trim().toUpperCase() })
+      : await Coupon.findOneAndUpdate(
+          { code: couponCode.trim().toUpperCase(), $or: [{ usageLimit: 0 }, { $expr: { $lt: ["$usedCount", "$usageLimit"] } }] },
+          { $inc: { usedCount: 1 } },
+          { returnDocument: "after" }
+        );
+    if (!coupon) {
+      console.error("Coupon usage limit was reached while confirming an order:", couponCode);
+      return;
+    }
 
     await CouponClaim.findOneAndUpdate(
       {
@@ -181,11 +216,31 @@ const releaseStock = async (items) => {
 const placeOrder = async (req, res) => {
   try {
     const {
-      items: rawItems, shippingAddress, paymentMethod, couponCode, useWalletAmount,
+      items: rawItems, shippingAddress, paymentMethod, couponCode, useWalletAmount, checkoutRequestId,
     } = req.body;
 
     if (!rawItems || rawItems.length === 0) {
       return res.status(400).json({ message: "No items in order." });
+    }
+    if (!validShippingAddress(shippingAddress)) {
+      return res.status(400).json({ message: "Enter a complete delivery address, valid 10-digit phone number, and 6-digit pincode." });
+    }
+    if (!checkoutRequestId || !/^[a-zA-Z0-9_-]{16,120}$/.test(checkoutRequestId)) {
+      return res.status(400).json({ message: "Invalid checkout request. Please refresh and try again." });
+    }
+
+    // A retry after a slow/lost response must continue the already-created
+    // payment attempt rather than create a second order or charge.
+    const previous = await Order.findOne({ user: req.user._id, checkoutRequestId });
+    if (previous) {
+      if (previous.orderStatus === "cancelled") {
+        return res.status(409).json({ message: "This checkout attempt was cancelled. Please start again." });
+      }
+      return res.status(200).json({
+        message: previous.paymentStatus === "paid" ? "Order already confirmed." : "Checkout already started.",
+        orderId: previous._id,
+        razorpayOrderId: previous.razorpayOrderId || undefined,
+      });
     }
 
     // ── Rebuild every item from the database. We never trust price, name,
@@ -259,7 +314,7 @@ const placeOrder = async (req, res) => {
       normalizedCouponCode = coupon.code;
     }
 
-    const total = Math.max(0, subtotal - discount);
+    const total = Math.max(0, subtotal - discount + DELIVERY_CHARGE);
 
     // ── Payment-method adjustment: ₹30 off for paying online, ₹50 handling
     // fee for COD. Applied after the coupon discount, before wallet credit. ──
@@ -281,14 +336,23 @@ const placeOrder = async (req, res) => {
       : 0;
     const payableTotal = Math.max(0, totalAfterPaymentAdjustment - walletAmountUsed);
 
+    // Reserve the coupon before money/order creation.  This closes the race
+    // where several shoppers could all pay with the final remaining use.
+    const couponUsageReserved = await reserveCouponUsage(normalizedCouponCode);
+    if (!couponUsageReserved) {
+      return res.status(400).json({ message: "This coupon has reached its usage limit." });
+    }
+
     // ── Reserve stock atomically before creating the order. ─────────────────
     let reserved;
     try {
       reserved = await reserveStock(items);
     } catch (error) {
       if (error.isStockError) {
+        await releaseReservedCouponUsage(normalizedCouponCode, Boolean(normalizedCouponCode));
         return res.status(400).json({ message: error.message });
       }
+      await releaseReservedCouponUsage(normalizedCouponCode, Boolean(normalizedCouponCode));
       throw error;
     }
 
@@ -300,6 +364,7 @@ const placeOrder = async (req, res) => {
         await debitWallet(req.user._id, walletAmountUsed, "Used at checkout", { relatedOrder: null });
       } catch (error) {
         await releaseStock(reserved.map((r) => ({ product: r.productId, size: r.size, quantity: r.quantity })));
+        await releaseReservedCouponUsage(normalizedCouponCode, Boolean(normalizedCouponCode));
         if (error.isWalletError) {
           return res.status(400).json({ message: "Your wallet balance has changed. Please refresh and try again." });
         }
@@ -324,6 +389,9 @@ const placeOrder = async (req, res) => {
         subtotal,
         discount,
         couponCode:     normalizedCouponCode,
+        couponUsageReserved: Boolean(normalizedCouponCode),
+        checkoutRequestId,
+        deliveryCharge: DELIVERY_CHARGE,
         walletAmountUsed,
         onlinePaymentDiscount,
         codHandlingFee,
@@ -334,6 +402,19 @@ const placeOrder = async (req, res) => {
       await releaseStock(reserved.map((r) => ({ product: r.productId, size: r.size, quantity: r.quantity })));
       if (walletAmountUsed > 0) {
         await creditWallet(req.user._id, walletAmountUsed, "Refund — order creation failed").catch(() => {});
+      }
+      await releaseReservedCouponUsage(normalizedCouponCode, Boolean(normalizedCouponCode));
+      // A concurrent retry may have won the unique checkout-request race.
+      // Return that order after undoing this attempt's reservation.
+      if (error?.code === 11000) {
+        const existing = await Order.findOne({ user: req.user._id, checkoutRequestId });
+        if (existing) {
+          return res.status(200).json({
+            message: "Checkout already started.",
+            orderId: existing._id,
+            razorpayOrderId: existing.razorpayOrderId || undefined,
+          });
+        }
       }
       throw error;
     }
@@ -346,7 +427,7 @@ const placeOrder = async (req, res) => {
       await order.save();
       await ensureInvoiceId(order); // fully paid now, so it gets its number now
 
-      await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+      await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email, order.couponUsageReserved);
       sendEmail(
         order.shippingAddress.email,
         "Your Retroriwaaz order is confirmed",
@@ -399,6 +480,7 @@ const placeOrder = async (req, res) => {
         if (walletAmountUsed > 0) {
           await creditWallet(req.user._id, walletAmountUsed, "Refund — payment gateway error").catch(() => {});
         }
+        await releaseReservedCouponUsage(order.couponCode, order.couponUsageReserved);
         order.orderStatus = "cancelled";
         order.cancelReason = "Payment gateway error during order creation.";
         order.cancelledBy = "system";
@@ -410,7 +492,7 @@ const placeOrder = async (req, res) => {
     }
 
     // COD — order placed directly
-    await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+    await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email, order.couponUsageReserved);
 
     sendEmail(
       order.shippingAddress.email,
@@ -467,9 +549,15 @@ const reviveSystemCancelledOrder = async (razorpayOrderId, paymentId) => {
     return null;
   };
 
+  const couponReserved = await reserveCouponUsage(stale.couponCode);
+  if (!couponReserved) {
+    return refundAndReport("Late payment, coupon limit was reached meanwhile.");
+  }
+
   try {
     await reserveStock(stale.items);
   } catch {
+    await releaseReservedCouponUsage(stale.couponCode, Boolean(stale.couponCode));
     return refundAndReport("Late payment, item sold out meanwhile.");
   }
 
@@ -478,6 +566,7 @@ const reviveSystemCancelledOrder = async (razorpayOrderId, paymentId) => {
       await debitWallet(stale.user, stale.walletAmountUsed, "Used at checkout (late payment)", { relatedOrder: stale._id });
     } catch {
       await releaseStock(stale.items);
+      await releaseReservedCouponUsage(stale.couponCode, Boolean(stale.couponCode));
       return refundAndReport("Late payment, wallet balance changed.");
     }
   }
@@ -508,6 +597,25 @@ const confirmRazorpayOrder = async (razorpayOrderId, { paymentId, signature } = 
     order = await reviveSystemCancelledOrder(razorpayOrderId, paymentId);
     if (!order) {
       const existing = await Order.findOne({ razorpayOrderId });
+      // Protect legacy/customer-cancelled pending payments too. New checkout
+      // flows cannot create this state, but a late gateway capture must never
+      // leave a charged customer with only a manual-support path.
+      if (existing?.orderStatus === "cancelled" && paymentId && !existing.razorpayRefundId && existing.refundStatus !== "processing") {
+        const claimed = await Order.findOneAndUpdate(
+          { _id: existing._id, razorpayRefundId: "", refundStatus: { $in: ["", "failed"] } },
+          { $set: { refundStatus: "processing" } },
+          { returnDocument: "after" }
+        );
+        if (claimed) {
+          try {
+            const refund = await razorpay.payments.refund(paymentId, { speed: "normal" });
+            await Order.updateOne({ _id: claimed._id }, { $set: { razorpayRefundId: refund.id, refundStatus: "initiated" } });
+          } catch (error) {
+            await Order.updateOne({ _id: claimed._id }, { $set: { refundStatus: "failed" } });
+            console.error("Late-payment auto-refund failed:", error.message);
+          }
+        }
+      }
       return { order: existing, newlyConfirmed: false };
     }
   }
@@ -519,7 +627,7 @@ const confirmRazorpayOrder = async (razorpayOrderId, { paymentId, signature } = 
     console.error("confirmRazorpayOrder: invoice ID failed (will be assigned on first download):", error);
   }
 
-  await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+  await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email, order.couponUsageReserved);
 
   sendEmail(
     order.shippingAddress.email,
@@ -674,6 +782,20 @@ const cancelOrder = async (req, res) => {
     const { reason } = req.body;
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) return res.status(404).json({ message: "Order not found." });
+
+    // A pending Razorpay payment may still capture after the customer closes
+    // the page or returns from a UPI app. Resolve it with Razorpay first;
+    // never turn it into an ordinary cancellation while money is in flight.
+    if (order.paymentMethod === "razorpay" && order.paymentStatus === "pending" && order.orderStatus === "placed") {
+      const outcome = await resolveUnpaidOrder(order);
+      if (outcome === "confirmed") {
+        return res.status(409).json({ message: "Payment was received, so this order is confirmed and cannot be cancelled here." });
+      }
+      if (outcome === "kept") {
+        return res.status(409).json({ message: "Your payment is still being processed. Please wait before cancelling." });
+      }
+      return res.json({ message: "Unpaid order cancelled safely." });
+    }
 
     // ── Business rule: customer self-service cancellation is only allowed
     // while the order is still "placed" — i.e. before the brand has started
@@ -836,6 +958,26 @@ const getAllOrders = async (req, res) => {
   }
 };
 
+// Refund a captured online payment before an order is marked cancelled. The
+// stored refund ID ensures a retry cannot refund the same payment twice.
+const refundCancelledRazorpayOrder = async (order) => {
+  if (order.paymentMethod !== "razorpay" || order.paymentStatus !== "paid" || !order.razorpayPaymentId) return null;
+  if (order.razorpayRefundId) return order.razorpayRefundId;
+  try {
+    const refund = await razorpay.payments.refund(order.razorpayPaymentId, {
+      amount: Math.round(order.total * 100),
+      speed: "normal",
+    });
+    order.razorpayRefundId = refund.id;
+    order.refundStatus = "initiated";
+    return refund.id;
+  } catch (error) {
+    order.refundStatus = "failed";
+    await order.save().catch(() => {});
+    throw error;
+  }
+};
+
 // ── ADMIN: UPDATE ORDER STATUS ─────────────────────────────────────────────────
 // PUT /api/orders/admin/:id/status
 const updateOrderStatus = async (req, res) => {
@@ -856,6 +998,22 @@ const updateOrderStatus = async (req, res) => {
     // Only restock if this transition is *newly* cancelling the order —
     // avoids double-crediting stock if it was already cancelled before.
     const isNewlyCancelled = orderStatus === "cancelled" && existing.orderStatus !== "cancelled";
+
+    // Do not mark a prepaid order cancelled unless its refund was accepted.
+    // Otherwise the UI could promise a refund that was never initiated.
+    if (isNewlyCancelled) {
+      try {
+        const refundId = await refundCancelledRazorpayOrder(existing);
+        if (refundId) {
+          update.razorpayRefundId = refundId;
+          update.refundStatus = "initiated";
+        }
+      } catch {
+        return res.status(502).json({
+          message: "Could not start the Razorpay refund. The order was not cancelled; please try again.",
+        });
+      }
+    }
 
     // Stamp deliveredAt the moment the order newly becomes "delivered" — this
     // is what starts the 2-day return/exchange eligibility window. Re-stamped
@@ -939,6 +1097,7 @@ const discardUnpaidOrder = async (order) => {
       { relatedOrder: removed._id }
     ).catch(() => {});
   }
+  await releaseReservedCouponUsage(removed.couponCode, removed.couponUsageReserved);
   return true;
 };
 
