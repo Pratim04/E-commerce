@@ -71,88 +71,48 @@ const applyCouponUsage = async (couponCode, userId, userEmail) => {
 // product still have plenty of stock. The `stock` number is a separate,
 // display-only "N left" marketing hint and never blocks a purchase. ───────
 const reserveStock = async (items) => {
-  for (const item of items) {
-    const product = await Product.findById(item.product);
-    if (!product) {
-      const err = new Error(`"${item.name}" is no longer available.`);
-      err.isStockError = true;
-      throw err;
-    }
-    if (!product.inStock) {
-      const err = new Error(`"${item.name}" is out of stock.`);
-      err.isStockError = true;
-      throw err;
-    }
-    const availableForSize = getSizeQuantity(product, item.size);
-    if (item.quantity > availableForSize) {
-      const err = new Error(
-        item.size
-          ? `Only ${availableForSize} of "${item.name}" (size ${item.size}) left in stock.`
-          : `Only ${availableForSize} of "${item.name}" left in stock.`
+  // Each item is reserved with ONE conditional update: it only matches if the
+  // size still has enough units, and decrements in the same operation. Two
+  // buyers racing for the last unit can no longer both succeed. If any item
+  // fails, everything reserved so far is rolled back.
+  const done = [];
+  try {
+    for (const item of items) {
+      const r = await Product.updateOne(
+        {
+          _id: item.product,
+          inStock: true,
+          sizeQuantities: { $elemMatch: { size: item.size, quantity: { $gte: item.quantity } } },
+        },
+        {
+          $inc: {
+            "sizeQuantities.$.quantity": -item.quantity,
+            stock: -item.quantity,
+            stockQuantity: -item.quantity,
+          },
+        }
       );
-      err.isStockError = true;
-      throw err;
-    }
-  }
+      if (r.modifiedCount === 0) {
+        const err = new Error(
+          item.size
+            ? `"${item.name}" (size ${item.size}) just sold out or has fewer units left than you asked for.`
+            : `"${item.name}" just sold out or has fewer units left than you asked for.`
+        );
+        err.isStockError = true;
+        throw err;
+      }
+      done.push(item);
 
-  const reserved = []; // { productId, size, quantity } — used by releaseStock on later failure
-  for (const item of items) {
-    // FIX: Mongoose 9.x requires explicit opt-in (`updatePipeline: true`) to
-    // accept an array as the update — without it this threw "Cannot pass an
-    // array to query updates unless the `updatePipeline` option is set" on
-    // every single placeOrder call.
-    await Product.updateOne(
-      { _id: item.product },
-      [
-        // Decrement just the matching size's bucket inside sizeQuantities.
-        {
-          $set: {
-            sizeQuantities: {
-              $map: {
-                input: "$sizeQuantities",
-                as: "sq",
-                in: {
-                  size: "$$sq.size",
-                  quantity: {
-                    $cond: [
-                      { $eq: ["$$sq.size", item.size] },
-                      { $max: [{ $subtract: ["$$sq.quantity", item.quantity] }, 0] },
-                      "$$sq.quantity",
-                    ],
-                  },
-                },
-              },
-            },
-          },
-        },
-        // Recompute the total from the (now-updated) per-size buckets, and
-        // decrement the display-only "N left" hint the same way as before.
-        {
-          $set: {
-            stock: { $max: [{ $subtract: ["$stock", item.quantity] }, 0] },
-            stockQuantity: {
-              $reduce: {
-                input: "$sizeQuantities",
-                initialValue: 0,
-                in: { $add: ["$$value", "$$this.quantity"] },
-              },
-            },
-          },
-        },
-        // Auto out-of-stock: once every size is depleted (total hits 0),
-        // flip inStock off. Never flips it back on here — that stays a
-        // manual admin action.
-        {
-          $set: {
-            inStock: { $cond: [{ $lte: ["$stockQuantity", 0] }, false, "$inStock"] },
-          },
-        },
-      ],
-      { updatePipeline: true }
-    ).catch(() => {});
-    reserved.push({ productId: item.product, size: item.size, quantity: item.quantity });
+      // Display-only "N left" hint never goes below 0.
+      await Product.updateOne({ _id: item.product, stock: { $lt: 0 } }, { $set: { stock: 0 } });
+      // Auto out-of-stock once every size is depleted (never flips back on here).
+      await Product.updateOne({ _id: item.product, stockQuantity: { $lte: 0 } }, { $set: { inStock: false } });
+    }
+  } catch (error) {
+    await releaseStock(done);
+    throw error;
   }
-  return reserved;
+  return done.map((i) => ({ productId: i.product, size: i.size, quantity: i.quantity }));
 };
 
 // ── Helper: restore the display-only stock count AND the real per-size
@@ -233,9 +193,9 @@ const placeOrder = async (req, res) => {
     const items = [];
     for (const raw of rawItems) {
       const productId = raw.product || raw._id || raw.id;
-      const quantity = Number(raw.quantity) || 0;
+      const quantity = Number(raw.quantity);
 
-      if (!productId || quantity <= 0) {
+      if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
         return res.status(400).json({ message: "Invalid item in cart." });
       }
 
@@ -484,20 +444,72 @@ const placeOrder = async (req, res) => {
 // order that is not yet paid, so if two of those paths fire at once, exactly
 // one of them runs the one-time side effects (invoice number, coupon usage,
 // emails, admin alert). Returns { order, newlyConfirmed }.
+// A payment arrived for an order that the cleanup (or popup dismiss) already
+// auto-cancelled. Try to bring the order back: take the stock again, re-debit
+// any wallet amount, mark it paid. If that's impossible (sold out meanwhile,
+// wallet spent), refund the customer automatically and tell the admin.
+const reviveSystemCancelledOrder = async (razorpayOrderId, paymentId) => {
+  const stale = await Order.findOne({
+    razorpayOrderId,
+    orderStatus: "cancelled",
+    cancelledBy: "system",
+    paymentStatus: "pending",
+  });
+  if (!stale) return null;
+
+  const refundAndReport = async (reason) => {
+    if (paymentId) {
+      await razorpay.payments
+        .refund(paymentId, { speed: "normal" })
+        .catch((e) => console.error("Auto-refund failed:", e.message));
+    }
+    await reportPaymentWithoutOrder(razorpayOrderId, paymentId, `${reason} Auto-refund attempted.`);
+    return null;
+  };
+
+  try {
+    await reserveStock(stale.items);
+  } catch {
+    return refundAndReport("Late payment, item sold out meanwhile.");
+  }
+
+  if (stale.walletAmountUsed > 0) {
+    try {
+      await debitWallet(stale.user, stale.walletAmountUsed, "Used at checkout (late payment)", { relatedOrder: stale._id });
+    } catch {
+      await releaseStock(stale.items);
+      return refundAndReport("Late payment, wallet balance changed.");
+    }
+  }
+
+  return Order.findOneAndUpdate(
+    { _id: stale._id, orderStatus: "cancelled", cancelledBy: "system" },
+    {
+      $set: { orderStatus: "confirmed", paymentStatus: "paid", razorpayPaymentId: paymentId || "", cancelReason: "" },
+      $unset: { cancelledBy: "" },
+    },
+    { returnDocument: "after" }
+  );
+};
+
 const confirmRazorpayOrder = async (razorpayOrderId, { paymentId, signature } = {}) => {
   const set = { paymentStatus: "paid", orderStatus: "confirmed" };
   if (paymentId)  set.razorpayPaymentId = paymentId;
   if (signature)  set.razorpaySignature = signature;
 
-  const order = await Order.findOneAndUpdate(
+  let order = await Order.findOneAndUpdate(
     { razorpayOrderId, paymentStatus: { $ne: "paid" }, orderStatus: { $ne: "cancelled" } },
     { $set: set },
     { returnDocument: "after" }
   );
 
   if (!order) {
-    const existing = await Order.findOne({ razorpayOrderId });
-    return { order: existing, newlyConfirmed: false };
+    // Maybe our own cleanup cancelled it just before the payment landed.
+    order = await reviveSystemCancelledOrder(razorpayOrderId, paymentId);
+    if (!order) {
+      const existing = await Order.findOne({ razorpayOrderId });
+      return { order: existing, newlyConfirmed: false };
+    }
   }
 
   // The invoice number is only taken now that the money has actually arrived.
@@ -604,7 +616,7 @@ const razorpayWebhook = async (req, res) => {
 
     const event = JSON.parse(raw.toString("utf8"));
 
-    if (event.event === "payment.captured") {
+    if (event.event === "payment.captured" || event.event === "order.paid") {
       const payment = event.payload?.payment?.entity;
       const razorpayOrderId = payment?.order_id;
       if (razorpayOrderId) {
@@ -628,11 +640,15 @@ const razorpayWebhook = async (req, res) => {
   }
 };
 
+// Auto-cancelled, never-paid checkouts: kept in the DB for late-payment
+// recovery, but hidden from customers and the admin list.
+const hideAbandoned = { $nor: [{ cancelledBy: "system", paymentStatus: "pending" }] };
+
 // ── GET MY ORDERS ─────────────────────────────────────────────────────────────
 // GET /api/orders/my
 const getMyOrders = async (req, res) => {
   try {
-    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
+    const orders = await Order.find({ user: req.user._id, ...hideAbandoned }).sort({ createdAt: -1 });
     res.json({ orders });
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });
@@ -722,8 +738,8 @@ const adminCreateOrder = async (req, res) => {
     const items = [];
     for (const raw of rawItems) {
       const productId = raw.product || raw._id || raw.id;
-      const quantity = Number(raw.quantity) || 0;
-      if (!productId || quantity <= 0) {
+      const quantity = Number(raw.quantity);
+      if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
         return res.status(400).json({ message: "Invalid item in order." });
       }
       const product = await Product.findById(productId);
@@ -811,7 +827,7 @@ const adminCreateOrder = async (req, res) => {
 // GET /api/orders/admin/all
 const getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find()
+    const orders = await Order.find(hideAbandoned)
       .populate("user", "name email")
       .sort({ createdAt: -1 });
     res.json({ orders });
@@ -905,11 +921,13 @@ const discardUnpaidOrder = async (order) => {
   // Delete FIRST, and only if the order is still unpaid + placed. If a payment
   // was confirmed a moment ago (browser callback or webhook), this matches
   // nothing and we leave the order alone — no stock/wallet is given back.
-  const removed = await Order.findOneAndDelete({
-    _id: order._id,
-    paymentStatus: "pending",
-    orderStatus: "placed",
-  });
+  // Soft-cancel (not delete) so a payment that lands late can still find the
+  // order and revive it (see reviveSystemCancelledOrder).
+  const removed = await Order.findOneAndUpdate(
+    { _id: order._id, paymentStatus: "pending", orderStatus: "placed" },
+    { $set: { orderStatus: "cancelled", cancelledBy: "system", cancelReason: "Payment not completed" } },
+    { returnDocument: "after" }
+  );
   if (!removed) return false;
 
   await releaseStock(removed.items);
