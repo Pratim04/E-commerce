@@ -12,6 +12,8 @@
 // This job runs on a schedule and sweeps up any such order older than
 // ABANDONED_ORDER_MINUTES, giving back its stock/wallet amount and deleting
 // it — same cleanup as the manual dismiss path, via the same shared helper.
+// Before deleting anything it checks Razorpay for a captured payment, so a
+// customer who paid but never got their browser callback is never lost.
 //
 // Note (Render free tier): this only runs while the service is awake. If the
 // app has spun down from inactivity, the schedule pauses with it and simply
@@ -20,7 +22,7 @@
 
 const cron = require("node-cron");
 const Order = require("../models/Order");
-const { discardUnpaidOrder } = require("../controllers/orderController");
+const { resolveUnpaidOrder } = require("../controllers/orderController");
 
 const ABANDONED_ORDER_MINUTES = 10;
 
@@ -36,8 +38,11 @@ const sweepAbandonedOrders = async () => {
 
   for (const order of staleOrders) {
     try {
-      await discardUnpaidOrder(order);
-      console.log(`[cleanupAbandonedOrders] Removed unpaid order ${order._id}`);
+      // Asks Razorpay first: a paid order gets confirmed (not deleted), one
+      // with a payment still in progress (or if Razorpay can't be reached) is
+      // kept for the next sweep, and only a truly unpaid one is removed.
+      const outcome = await resolveUnpaidOrder(order);
+      console.log(`[cleanupAbandonedOrders] Order ${order._id}: ${outcome}`);
     } catch (error) {
       // Don't let one bad order stop the rest of the sweep.
       console.error(`[cleanupAbandonedOrders] Failed to clean up order ${order._id}:`, error);

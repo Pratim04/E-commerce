@@ -30,6 +30,11 @@ app.use(cors({
     exposedHeaders: ["Content-Disposition"], // lets the frontend read the invoice filename
 }));
 
+// Razorpay webhook needs the RAW request body to verify its signature, so it
+// must be registered BEFORE express.json() parses (and consumes) the body.
+const { razorpayWebhook } = require("./src/controllers/orderController");
+app.post("/api/orders/razorpay-webhook", express.raw({ type: "application/json" }), razorpayWebhook);
+
 app.use(express.json());
 // console.log("RAZORPAY KEY: ", process.env.RAZORPAY_KEY_ID);
 // Routes

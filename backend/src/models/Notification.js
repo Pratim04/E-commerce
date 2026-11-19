@@ -8,7 +8,7 @@ const notificationSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ["order_placed", "order_cancelled", "return_requested", "exchange_requested"],
+      enum: ["order_placed", "order_cancelled", "return_requested", "exchange_requested", "payment_issue"],
       required: true,
     },
     title:   { type: String, required: true },

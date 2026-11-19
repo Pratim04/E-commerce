@@ -384,6 +384,7 @@ const placeOrder = async (req, res) => {
       order.paymentStatus = "paid";
       order.orderStatus = "confirmed";
       await order.save();
+      await ensureInvoiceId(order); // fully paid now, so it gets its number now
 
       await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
       sendEmail(
@@ -477,6 +478,65 @@ const placeOrder = async (req, res) => {
   }
 };
 
+// ── Shared: confirm an online (Razorpay) order as paid ───────────────────────
+// Used by the browser callback (verifyPayment), the Razorpay webhook, and the
+// abandoned-order checks. Idempotent and race-safe: the update only matches an
+// order that is not yet paid, so if two of those paths fire at once, exactly
+// one of them runs the one-time side effects (invoice number, coupon usage,
+// emails, admin alert). Returns { order, newlyConfirmed }.
+const confirmRazorpayOrder = async (razorpayOrderId, { paymentId, signature } = {}) => {
+  const set = { paymentStatus: "paid", orderStatus: "confirmed" };
+  if (paymentId)  set.razorpayPaymentId = paymentId;
+  if (signature)  set.razorpaySignature = signature;
+
+  const order = await Order.findOneAndUpdate(
+    { razorpayOrderId, paymentStatus: { $ne: "paid" }, orderStatus: { $ne: "cancelled" } },
+    { $set: set },
+    { returnDocument: "after" }
+  );
+
+  if (!order) {
+    const existing = await Order.findOne({ razorpayOrderId });
+    return { order: existing, newlyConfirmed: false };
+  }
+
+  // The invoice number is only taken now that the money has actually arrived.
+  try {
+    await ensureInvoiceId(order);
+  } catch (error) {
+    console.error("confirmRazorpayOrder: invoice ID failed (will be assigned on first download):", error);
+  }
+
+  await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
+
+  sendEmail(
+    order.shippingAddress.email,
+    "Your Retroriwaaz order is confirmed",
+    orderConfirmationEmail(order)
+  );
+  notifyAdmin({
+    type: "order_placed",
+    title: "New order placed",
+    message: `Order #${order._id.toString().slice(-8).toUpperCase()} — ₹${order.total.toLocaleString()} — paid via Razorpay.`,
+    relatedOrder: order._id,
+    ctaPath: "/admin/orders",
+  });
+
+  return { order, newlyConfirmed: true };
+};
+
+// A payment reached us but there is no live order to attach it to (deleted,
+// or cancelled). Money was taken, so make sure the admin hears about it.
+const reportPaymentWithoutOrder = (razorpayOrderId, paymentId, reason) => {
+  console.error(`[payment_issue] ${reason} — razorpay_order_id=${razorpayOrderId} payment_id=${paymentId || "unknown"}`);
+  return notifyAdmin({
+    type: "payment_issue",
+    title: "Payment received but order missing",
+    message: `${reason} Razorpay order ${razorpayOrderId}, payment ${paymentId || "unknown"}. Check the Razorpay dashboard and either create the order manually or refund the customer.`,
+    ctaPath: "/admin/orders",
+  });
+};
+
 // ── VERIFY RAZORPAY PAYMENT ────────────────────────────────────────────────────
 // POST /api/orders/verify-payment
 const verifyPayment = async (req, res) => {
@@ -494,39 +554,77 @@ const verifyPayment = async (req, res) => {
       return res.status(400).json({ message: "Payment verification failed." });
     }
 
-    // Update order
-    const order = await Order.findOneAndUpdate(
-      { razorpayOrderId: razorpay_order_id },
-      {
-        paymentStatus:     "paid",
-        orderStatus:       "confirmed",
-        razorpayPaymentId: razorpay_payment_id,
-        razorpaySignature: razorpay_signature,
-      },
-      { returnDocument: "after" }
-    );
-
-    if (!order) return res.status(404).json({ message: "Order not found." });
-
-    await applyCouponUsage(order.couponCode, order.user, order.shippingAddress?.email);
-
-    sendEmail(
-      order.shippingAddress.email,
-      "Your Retroriwaaz order is confirmed",
-      orderConfirmationEmail(order)
-    );
-    notifyAdmin({
-      type: "order_placed",
-      title: "New order placed",
-      message: `Order #${order._id.toString().slice(-8).toUpperCase()} — ₹${order.total.toLocaleString()} — paid via Razorpay.`,
-      relatedOrder: order._id,
-      ctaPath: "/admin/orders",
+    const { order } = await confirmRazorpayOrder(razorpay_order_id, {
+      paymentId: razorpay_payment_id,
+      signature: razorpay_signature,
     });
+
+    if (!order || order.paymentStatus !== "paid") {
+      await reportPaymentWithoutOrder(
+        razorpay_order_id,
+        razorpay_payment_id,
+        order ? "Payment arrived for a cancelled order." : "Payment arrived but the order no longer exists."
+      );
+      return res.status(404).json({ message: "Order not found." });
+    }
 
     res.json({ message: "Payment verified. Order confirmed!", order });
   } catch (error) {
     console.error("verifyPayment failed:", error);
     res.status(500).json({ message: "Server error.", error: error.message });
+  }
+};
+
+// ── RAZORPAY WEBHOOK ──────────────────────────────────────────────────────────
+// POST /api/orders/razorpay-webhook   (mounted in server.js with a RAW body)
+// Razorpay calls this from its own servers when a payment is captured, so the
+// order is confirmed even if the customer closed the tab, lost connection or
+// switched apps before the browser could call verify-payment.
+// Needs RAZORPAY_WEBHOOK_SECRET (set in the Razorpay dashboard + Render env).
+const razorpayWebhook = async (req, res) => {
+  try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret) {
+      console.error("razorpayWebhook: RAZORPAY_WEBHOOK_SECRET is not set — cannot verify webhook.");
+      return res.status(500).json({ message: "Webhook not configured." });
+    }
+
+    const signature = req.headers["x-razorpay-signature"];
+    const raw = req.body;
+    if (!signature || !Buffer.isBuffer(raw)) {
+      return res.status(400).json({ message: "Bad webhook request." });
+    }
+
+    const expected = crypto.createHmac("sha256", secret).update(raw).digest("hex");
+    const a = Buffer.from(expected);
+    const b = Buffer.from(String(signature));
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return res.status(400).json({ message: "Invalid signature." });
+    }
+
+    const event = JSON.parse(raw.toString("utf8"));
+
+    if (event.event === "payment.captured") {
+      const payment = event.payload?.payment?.entity;
+      const razorpayOrderId = payment?.order_id;
+      if (razorpayOrderId) {
+        const { order } = await confirmRazorpayOrder(razorpayOrderId, { paymentId: payment.id });
+        if (!order || order.paymentStatus !== "paid") {
+          await reportPaymentWithoutOrder(
+            razorpayOrderId,
+            payment.id,
+            order ? "Payment arrived for a cancelled order." : "Payment arrived but the order no longer exists."
+          );
+        }
+      }
+    }
+
+    // Always 200 for events we don't act on, so Razorpay doesn't keep retrying.
+    res.status(200).json({ received: true });
+  } catch (error) {
+    // 5xx makes Razorpay retry later — right for transient failures (DB down etc).
+    console.error("razorpayWebhook failed:", error);
+    res.status(500).json({ message: "Webhook processing failed." });
   }
 };
 
@@ -804,16 +902,69 @@ const updateOrderStatus = async (req, res) => {
 // catches the cases where the popup's dismiss handler never fired (closed
 // tab, lost connection, phone died mid-checkout, etc).
 const discardUnpaidOrder = async (order) => {
-  await releaseStock(order.items);
-  if (order.walletAmountUsed > 0) {
+  // Delete FIRST, and only if the order is still unpaid + placed. If a payment
+  // was confirmed a moment ago (browser callback or webhook), this matches
+  // nothing and we leave the order alone — no stock/wallet is given back.
+  const removed = await Order.findOneAndDelete({
+    _id: order._id,
+    paymentStatus: "pending",
+    orderStatus: "placed",
+  });
+  if (!removed) return false;
+
+  await releaseStock(removed.items);
+  if (removed.walletAmountUsed > 0) {
     await creditWallet(
-      order.user,
-      order.walletAmountUsed,
+      removed.user,
+      removed.walletAmountUsed,
       "Refund — payment not completed",
-      { relatedOrder: order._id }
+      { relatedOrder: removed._id }
     ).catch(() => {});
   }
-  await Order.deleteOne({ _id: order._id });
+  return true;
+};
+
+// Ask Razorpay what actually happened to this order's payment attempts.
+//   "paid"      -> a payment was captured (customer paid!)
+//   "in_flight" -> an attempt is authorized, or started very recently
+//   "none"      -> Razorpay positively shows no successful/in-progress payment
+//   "unknown"   -> we couldn't reach Razorpay; never delete in that case
+const IN_FLIGHT_MINUTES = 30;
+const getRazorpayActivity = async (order) => {
+  if (!order.razorpayOrderId) return { state: "none" };
+  try {
+    const result = await razorpay.orders.fetchPayments(order.razorpayOrderId);
+    const items = result?.items || [];
+    const captured = items.find((p) => p.status === "captured");
+    if (captured) return { state: "paid", paymentId: captured.id };
+
+    const nowSec = Date.now() / 1000;
+    const inFlight = items.some(
+      (p) =>
+        p.status === "authorized" ||
+        (p.status === "created" && nowSec - p.created_at < IN_FLIGHT_MINUTES * 60)
+    );
+    return { state: inFlight ? "in_flight" : "none" };
+  } catch (error) {
+    console.error("getRazorpayActivity failed:", error.message);
+    return { state: "unknown" };
+  }
+};
+
+// Decide what to do with an unpaid-looking online order. Only deletes when
+// Razorpay confirms there is no payment. Returns "confirmed" | "kept" | "discarded".
+const resolveUnpaidOrder = async (order) => {
+  const activity = await getRazorpayActivity(order);
+
+  if (activity.state === "paid") {
+    await confirmRazorpayOrder(order.razorpayOrderId, { paymentId: activity.paymentId });
+    return "confirmed";
+  }
+  if (activity.state === "in_flight" || activity.state === "unknown") {
+    return "kept";
+  }
+  const removed = await discardUnpaidOrder(order);
+  return removed ? "discarded" : "kept";
 };
 
 const cancelPendingPayment = async (req, res) => {
@@ -832,8 +983,14 @@ const cancelPendingPayment = async (req, res) => {
       return res.json({ message: "Nothing to cancel." });
     }
 
-    await discardUnpaidOrder(order);
+    const outcome = await resolveUnpaidOrder(order);
 
+    if (outcome === "confirmed") {
+      return res.json({ message: "Payment received. Order confirmed.", confirmed: true });
+    }
+    if (outcome === "kept") {
+      return res.json({ message: "Payment is still being processed.", pending: true });
+    }
     res.json({ message: "Unpaid order removed." });
   } catch (error) {
     res.status(500).json({ message: "Server error.", error: error.message });
@@ -876,6 +1033,9 @@ module.exports = {
   cancelOrder,
   cancelPendingPayment,
   discardUnpaidOrder,
+  resolveUnpaidOrder,
+  razorpayWebhook,
+  confirmRazorpayOrder,
   getAllOrders,
   updateOrderStatus,
   downloadInvoice,

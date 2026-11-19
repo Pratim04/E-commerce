@@ -109,9 +109,16 @@ const orderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Assign the invoice ID once, when an order is first created
-orderSchema.pre("validate", async function () {
+// Assign the invoice ID once, when an order is first SAVED as a real order.
+// Runs on "save" (after validation passes) so a failed validation never burns
+// a serial number. Online (Razorpay) orders are created as "pending" before
+// the customer has paid, so they get NO invoice ID here — it is assigned the
+// moment payment is confirmed (see confirmRazorpayOrder in orderController).
+// That way abandoned checkouts never use up a number in the sequence.
+orderSchema.pre("save", async function () {
   if (!this.isNew || this.invoiceId) return;
+  const isRealOrderNow = this.paymentMethod === "cod" || this.paymentStatus === "paid";
+  if (!isRealOrderNow) return;
   this.invoiceId = await generateInvoiceId({
     items: this.items,
     paymentMethod: this.paymentMethod,

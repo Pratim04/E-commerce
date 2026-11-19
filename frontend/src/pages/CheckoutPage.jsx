@@ -148,7 +148,7 @@ export default function CheckoutPage() {
                     removeCoupon();
                     navigate("/orders");
                 } catch {
-                    setError("Payment verification failed. Contact support.");
+                    setError("We could not confirm your payment yet. If money was deducted, your order will appear in My Orders shortly. Please do not pay again.");
                 } finally {
                     setLoading(false);
                 }
@@ -170,9 +170,21 @@ export default function CheckoutPage() {
             // an order_id to bind to) never got paid, so remove it instead of
             // leaving a phantom "placed" order sitting in the admin panel.
             modal: {
-                ondismiss: () => {
+                ondismiss: async () => {
                     setLoading(false);
-                    api.put(`/orders/${internalOrderId}/cancel-pending`).catch(() => {});
+                    try {
+                        const { data } = await api.put(`/orders/${internalOrderId}/cancel-pending`);
+                        if (data?.confirmed) {
+                            // Payment had actually gone through (e.g. UPI app switch)
+                            clearCart();
+                            removeCoupon();
+                            navigate("/orders");
+                        } else if (data?.pending) {
+                            setError("Your payment is still being confirmed. Please check My Orders in a minute before trying again.");
+                        }
+                    } catch {
+                        /* ignore — server-side sweep will resolve it */
+                    }
                 },
             },
         };
