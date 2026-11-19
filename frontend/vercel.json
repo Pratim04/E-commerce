@@ -23,7 +23,7 @@
                 },
                 {
                     "key": "Permissions-Policy",
-                    "value": "camera=(), microphone=(), geolocation=(), accelerometer=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\"), gyroscope=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\")"
+                    "value": "camera=(), microphone=(), geolocation=(), accelerometer=(), gyroscope=(), magnetometer=()"
                 },
                 {
                     "key": "Content-Security-Policy",
