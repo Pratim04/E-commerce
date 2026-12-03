@@ -13,7 +13,7 @@ const handleMarquee = (locked) => {
   } else {
     return [
       "✦ COOL PEOPLE STORE",
-      "✦ Special Launch Price ENDS in 24h",
+      "✦ The Black Friday Sale Is Live Now!",
       "✦ Free Shipping",
       // "✦ Customized Unique Clothing",
       // "✦ 100% Original Designs",
