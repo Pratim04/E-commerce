@@ -4,11 +4,22 @@ dotenv.config(); // must run before any other file is loaded, so process.env is 
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./src/config/db");
+const helmet = require("helmet");
+const { mongoSanitize } = require("./src/middleware/sanitize");
+const { originLock } = require("./src/middleware/cloudflare");
+const { globalLimiter, authLimiter } = require("./src/middleware/rateLimiters");
 const { startAbandonedOrderCleanup } = require("./src/jobs/cleanupAbandonedOrders");
 
 connectDB();
 
 const app = express();
+app.set("trust proxy", 1); // Render proxy: fallback req.ip is the real visitor, not the proxy
+
+// Cloudflare WAF: reject traffic that bypassed Cloudflare (needs ORIGIN_SECRET env)
+app.use(originLock);
+
+// Secure HTTP headers (cross-origin allowed so the frontend can load invoices/images from the API)
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
 // app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:3000", credentials: true }));
 
@@ -35,7 +46,20 @@ app.use(cors({
 const { razorpayWebhook } = require("./src/controllers/orderController");
 app.post("/api/orders/razorpay-webhook", express.raw({ type: "application/json" }), razorpayWebhook);
 
-app.use(express.json());
+// Rate limiting (after the webhook so Razorpay is never throttled)
+app.use(globalLimiter);
+[
+    "/api/auth/login",
+    "/api/auth/signup",
+    "/api/auth/google",
+    "/api/auth/verify-otp",
+    "/api/auth/resend-otp",
+    "/api/auth/forgot-password",
+    "/api/auth/reset-password",
+].forEach((p) => app.use(p, authLimiter));
+
+app.use(express.json({ limit: "100kb" }));
+app.use(mongoSanitize); // must come after express.json()
 // console.log("RAZORPAY KEY: ", process.env.RAZORPAY_KEY_ID);
 // Routes
 app.use("/api/orders", require("./src/routes/orderRoutes"));
